@@ -12,7 +12,9 @@ const DOWNLOADS_PER_HOUR = 20;
 const LEAD_DAYS = 30;
 const ICON = "https://linerfm.xyz/icon-512.png";
 
-export interface NotifyEnv { DB: D1Database; DISCORD_DOWNLOADS_WEBHOOK?: string; DISCORD_METRICS_WEBHOOK?: string; LS_API_KEY?: string; LS_STORE_ID?: string }
+// NOTIFY_NUMBERS = "off" (wrangler.toml [vars]) spegne i due messaggi di soli numeri: dal 29/11/2026 li sostituisce
+// il messaggio giornaliero delle 08:30 di ~/LinerFM-Social/bin/giornaliero.mjs. Conteggi e pulizia email restano.
+export interface NotifyEnv { DB: D1Database; DISCORD_DOWNLOADS_WEBHOOK?: string; DISCORD_METRICS_WEBHOOK?: string; LS_API_KEY?: string; LS_STORE_ID?: string; NOTIFY_NUMBERS?: string }
 
 export interface Embed {
   author: { name: string; icon_url: string }; title: string; description: string; color: number;
@@ -50,7 +52,7 @@ export function downloadEmbed(h: { ts: number; arch: string; src: string; ref: s
 
 /** Dopo la risposta: annuncia il click se è il primo del visitatore oggi e il canale non è saturo. */
 export async function announceDownload(env: NotifyEnv, h: { ts: number; arch: string; src: string; ref: string; sid: string; country: string }, fetchImpl: typeof fetch): Promise<void> {
-  if (!env.DISCORD_DOWNLOADS_WEBHOOK || TEST_SOURCES.has(h.src)) return;
+  if (!env.DISCORD_DOWNLOADS_WEBHOOK || env.NOTIFY_NUMBERS === "off" || TEST_SOURCES.has(h.src)) return;
   try {
     const prior = await env.DB.prepare("SELECT COUNT(*) AS n FROM hits WHERE kind = 'download' AND sid = ? AND ts > ? AND ts < ?")
       .bind(h.sid, h.ts - DAY, h.ts).first<{ n: number }>();
@@ -154,7 +156,7 @@ export function summaryEmbed(x: SummaryInput): Embed {
 export async function handleScheduled(env: NotifyEnv, scheduledTime: number, fetchImpl: typeof fetch = fetch): Promise<void> {
   // Le email da telefono restano al massimo 30 giorni (pagina privacy del sito), con o senza Discord.
   await env.DB.prepare("DELETE FROM leads WHERE ts < ?").bind(scheduledTime - LEAD_DAYS * DAY).run().catch(() => undefined);
-  if (!env.DISCORD_METRICS_WEBHOOK) return;
+  if (!env.DISCORD_METRICS_WEBHOOK || env.NOTIFY_NUMBERS === "off") return;
   const win = windowOf(scheduledTime);
   const all = <T>(sql: string) => env.DB.prepare(sql).bind(win.from).all<T>().then((r) => r.results ?? []).catch(() => [] as T[]);
   const [hits, access, gh, orders, prevRow, leads] = await Promise.all([

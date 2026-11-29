@@ -18,6 +18,12 @@ id = "d2bf690b427c4c778eeba30c34691ee2"
 [triggers]
 crons = ["0 */6 * * *"]
 
+# Messaggi di soli numeri su Discord (riepilogo 6 ore su #metrics, un avviso per download su #downloads): spenti dal
+# 29/11/2026 su decisione owner, li sostituisce bin/giornaliero.mjs di LinerFM-Social alle 08:30. Il cron resta: cancella
+# le email da telefono oltre 30 giorni. Per riaccenderli: "on" e npx wrangler deploy.
+[vars]
+NOTIFY_NUMBERS = "off"
+
 # Limite per IP su POST /lead (src/lead.ts): 5 richieste al minuto. L'IP fa solo da chiave, non si salva.
 # namespace_id è un numero scelto da noi, unico nell'account.
 [[unsafe.bindings]]

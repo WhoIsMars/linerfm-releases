@@ -164,6 +164,14 @@ describe("download notifications from POST /hit", () => {
     expect(urls).toEqual(["https://d.example/dl"]);
   });
 
+  it("NOTIFY_NUMBERS=off: the download is counted but not announced", async () => {
+    const { db } = fakeDB(); const urls: string[] = []; const k = ctx();
+    const res = await handleHit(dl(), { DB: db, DISCORD_DOWNLOADS_WEBHOOK: "https://d.example/dl", NOTIFY_NUMBERS: "off" } as never, "IT", TICK, k.c, hook(urls));
+    await k.done();
+    expect(res.status).toBe(204);
+    expect(urls).toEqual([]);
+  });
+
   it("the same visitor clicking twice is announced once", async () => {
     const { db } = fakeDB({ prior: 1 }); const urls: string[] = []; const k = ctx();
     await handleHit(dl(), { DB: db, DISCORD_DOWNLOADS_WEBHOOK: "https://d.example/dl" }, "IT", TICK, k.c, hook(urls));
@@ -215,6 +223,13 @@ describe("handleScheduled", () => {
     await handleScheduled({ DB: db }, TICK, (async () => Response.json([])) as typeof fetch);
     const del = runs.find((r) => /DELETE FROM leads WHERE ts < \?/.test(r.sql));
     expect(del?.v).toEqual([TICK - 30 * 24 * H]);
+  });
+
+  it("NOTIFY_NUMBERS=off: no summary on Discord, but old emails are still deleted", async () => {
+    const { db, runs } = fakeDB(); const posts: string[] = [];
+    await handleScheduled({ DB: db, DISCORD_METRICS_WEBHOOK: "https://d.example/metrics", NOTIFY_NUMBERS: "off" }, TICK, (async (u: string) => { posts.push(String(u)); return Response.json([]); }) as typeof fetch);
+    expect(posts).toEqual([]);
+    expect(runs.some((r) => /DELETE FROM leads WHERE ts < \?/.test(r.sql))).toBe(true);
   });
 
   it("does nothing without the webhook", async () => {
