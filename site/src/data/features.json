@@ -737,6 +737,46 @@
         "mac",
         "windows"
       ]
+    },
+    {
+      "id": "widget-always-on-top",
+      "t": "Widget always on top",
+      "d": "In Settings you can keep the widget above your other windows, and lock it so it stays exactly where you put it, even after a restart.",
+      "since": "1.9.1",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "edge-light-intensity",
+      "t": "Edge light intensity",
+      "d": "Make the light around your screen edges dimmer or brighter with a slider, separately for each display, and bring it back to how it was with Reset to default.",
+      "since": "1.9.1",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "notch-lyrics-only-playing",
+      "t": "Lyrics only while music plays",
+      "d": "The lyrics under the notch can stay closed while no player is open or the music is paused, and come back as soon as a song plays. Off unless you turn it on.",
+      "since": "1.9.1",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "desktop-covers-size",
+      "t": "Covers size",
+      "d": "Make the covers on your desktop smaller or larger with a slider, separately for each display, including the cover in front with the Focus layout. Reset to default brings back the usual size.",
+      "since": "1.9.1",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
     }
   ],
   "surfaces": [
