@@ -160,6 +160,13 @@ describe("confronto per tipo", () => {
     // mediana TikTok 400: t1 2,5 · t3 1 -> tutorial mediana 1,75 ; t2 0,25 senza tipo
     expect(socialDetail(x, NOW).byType).toEqual([{ tipo: "tutorial", videos: 2, score: 1.75 }, { tipo: null, videos: 1, score: 0.25 }]);
   });
+  it("i video usciti da meno di 3 giorni non entrano nel punteggio per tipo (in classifica sono \"too new to judge\")", () => {
+    const x = base();
+    x.metricool!.tiktok = [tk("t1", "2026-11-27", 1000), tk("t2", "2026-11-26", 100), tk("t3", "2026-11-25", 400), tk("t4", "2026-11-30", 5000)];
+    x.calendar = [{ id: "a", title: "A", tipo: "tutorial", notes: "https://www.tiktok.com/@liner_fm/video/t1 https://www.tiktok.com/@liner_fm/video/t3 https://www.tiktok.com/@liner_fm/video/t4" }];
+    // mediana TikTok su tutti 700: t1 1,43 · t3 0,57 -> tutorial 1 ; t4 (1 giorno) fuori ; t2 0,14
+    expect(socialDetail(x, NOW).byType).toEqual([{ tipo: "tutorial", videos: 2, score: 1 }, { tipo: null, videos: 1, score: 0.14 }]);
+  });
 });
 
 describe("prova A/B dal calendario", () => {

@@ -143,8 +143,8 @@ export function socialDetail(x: SocialInput, now: number) {
   const half = Math.min(10, Math.ceil(mature.length / 2));   // con pochi video le due liste si dividono i video, senza ripetizioni
   const ranking = { best: mature.slice(0, half), worst: mature.slice(half).reverse().slice(0, 10), young: week.filter((v) => now - v.ts < MATURE).sort((a, b) => b.score - a.score) };
 
-  // confronto per tipo: mediana dei punteggi (views su mediana della piattaforma) di tutti i video, i senza tipo in fondo
-  const scored = all.map((v) => ({ ...v, score: v.views / Math.max(1, med.get(v.platform)!) }));
+  // confronto per tipo: mediana dei punteggi (views su mediana della piattaforma) dei video usciti da almeno 3 giorni, i senza tipo in fondo
+  const scored = all.filter((v) => now - v.ts >= MATURE).map((v) => ({ ...v, score: v.views / Math.max(1, med.get(v.platform)!) }));
   const types = [...new Set(scored.map((v) => v.tipo))].map((tipo) => { const vs = scored.filter((v) => v.tipo === tipo);
     return { tipo, videos: vs.length, score: +median(vs.map((v) => v.score)).toFixed(2) }; })
     .sort((a, b) => (a.tipo === null ? 1 : 0) - (b.tipo === null ? 1 : 0) || b.score - a.score);
