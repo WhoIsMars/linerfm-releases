@@ -23,7 +23,8 @@ const SETTABLE = ["pronto", "saltato", "da rifare", "pubblicato"];
 const MEDIA_CAP = 300_000_000;
 const MEDIA_MAX_FILE = 25_000_000;
 const MANIFEST = "manifest";
-const MEDIA_KEY = /^(queue|montaggio)\/(?:[^/]+\/)*[^/]+\.(mp4|jpg|jpeg|png)$/;
+// le copertine dei post (log/covers/<id>.jpg, dal giro Metricool) sono le sole cose di log/ che vanno online
+const MEDIA_KEY = /^(?:(queue|montaggio)\/(?:[^/]+\/)*[^/]+\.(mp4|jpg|jpeg|png)|log\/covers\/[^/]+\.(jpg))$/;
 const TYPES: Record<string, string> = { mp4: "video/mp4", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png" };
 
 const json = (v: unknown, status = 200) => Response.json(v, { status, headers: { "Cache-Control": "no-store" } });

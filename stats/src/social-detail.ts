@@ -6,11 +6,12 @@ import { summarize, prettySource, type Row } from "./dashboard";
 import type { Order, SocialRow } from "./admin";
 import type { FirstRunRow } from "./dash-data";
 
-export interface IgPost { id: string; ts_roma: string; testo: string; views: number; reach: number; media_s: number; salti_pct: number; tenuta_pct: number; condivisioni: number; cover: string; link?: string }
-export interface TkPost { id: string; ts_roma: string; testo: string; durata_s: number; views: number; media_s: number; ricerca_pct: number; perte_pct: number; cover: string }
+export interface IgPost { id: string; shortcode?: string; link?: string; ts_roma: string; testo: string | null; views: number; reach: number | null; media_s: number | null; salti_pct: number | null; tenuta_pct: number | null; condivisioni: number | null; cover: string | null }
+export interface TkPost { id: string; link?: string; ts_roma: string; testo: string | null; durata_s: number; views: number; media_s: number; ricerca_pct: number; perte_pct: number; cover: string | null }
 export interface Metricool { letto: string; instagram: IgPost[]; tiktok: TkPost[] }
 export interface PaeseRow { data: string; id: string; piattaforma: string; views: number; paesi: [string, number][]; usa_pct: number | null }
-export interface CalItem { id: string; title: string; tipo?: string; notes?: string }
+export interface AbTag { corpo: string; variante: string; prova: string }
+export interface CalItem { id: string; title: string; tipo?: string | null; notes?: string; date?: string; time?: string; status?: string; ab?: AbTag | null }
 export interface SocialInput { metricool: Metricool | null; paesi: PaeseRow[]; social: SocialRow[]; hits: Row[]; firstRun: FirstRunRow[]; orders: Order[] | null; calendar: CalItem[] }
 
 const DAY = 864e5;
@@ -25,13 +26,14 @@ const parts = (ms: number) => Object.fromEntries(ROME.formatToParts(ms).map((p) 
 export const romeDay = (ms: number) => { const p = parts(ms); return `${p.year}-${p.month}-${p.day}`; };
 /** "2026-12-01 10:00" (o con la T) letto come ora di Roma, in ms UTC. */
 export function romeMs(s: string): number {
+  if (/(Z|[+-]\d\d:\d\d)$/.test(s.trim())) return Date.parse(s);
   const guess = Date.parse(s.trim().replace(" ", "T").slice(0, 16) + ":00Z");
   const p = parts(guess), shown = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute);
   return guess - (shown - guess);
 }
 const dayAdd = (day: string, n: number) => new Date(Date.parse(day + "T12:00:00Z") + n * DAY).toISOString().slice(0, 10);
 const sum = (a: number[]) => a.reduce((n, v) => n + v, 0);
-const pct = (v: number) => (v > 0 && v <= 1 ? v * 100 : v);   // Metricool può dare 0,4 invece di 40
+const WATCH_LINE = 4;          // s di visione media TikTok sotto cui il video non tiene (PIANO-HOOK)
 const median = (a: number[]) => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : 0; };
 
 /** log/paesi.csv: data,id,piattaforma,views,paese1,pct1,paese2,pct2,paese3,pct3,usa_pct,nota (la nota può avere virgole). */
@@ -97,16 +99,19 @@ export function socialDetail(x: SocialInput, now: number) {
   const cal = calendarIndex(x.calendar);
   const join = (p: string, id: string, link?: string) => {
     const it = cal.get(`${p}|${id}`) ?? (link ? [...calendarIndex([{ id: "", title: "", notes: link }]).keys()].map((k) => cal.get(k)).find(Boolean) : undefined);
-    return { tipo: it?.tipo ?? null, hook: it?.title ?? null };
+    return { tipo: it?.tipo ?? null, hook: it?.title ?? null, cal: it?.id ?? null };
   };
+  const cover = (c: string | null) => (!c ? "" : /^https?:/.test(c) ? c : "log/" + c);   // il giro le salva in log/covers/
   const m = x.metricool;
-  const igPoints = (m?.instagram ?? []).map((p) => ({ id: p.id, ts: romeMs(p.ts_roma), testo: p.testo, views: p.views, reach: p.reach, media_s: p.media_s,
-    salti: pct(p.salti_pct), tenuta: pct(p.tenuta_pct), condivisioni: p.condivisioni, cover: p.cover, ...join("instagram", p.id, p.link) }));
+  const igAll = (m?.instagram ?? []).map((p) => ({ id: p.id, ts: romeMs(p.ts_roma), testo: p.testo ?? "", views: p.views, reach: p.reach, media_s: p.media_s,
+    salti: p.salti_pct, tenuta: p.tenuta_pct, condivisioni: p.condivisioni, cover: cover(p.cover), link: p.link ?? "", ...join("instagram", p.shortcode ?? p.id, p.link) }));
+  const igPoints = igAll.filter((p) => p.salti !== null);   // meno di un giorno: Metricool non ha ancora i salti
+  const hist = Array.from({ length: 10 }, (_, k) => ({ from: k * 10, to: k * 10 + 10, n: igPoints.filter((p) => Math.min(9, Math.floor(p.salti! / 10)) === k).length }));
   const tkVideos = (m?.tiktok ?? []).map((p) => {
-    const ricerca = pct(p.ricerca_pct), perte = pct(p.perte_pct);
-    return { id: p.id, ts: romeMs(p.ts_roma), testo: p.testo, views: p.views, media_s: p.media_s, durata_s: p.durata_s,
+    const ricerca = p.ricerca_pct, perte = p.perte_pct;
+    return { id: p.id, ts: romeMs(p.ts_roma), testo: p.testo ?? "", link: p.link ?? "", views: p.views, media_s: p.media_s, durata_s: p.durata_s,
       watched: p.durata_s ? Math.min(100, (p.media_s / p.durata_s) * 100) : null, ricerca, perte, altro: Math.max(0, +(100 - ricerca - perte).toFixed(1)),
-      cover: p.cover, ...join("tiktok", p.id) };
+      cover: cover(p.cover), ...join("tiktok", p.id, p.link) };
   }).sort((a, b) => b.views - a.views);
 
   // paesi TikTok per giorno, pesati sulle views; un USA sconosciuto non pesa sulla media USA
@@ -128,14 +133,33 @@ export function socialDetail(x: SocialInput, now: number) {
 
   // classifica: views su mediana della piattaforma (su tutti i suoi video), usciti negli ultimi 7 giorni
   const all = [
-    ...igPoints.map((v) => ({ platform: "instagram", id: v.id, title: v.testo, cover: v.cover, ts: v.ts, views: v.views, retention: v.tenuta, skip: v.salti, tipo: v.tipo, hook: v.hook })),
+    ...igAll.map((v) => ({ platform: "instagram", id: v.id, title: v.testo, cover: v.cover, ts: v.ts, views: v.views, retention: v.tenuta, skip: v.salti, tipo: v.tipo, hook: v.hook })),
     ...tkVideos.map((v) => ({ platform: "tiktok", id: v.id, title: v.testo, cover: v.cover, ts: v.ts, views: v.views, retention: v.watched, skip: null, tipo: v.tipo, hook: v.hook })),
     ...ytVideos.map((v) => ({ platform: "youtube", id: v.id, title: v.title, cover: "", ts: v.ts, views: v.views, retention: null, skip: null, tipo: v.tipo, hook: v.hook })),
   ];
   const med = new Map([...new Set(all.map((v) => v.platform))].map((p) => [p, median(all.filter((v) => v.platform === p).map((v) => v.views))]));
   const week = all.filter((v) => now - v.ts < 7 * DAY).map((v) => ({ ...v, age: (now - v.ts) / DAY, score: +(v.views / Math.max(1, med.get(v.platform)!)).toFixed(2) }));
   const mature = week.filter((v) => now - v.ts >= MATURE).sort((a, b) => b.score - a.score);
-  const ranking = { best: mature.slice(0, 10), worst: [...mature].reverse().slice(0, 10), young: week.filter((v) => now - v.ts < MATURE).sort((a, b) => b.score - a.score) };
+  const half = Math.min(10, Math.ceil(mature.length / 2));   // con pochi video le due liste si dividono i video, senza ripetizioni
+  const ranking = { best: mature.slice(0, half), worst: mature.slice(half).reverse().slice(0, 10), young: week.filter((v) => now - v.ts < MATURE).sort((a, b) => b.score - a.score) };
+
+  // confronto per tipo: mediana dei punteggi (views su mediana della piattaforma) di tutti i video, i senza tipo in fondo
+  const scored = all.map((v) => ({ ...v, score: v.views / Math.max(1, med.get(v.platform)!) }));
+  const types = [...new Set(scored.map((v) => v.tipo))].map((tipo) => { const vs = scored.filter((v) => v.tipo === tipo);
+    return { tipo, videos: vs.length, score: +median(vs.map((v) => v.score)).toFixed(2) }; })
+    .sort((a, b) => (a.tipo === null ? 1 : 0) - (b.tipo === null ? 1 : 0) || b.score - a.score);
+
+  // prove A/B dal campo ab del calendario: per ogni variante i numeri del suo post, se è uscito (link nelle note)
+  const igBy = new Map(igAll.filter((p) => p.cal).map((p) => [p.cal!, p])), tkBy = new Map(tkVideos.filter((p) => p.cal).map((p) => [p.cal!, p]));
+  const abItems = x.calendar.filter((i) => i.ab?.prova);
+  const ab = [...new Set(abItems.map((i) => i.ab!.prova))].map((prova) => {
+    const mine = abItems.filter((i) => i.ab!.prova === prova);
+    return { prova, corpi: [...new Set(mine.map((i) => i.ab!.corpo))].sort().map((corpo) => ({ corpo, varianti: mine.filter((i) => i.ab!.corpo === corpo)
+      .sort((a, b) => (a.ab!.variante === "originale" ? -1 : 1) - (b.ab!.variante === "originale" ? -1 : 1))
+      .map((i) => { const g = igBy.get(i.id), t = tkBy.get(i.id);
+        return { variante: i.ab!.variante, id: i.id, date: i.date ?? "", time: i.time ?? "", status: i.status ?? "",
+          ig: g ? { views: g.views, salti: g.salti } : null, tk: t ? { views: t.views, media_s: t.media_s } : null }; }) })) };
+  });
 
   // andamento: 30 giorni di Roma per piattaforma, media mobile sui 7 giorni fino a quel giorno
   const days30 = Array.from({ length: 30 }, (_, i) => dayAdd(today, i - 29));
@@ -147,8 +171,9 @@ export function socialDetail(x: SocialInput, now: number) {
   return {
     read: { metricool: m?.letto ?? null, social: x.social.length ? Math.max(...x.social.map((r) => r.ts)) : null },
     goal, funnel: { today: funnel(inToday, (d) => d === today), week: funnel(inWeek, (d) => d >= weekFrom) },
-    instagram: { line: SKIP_LINE, points: igPoints },
-    tiktok: { videos: tkVideos, countries },
+    instagram: { line: SKIP_LINE, points: igPoints, pending: igAll.length - igPoints.length, hist },
+    tiktok: { videos: tkVideos, countries, watchLine: WATCH_LINE },
+    byType: types, ab,
     youtube: { videos: ytVideos },
     ranking, trend,
   };

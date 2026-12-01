@@ -5,7 +5,7 @@ import { socialDetail, parsePaesi, romeDay, romeMs, type SocialInput } from "../
 
 const NOW = Date.UTC(2026, 11, 1, 11, 0);           // 01/12 12:00 Roma
 const at = (d: string, h = 12) => romeMs(`${d} ${String(h).padStart(2, "0")}:00`);
-const ig = (id: string, d: string, views: number, salti: number, extra = {}) =>
+const ig = (id: string, d: string, views: number, salti: number | null, extra = {}) =>
   ({ id, ts_roma: `${d} 18:00`, testo: "ig " + id, views, reach: views, media_s: 5, salti_pct: salti, tenuta_pct: 40, condivisioni: 1, cover: `log/covers/${id}.jpg`, ...extra });
 const tk = (id: string, d: string, views: number, extra = {}) =>
   ({ id, ts_roma: `${d} 20:00`, testo: "tk " + id, durata_s: 20, views, media_s: 5, ricerca_pct: 10, perte_pct: 80, cover: `log/covers/${id}.jpg`, ...extra });
@@ -27,6 +27,7 @@ describe("ora di Roma", () => {
   it("ts_roma senza offset si legge come ora di Roma, anche in estate", () => {
     expect(romeMs("2026-12-01 10:00")).toBe(Date.UTC(2026, 11, 1, 9, 0));
     expect(romeMs("2026-07-01T10:00")).toBe(Date.UTC(2026, 6, 1, 8, 0));
+    expect(romeMs("2026-12-01T09:03:04+01:00")).toBe(Date.UTC(2026, 11, 1, 8, 3, 4));
   });
 });
 
@@ -79,20 +80,39 @@ describe("imbuto", () => {
 });
 
 describe("Instagram", () => {
-  it("un punto per reel, salti in percentuale anche se Metricool li dà da 0 a 1", () => {
+  it("valori 0-100 come arrivano; reel senza salti (meno di un giorno) fuori dal grafico ma contati", () => {
     const x = base();
-    x.metricool!.instagram = [ig("A", "2026-11-30", 900, 0.4), ig("B", "2026-11-29", 300, 0.62, { tenuta_pct: 0.25 })];
+    x.metricool!.instagram = [ig("A", "2026-11-30", 900, 40), ig("B", "2026-11-29", 300, 62, { tenuta_pct: null }), ig("C", "2026-12-01", 2, null, { tenuta_pct: null, reach: null })];
     const i = socialDetail(x, NOW).instagram;
     expect(i.line).toBe(48);
-    expect(i.points.map((p) => [p.id, p.salti, p.views, p.tenuta])).toEqual([["A", 40, 900, 40], ["B", 62, 300, 25]]);
+    expect(i.points.map((p) => [p.id, p.salti, p.views, p.tenuta])).toEqual([["A", 40, 900, 40], ["B", 62, 300, null]]);
+    expect(i.pending).toBe(1);
+  });
+  it("distribuzione dei salti a fasce di 10 punti", () => {
+    const x = base();
+    x.metricool!.instagram = [ig("A", "2026-11-30", 1, 40), ig("B", "2026-11-29", 1, 48), ig("C", "2026-11-29", 1, 100), ig("D", "2026-11-29", 1, 51)];
+    const h = socialDetail(x, NOW).instagram.hist;
+    expect(h).toHaveLength(10);
+    expect(h.map((b) => b.n)).toEqual([0, 0, 0, 0, 2, 1, 0, 0, 0, 1]);
+    expect(h[4]).toEqual({ from: 40, to: 50, n: 2 });
+  });
+  it("copertina nella cartella log e collegamento al calendario con lo shortcode", () => {
+    const x = base();
+    x.metricool!.instagram = [ig("4042_1", "2026-11-30", 9, 50, { shortcode: "DgZg", link: "https://www.instagram.com/reel/DgZg/", cover: "covers/4042_1.jpg" }), ig("B", "2026-11-30", 9, 50, { cover: null })];
+    x.calendar = [{ id: "c1", title: "Hook IG", tipo: "notch", notes: "uscito: https://www.instagram.com/reel/DgZg/?utm_source=x" }];
+    const p = socialDetail(x, NOW).instagram.points;
+    expect(p[0]).toMatchObject({ cover: "log/covers/4042_1.jpg", hook: "Hook IG", tipo: "notch", cal: "c1" });
+    expect(p[1].cover).toBe("");
   });
 });
 
 describe("TikTok", () => {
   it("quota guardata e fonti, altro = il resto", () => {
     const x = base();
-    x.metricool!.tiktok = [tk("1", "2026-11-30", 500, { media_s: 8, durata_s: 20, ricerca_pct: 12.5, perte_pct: 80 })];
-    expect(socialDetail(x, NOW).tiktok.videos[0]).toMatchObject({ id: "1", views: 500, watched: 40, ricerca: 12.5, perte: 80, altro: 7.5 });
+    x.metricool!.tiktok = [tk("1", "2026-11-30", 500, { media_s: 8, durata_s: 20, ricerca_pct: 0.6, perte_pct: 80, testo: null })];
+    const t = socialDetail(x, NOW).tiktok;
+    expect(t.videos[0]).toMatchObject({ id: "1", views: 500, watched: 40, ricerca: 0.6, perte: 80, altro: 19.4, testo: "" });
+    expect(t.watchLine).toBe(4);
   });
   it("Italia e USA per giorno, pesati sulle views; USA sconosciuto non pesa", () => {
     const x = base();
@@ -123,11 +143,40 @@ describe("classifica della settimana", () => {
     const r = socialDetail(x, NOW).ranking;
     // mediana TikTok su tutti i suoi video (50,100,400,1000,2000) = 400; Instagram (100,300) = 200
     // nella settimana e maturi: t1 2,5 · i1 1,5 · t3 1 · i2 0,5 · t2 0,25 ; t4 ha 1 giorno: in corso; t5 fuori settimana
-    expect(r.best.map((v) => [v.id, v.score])).toEqual([["t1", 2.5], ["i1", 1.5], ["t3", 1], ["i2", 0.5], ["t2", 0.25]]);
-    expect(r.worst.map((v) => v.id)).toEqual(["t2", "i2", "t3", "i1", "t1"]);
+    // 5 maturi: i migliori sono la metà alta (3), i peggiori il resto (2), mai lo stesso video in tutte e due
+    expect(r.best.map((v) => [v.id, v.score])).toEqual([["t1", 2.5], ["i1", 1.5], ["t3", 1]]);
+    expect(r.worst.map((v) => v.id)).toEqual(["t2", "i2"]);
     expect(r.young.map((v) => [v.id, v.score])).toEqual([["t4", 5]]);
     expect(r.best[0]).toMatchObject({ platform: "tiktok", tipo: "tutorial", hook: "Hook di t1" });
     expect(r.best[1]).toMatchObject({ tipo: null, hook: null });
+  });
+});
+
+describe("confronto per tipo", () => {
+  it("mediana delle views rispetto alla mediana della piattaforma, per tipo; senza tipo a parte", () => {
+    const x = base();
+    x.metricool!.tiktok = [tk("t1", "2026-11-27", 1000), tk("t2", "2026-11-26", 100), tk("t3", "2026-11-25", 400)];
+    x.calendar = [{ id: "a", title: "A", tipo: "tutorial", notes: "https://www.tiktok.com/@liner_fm/video/t1 https://www.tiktok.com/@liner_fm/video/t3" }];
+    // mediana TikTok 400: t1 2,5 · t3 1 -> tutorial mediana 1,75 ; t2 0,25 senza tipo
+    expect(socialDetail(x, NOW).byType).toEqual([{ tipo: "tutorial", videos: 2, score: 1.75 }, { tipo: null, videos: 1, score: 0.25 }]);
+  });
+});
+
+describe("prova A/B dal calendario", () => {
+  it("per prova e corpo: le varianti con data, stato e numeri del post se già uscito", () => {
+    const x = base();
+    x.metricool!.instagram = [ig("9_1", "2026-12-02", 300, 44, { shortcode: "AAA", link: "https://www.instagram.com/reel/AAA/" })];
+    x.metricool!.tiktok = [tk("555", "2026-12-02", 700, { media_s: 3 })];
+    x.calendar = [
+      { id: "o1", title: "r1", date: "2026-12-02", time: "18:00", status: "pubblicato", ab: { corpo: "r1", variante: "originale", prova: "inquadratura-01-12" },
+        notes: "https://www.instagram.com/reel/AAA/ https://www.tiktok.com/@liner_fm/video/555" },
+      { id: "c1", title: "r1 crop", date: "2026-12-04", time: "18:00", status: "pronto", ab: { corpo: "r1", variante: "ritaglio", prova: "inquadratura-01-12" } },
+      { id: "z", title: "no ab", status: "pronto" },
+    ];
+    expect(socialDetail(x, NOW).ab).toEqual([{ prova: "inquadratura-01-12", corpi: [{ corpo: "r1", varianti: [
+      { variante: "originale", id: "o1", date: "2026-12-02", time: "18:00", status: "pubblicato", ig: { views: 300, salti: 44 }, tk: { views: 700, media_s: 3 } },
+      { variante: "ritaglio", id: "c1", date: "2026-12-04", time: "18:00", status: "pronto", ig: null, tk: null },
+    ] }] }]);
   });
 });
 
@@ -155,5 +204,6 @@ describe("andamento", () => {
     expect(s.tiktok.videos).toEqual([]);
     expect(s.trend).toEqual([]);
     expect(s.ranking).toEqual({ best: [], worst: [], young: [] });
+    expect([s.ab, s.byType, s.instagram.pending]).toEqual([[], [], 0]);
   });
 });

@@ -306,6 +306,16 @@ describe("video nel KV", () => {
     expect(tail.headers.get("Content-Range")).toBe("bytes 900-999/1000");
     expect((await call(env, "/dashboard/f/montaggio/a/reel-v2.mp4", { headers: { ...AUTH, Range: "bytes=5000-" } })).status).toBe(416);
   });
+  it("le copertine del giro Metricool (log/covers/) si caricano e si vedono con la password; il resto di log/ no", async () => {
+    const { env } = await setup();
+    expect((await put(env, "log/covers/4042_123.jpg", bytes)).status).toBe(200);
+    const r = await call(env, "/dashboard/f/log/covers/4042_123.jpg", { headers: AUTH });
+    expect([r.status, r.headers.get("Content-Type")]).toEqual([200, "image/jpeg"]);
+    expect((await call(env, "/dashboard/f/log/covers/4042_123.jpg")).status).toBe(401);
+    expect((await put(env, "log/metricool.json", bytes)).status).toBe(400);
+    expect((await put(env, "log/covers/sub/x.jpg", bytes)).status).toBe(400);
+    expect((await put(env, "log/covers/x.mp4", bytes)).status).toBe(400);
+  });
   it("un file che non c'è dà 404, un percorso fuori da queue/ e montaggio/ pure", async () => {
     const { env } = await setup();
     expect((await call(env, "/dashboard/f/montaggio/x.mp4", { headers: AUTH })).status).toBe(404);
