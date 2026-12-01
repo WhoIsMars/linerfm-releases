@@ -9,14 +9,14 @@
 // backup, come la pagina di casa) e intanto la pagina online la mostra già. Mandare su Discord resta sul Mac.
 import { dashAccess, passwordRequired, DAY, type Env as DashEnv, type AccessRow, type Row } from "./dashboard";
 import { cachedJson, loadGithub, readDevices, readLedger, readOrders, type GhRelease, type SocialRow } from "./admin";
-import { dashData, type FirstRunRow } from "./dash-data";
+import { dashData, type FirstRunRow, type SocialFiles } from "./dash-data";
 import { PAGE } from "./dash/page";
 
 export interface Env extends DashEnv { DASH_SYNC_SECRET?: string; MEDIA_KV?: KVNamespace; DASH_MEDIA_CAP?: string; DASH_TEST_WRITES?: string }
 
 type J = Record<string, unknown>;
 const OPEN = ["pronto", "da creare", "bloccato", "da rifare"];
-const PIECES = ["ids", "items", "montaggio", "unlinked", "published", "decisions", "feedback", "local", "discord", "audio"] as const;
+const PIECES = ["ids", "items", "montaggio", "unlinked", "published", "decisions", "feedback", "local", "discord", "audio", "social"] as const;
 const SETTABLE = ["pronto", "saltato", "da rifare", "pubblicato"];
 // KV gratis: 1 GB, 25 MB per valore, 1.000 scritture e 1.000 list al giorno. Chiavi "f:<percorso>" più "manifest"
 // ({percorso: byte}), così l'elenco costa una lettura e non una list. push.py carica solo i file nuovi o cambiati.
@@ -118,7 +118,8 @@ async function numbers(env: Env, now: number, force: boolean, fetchImpl: typeof 
       cachedJson<GhRelease[]>(env.DB, "github-releases", now, 30 * 60_000, () => loadGithub(fetchImpl)),
       all<FirstRunRow>("SELECT device, step, secs, ts, os, country FROM first_run WHERE ts > ? ORDER BY ts", since).catch(() => [] as FirstRunRow[]),
     ]);
-    return { readAt: new Date(now).toISOString(), dash: dashData({ hits, access: access.map((r) => ({ ...r, os: r.os ?? "" })), devices, social, ledger, orders, gh, firstRun }, now) };
+    const socialFiles = await piece<SocialFiles | null>(env, "social", null);
+    return { readAt: new Date(now).toISOString(), dash: dashData({ hits, access: access.map((r) => ({ ...r, os: r.os ?? "" })), devices, social, ledger, orders, gh, firstRun, socialFiles }, now) };
   };
   let data: J | null = null, error: string | null = null;
   try { data = await cachedJson<J>(env.DB, "dash-numbers", now, force ? 0 : 5 * 60_000, load); } catch (e) { error = String(e); }

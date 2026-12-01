@@ -358,5 +358,23 @@ describe("numeri", () => {
     expect(ov.numbers.data.dash.users.total).toBe(0);
     vi.unstubAllGlobals();
   });
+  it("il pezzo social del Mac arriva nella vista Social; senza, la vista è vuota ma risponde", async () => {
+    vi.stubGlobal("fetch", async () => Response.json([]));
+    const { env } = await setup(); await push(env);
+    type Ov = { numbers: { data: { dash: { socialDetail: { read: { metricool: string | null }; tiktok: { videos: { id: string; hook: string | null }[]; countries: unknown[] } } } } } };
+    const before = await (await call(env, "/dashboard/api/overview?refresh=1", { headers: AUTH })).json() as Ov;
+    expect(before.numbers.data.dash.socialDetail.read.metricool).toBeNull();
+    const social = { metricool: { letto: "2026-12-01T09:00:00+01:00", instagram: [], tiktok: [{ id: "77", ts_roma: "2026-11-30 20:00", testo: "t", durata_s: 20, views: 9, media_s: 4, ricerca_pct: 1, perte_pct: 90, cover: "" }] },
+      paesi: "data,id,piattaforma,views,paese1,pct1,paese2,pct2,paese3,pct3,usa_pct,nota\n2026-12-01,77,tiktok,9,Italia,50,,,,,5,\n",
+      calendar: [{ id: "a-reel", title: "Hook A", tipo: "tutorial", notes: "https://www.tiktok.com/@liner_fm/video/77" }] };
+    const r = await call(env, "/dashboard/sync/snapshot", { method: "PUT", headers: { ...SYNC, "Content-Type": "application/json" }, body: JSON.stringify({ social }) });
+    expect(r.status).toBe(200);
+    const after = await (await call(env, "/dashboard/api/overview?refresh=1", { headers: AUTH })).json() as Ov;
+    const sd = after.numbers.data.dash.socialDetail;
+    expect(sd.read.metricool).toBe("2026-12-01T09:00:00+01:00");
+    expect(sd.tiktok.videos.map((v) => [v.id, v.hook])).toEqual([["77", "Hook A"]]);
+    expect(sd.tiktok.countries).toHaveLength(1);
+    vi.unstubAllGlobals();
+  });
 });
 void NOW;
