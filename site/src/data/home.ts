@@ -56,10 +56,10 @@ const SCREEN_CAPTION = "Captured from the app itself, playing real songs.";
 export const FEATURE_SCREENS: FeatureScreenData[] = [
   {
     id: "colors",
-    eyebrow: "Live desktop",
+    eyebrow: "Live desktop on Mac and Windows",
     title: "Every song",
     halo: "repaints your desktop.",
-    line: "Skip a track and the wallpaper, the colors and the albums under the clock change with it. The Spotify canvas can fill your whole desktop, like a music video.",
+    line: "Skip a track and the wallpaper, the colors and the albums under the clock change with it. The Spotify canvas can fill your whole desktop, like a music video. It works the same on Mac and Windows.",
     from: ["live-desktop", "dynamic-color", "desktop-cover"],
     // la luce ciano attorno al portatile nella ripresa, il rosa della copertina di Lucid Dreams
     glow: ["#5ad1ff", "#ff6fa8"],
