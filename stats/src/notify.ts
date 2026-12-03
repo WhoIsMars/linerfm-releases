@@ -38,7 +38,7 @@ async function post(url: string, embed: Embed, fetchImpl: typeof fetch): Promise
 
 // ── #downloads ──
 
-const ARCH: Record<string, string> = { "apple-silicon": "Apple silicon", intel: "Intel", windows: "Windows", "github-page": "Pagina GitHub" };
+const ARCH: Record<string, string> = { "apple-silicon": "Apple silicon", intel: "Intel", windows: "Windows", "windows-store": "Windows Store", "github-page": "Pagina GitHub" };
 
 export function downloadEmbed(h: { ts: number; arch: string; src: string; ref: string; country: string }): Embed {
   const fields: Embed["fields"] = [

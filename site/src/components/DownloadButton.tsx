@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { pickMacDmgs, pickWindowsExe, formatBytes, type MacDmgs, type DmgInfo, type GithubRelease } from "../lib/release";
-import { RELEASES_API_URL, RELEASES_LATEST_URL } from "../config/links";
+import { MS_STORE_URL, RELEASES_API_URL, RELEASES_LATEST_URL } from "../config/links";
 import { track } from "../lib/stats";
 import InstallHint from "./InstallHint";
 import { heroChoice } from "../lib/hero-download";
@@ -25,7 +25,16 @@ export default function DownloadButton({ preferWindows = false, compact = false 
     return () => { alive = false; };
   }, []);
 
+  // Lo Store non dipende dalla risposta di GitHub: su Windows il pulsante c'è subito.
+  const store = (
+    <a href={MS_STORE_URL} onClick={() => { track("download", "windows-store"); setClicked("windows-store"); }} className="btn-primary inline-flex flex-col items-center font-semibold text-base px-7 py-3.5 rounded-full">
+      <span>Download for Windows</span>
+      <span className="text-xs font-normal opacity-80 mt-0.5">From the Microsoft Store</span>
+    </a>
+  );
+
   if (failed) {
+    if (onWindows) return store;
     return (
       <a href={RELEASES_LATEST_URL} onClick={() => track("download", "github-page")} className="btn-primary inline-flex items-center font-semibold px-7 py-3.5 rounded-control">
         Download the latest release on GitHub
@@ -34,6 +43,7 @@ export default function DownloadButton({ preferWindows = false, compact = false 
   }
 
   if (!dmgs) {
+    if (onWindows && compact) return store;
     if (compact) {
       return (
         <a href={RELEASES_LATEST_URL} onClick={() => track("download", "github-page")} className="btn-primary inline-flex items-center font-semibold text-base px-7 py-3.5 rounded-full">
@@ -50,11 +60,10 @@ export default function DownloadButton({ preferWindows = false, compact = false 
 
   if (compact) {
     const { primary, others } = heroChoice(onWindows, dmgs, exe);
-    const href = primary.info?.url ?? RELEASES_LATEST_URL;
-    const sub = primary.info ? `v${primary.info.version} · ${formatBytes(primary.info.size)}` : "Latest on GitHub";
+    const sub = primary.arch === "windows-store" ? "From the Microsoft Store" : primary.info ? `v${primary.info.version} · ${formatBytes(primary.info.size)}` : "Latest on GitHub";
     return (
       <div className="flex flex-col items-center gap-3">
-        <a href={href} onClick={() => { track("download", primary.arch); setClicked(primary.arch); }} className="btn-primary inline-flex flex-col items-center font-semibold text-base px-7 py-3.5 rounded-full">
+        <a href={primary.href} onClick={() => { track("download", primary.arch); setClicked(primary.arch); }} className="btn-primary inline-flex flex-col items-center font-semibold text-base px-7 py-3.5 rounded-full">
           <span>{primary.label}</span>
           <span className="text-xs font-normal opacity-80 mt-0.5">{sub}</span>
         </a>
@@ -64,7 +73,7 @@ export default function DownloadButton({ preferWindows = false, compact = false 
             {others.map((o, i) => (
               <span key={o.arch}>
                 {i > 0 && " · "}
-                <a href={o.info?.url ?? RELEASES_LATEST_URL} onClick={() => { track("download", o.arch); setClicked(o.arch); }} className="underline underline-offset-4 hover:text-fg">{o.label}</a>
+                <a href={o.href} onClick={() => { track("download", o.arch); setClicked(o.arch); }} className="underline underline-offset-4 hover:text-fg">{o.label}</a>
               </span>
             ))}
           </p>
@@ -74,9 +83,7 @@ export default function DownloadButton({ preferWindows = false, compact = false 
     );
   }
 
-  const Btn = ({ label, arch, info, primary }: { label: string; arch: string; info: MacDmgs["intel"]; primary?: boolean }) => {
-    const href = info?.url ?? RELEASES_LATEST_URL;
-    const sub = info ? `v${info.version} · ${formatBytes(info.size)}` : "Latest on GitHub";
+  const Btn = ({ label, arch, info, primary, href = info?.url ?? RELEASES_LATEST_URL, sub = info ? `v${info.version} · ${formatBytes(info.size)}` : "Latest on GitHub" }: { label: string; arch: string; info: MacDmgs["intel"]; primary?: boolean; href?: string; sub?: string }) => {
     return (
       <a href={href} onClick={() => { track("download", arch); setClicked(arch); }} className={`${primary ? "btn-primary" : "btn-ghost"} inline-flex flex-col items-center font-semibold px-7 py-3.5 rounded-control`}>
         <span>Download · {label}</span>
@@ -85,14 +92,22 @@ export default function DownloadButton({ preferWindows = false, compact = false 
     );
   };
 
+  const winBtn = <Btn label="Windows" arch="windows-store" info={null} href={MS_STORE_URL} sub="Microsoft Store" primary={onWindows} />;
+
   return (
     <div className="flex flex-col items-center gap-4">
       <div className="flex flex-wrap items-center justify-center gap-3">
-        {onWindows && exe && <Btn label="Windows" arch="windows" info={exe} primary />}
-        <Btn label="Apple Silicon" arch="apple-silicon" info={dmgs.appleSilicon} primary={!onWindows || !exe} />
+        {onWindows && winBtn}
+        <Btn label="Apple Silicon" arch="apple-silicon" info={dmgs.appleSilicon} primary={!onWindows} />
         <Btn label="Intel" arch="intel" info={dmgs.intel} />
-        {!onWindows && exe && <Btn label="Windows" arch="windows" info={exe} />}
+        {!onWindows && winBtn}
       </div>
+      {exe && (
+        <p className="text-xs text-fg-3">
+          Not using the Store?{" "}
+          <a href={exe.url} onClick={() => { track("download", "windows"); setClicked("windows"); }} className="underline underline-offset-4 hover:text-fg">Windows .exe installer</a>
+        </p>
+      )}
       <InstallHint arch={clicked} />
     </div>
   );

@@ -75,6 +75,12 @@ describe("Windows", () => {
     expect(e.fields[0]).toMatchObject({ name: "Sistema", value: "Windows" });
   });
 
+  it("il pulsante dello Store si distingue dall'installer .exe", () => {
+    expect(archName("windows-store")).toBe("Windows Store");
+    const e = downloadEmbed({ ts: NOW, arch: "windows-store", src: "", ref: "", country: "TT" });
+    expect(e.fields[0]).toMatchObject({ name: "Sistema", value: "Windows Store" });
+  });
+
   it("l'installer Windows di GitHub si conta", () => {
     const [r] = githubReleases([{ tag_name: "v1.0.0", published_at: "2026-10-19T16:17:34Z", assets: [
       { name: "latest.json", download_count: 19 }, { name: "LinerFM_1.0.0_aarch64.dmg", download_count: 2 },

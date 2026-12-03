@@ -32,7 +32,7 @@ export interface Session { sid: string; first: number; last: number; firstClick:
 /** "1 clic" oppure "4 clic in 1 min": quanti pulsanti ha premuto la stessa persona. */
 export const clicksText = (p: Session) => (p.clicks === 1 ? "1 clic" : `${p.clicks} clic in ${Math.max(1, Math.round((p.lastClick - p.firstClick) / 60_000))} min`);
 
-export const archName = (a: string) => (a === "apple-silicon" ? "Apple Silicon" : a === "intel" ? "Intel" : a === "windows" ? "Windows" : a === "github-page" ? "pagina GitHub" : a);
+export const archName = (a: string) => (a === "apple-silicon" ? "Apple Silicon" : a === "intel" ? "Intel" : a === "windows" ? "Windows" : a === "windows-store" ? "Windows Store" : a === "github-page" ? "pagina GitHub" : a);
 
 /** One visit = one browser tab (sid) with a view. Source: ?src tag, else referrer host, else direct. */
 export function summarize(rows: Row[], now: number) {

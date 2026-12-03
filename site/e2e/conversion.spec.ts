@@ -96,7 +96,8 @@ test.describe("on a desktop (1280 px, Mac)", () => {
     await expect(main).toHaveAttribute("href", /aarch64\.dmg$/);
     await expect(main).not.toContainText("free");
     await expect(hero.getByRole("link", { name: "Intel Mac" })).toHaveAttribute("href", /x64\.dmg$/);
-    await expect(hero.getByRole("link", { name: "Windows" })).toHaveAttribute("href", /setup\.exe$/);
+    await expect(hero.getByRole("link", { name: "Windows", exact: true })).toHaveAttribute("href", "https://apps.microsoft.com/detail/9NZ88VX8KH51");
+    await expect(hero.getByRole("link", { name: "Windows .exe installer" })).toHaveAttribute("href", /setup\.exe$/);
     await expect(hero.getByRole("link", { name: "Buy · 10€" })).toBeVisible();
     await expect(hero.getByRole("link", { name: "Download", exact: true })).toBeHidden();
     await expect(hero.getByText(PHONE_LINE)).toBeHidden();

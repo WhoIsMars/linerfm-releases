@@ -34,6 +34,9 @@ export const REPO_URL = "https://github.com/WhoIsMars/linerfm-releases";
 export const RELEASES_URL = `${REPO_URL}/releases`;
 export const RELEASES_LATEST_URL = `${REPO_URL}/releases/latest`;
 
+/** LinerFM on the Microsoft Store: signed by Microsoft, so no SmartScreen or browser warning (the .exe stays as a small link). */
+export const MS_STORE_URL = "https://apps.microsoft.com/detail/9NZ88VX8KH51";
+
 /** GitHub API endpoint for the latest release (anonymous, public). */
 export const RELEASES_API_URL =
   "https://api.github.com/repos/WhoIsMars/linerfm-releases/releases/latest";
