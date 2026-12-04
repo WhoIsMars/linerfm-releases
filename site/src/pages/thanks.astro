@@ -1,0 +1,29 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Nav from "../components/Nav.astro";
+import Footer from "../components/Footer.astro";
+import { DISCORD_URL } from "../config/links";
+
+// Dove torna chi ha pagato su Stripe: success_url del Worker licenze (worker/src/stripe.ts).
+// La chiave arriva per email dal webhook; /recover la rimanda.
+const base = (import.meta.env.BASE_URL as string).replace(/\/?$/, "/");
+const RECOVER_URL = "https://linerfm-license.piccoletto.workers.dev/recover";
+---
+<BaseLayout title="LinerFM: Thank you" description="Your LinerFM license key is on its way." noindex>
+  <Nav />
+  <main id="main-content" class="max-w-xl mx-auto px-5 py-16">
+    <h1 class="text-3xl font-semibold tracking-[-0.02em]">Thanks for buying LinerFM</h1>
+    <p class="mt-4 text-fg-2">
+      Your license key is on its way to the email you used at checkout. It usually takes a minute.
+      Paste it in LinerFM to unlock it for good.
+    </p>
+    <p class="mt-4 text-fg-2">
+      Not there? Check your spam folder, or <a class="underline" href={RECOVER_URL}>get the key again</a>.
+    </p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a class="btn-primary font-semibold px-6 py-3 rounded-control" href={`${base}#download`}>Download LinerFM</a>
+      <a class="btn-ghost font-semibold px-6 py-3 rounded-control" href={DISCORD_URL}>Join the Discord</a>
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>
