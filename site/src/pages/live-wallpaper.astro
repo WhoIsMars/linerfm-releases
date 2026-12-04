@@ -1,0 +1,30 @@
+---
+// Per chi cerca "<artista> live wallpaper", "spotify live wallpaper", "lyrics wallpaper": le frasi
+// vengono dalle card live-desktop, desktop-cover, lyrics-bubble, one-word-lyrics, lyric-effects-1-7,
+// vinyl-covers, desktop-presets e saved-setups di features.json (linerfm/docs/product-surface.json).
+import LandingPage from "../components/LandingPage.astro";
+---
+<LandingPage
+  title="A live wallpaper that changes with every song, with lyrics | LinerFM"
+  description="LinerFM turns your desktop wallpaper into the song you're playing: the Spotify Canvas, the YouTube video or the cover fills the screen, with synced lyrics on top. Mac and Windows, 10€ once."
+  eyebrow="Music live wallpaper"
+  h1="A live wallpaper that changes with every song"
+  lead="Play any song and your wallpaper becomes it: the Spotify Canvas, the YouTube video or the cover fills the screen under your icons, with the lyrics on top."
+  clip={{ src: "video/clip-live-desktop.mp4", webm: "video/clip-live-desktop.webm", alt: "The desktop wallpaper changes to the artwork of the song playing, with synced lyrics and a player bar" }}
+  featuresTitle="What your wallpaper does"
+  features={[
+    { t: "The song is the wallpaper", d: "The artwork, the Spotify Canvas or the YouTube video plays under your icons, on every display." },
+    { t: "Full screen, like a music video", d: "The canvas or the cover fills your whole desktop, with one smooth fade at every song change." },
+    { t: "Lyrics on the wallpaper", d: "Synced lyrics in big styles: one word at a time, bubble letters, or a curved wheel." },
+    { t: "10 lyric effects", d: "Chrome, Outline, Retro, Glitch, Fire, Aurora, Holo, Long shadow, Frost and Duotone, most of them in the colors of the cover." },
+    { t: "Covers you can click", d: "A spinning vinyl, a Cover Flow of recent albums, an arc or a dial, and a player bar." },
+    { t: "Presets and your setups", d: "Eight ready looks in one click, or save your own under a name and bring it back on any screen." },
+  ]}
+  faq={[
+    { q: "Do I need Wallpaper Engine?", a: "No. LinerFM is its own app: turn on the live desktop from the widget menu and the wallpaper follows the song." },
+    { q: "Does it work with any artist?", a: "Yes. The wallpaper comes from the song that is playing, so every artist gets their own: the Canvas or the video when there is one, the cover otherwise." },
+    { q: "Which music apps does it follow?", a: "Spotify, Apple Music, YouTube Music, SoundCloud and Amazon Music on the Mac. On Windows: Spotify, and YouTube, YouTube Music and SoundCloud playing in your browser." },
+    { q: "Mac or Windows?", a: "Both: macOS 11 or later, and Windows 10 and 11." },
+    { q: "How much is it?", a: "10€ once, no subscription, with every feature. There is no free trial: you buy it, download it and it works." },
+  ]}
+/>

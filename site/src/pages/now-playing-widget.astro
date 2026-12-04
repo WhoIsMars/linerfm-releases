@@ -1,0 +1,29 @@
+---
+// Per chi cerca "now playing widget desktop", "pc music player widget", "music widget windows 11":
+// le frasi vengono dalle card widget, dynamic-color, search, karaoke, listening-stats, lastfm,
+// discord-presence e auto-updates di features.json (linerfm/docs/product-surface.json).
+import LandingPage from "../components/LandingPage.astro";
+---
+<LandingPage
+  title="A now playing widget for your desktop, Mac and Windows | LinerFM"
+  description="LinerFM puts a transparent now playing widget on your desktop that follows Spotify, YouTube Music and SoundCloud, with synced lyrics and colors from the album art. Windows 10, 11 and macOS. 10€ once."
+  eyebrow="Now playing widget"
+  h1="A now playing widget for your desktop"
+  lead="The song that's playing, always on your desktop: a transparent widget that takes the colors of each album, with the lyrics in time with the song."
+  clip={{ src: "video/clip-windows.mp4", webm: "video/clip-windows.webm", alt: "LinerFM on a desktop: the now playing widget follows the song and re-colors itself from the album art" }}
+  featuresTitle="What the widget does"
+  features={[
+    { t: "Always on your desktop", d: "A transparent, always-on now playing widget with looping track canvases." },
+    { t: "Colors from the artwork", d: "Every surface re-colors itself from the album art of the track that is playing." },
+    { t: "Live lyrics", d: "Synced lyrics follow the song, for Spotify, YouTube in your browser and SoundCloud." },
+    { t: "Search from any app", d: "Hit a shortcut, type a song, album or artist, press enter. Spotify never comes to the front." },
+    { t: "Your listening stats", d: "Hours played, top artists and tracks, and a card you can post. Everything lands on Last.fm too." },
+    { t: "Discord presence", d: "Show what you are listening to on your Discord profile, with the album cover. One toggle." },
+  ]}
+  faq={[
+    { q: "Which music apps does it follow?", a: "Spotify, Apple Music, YouTube Music, SoundCloud and Amazon Music on the Mac. On Windows: Spotify, and YouTube, YouTube Music and SoundCloud playing in your browser." },
+    { q: "Does it work on Windows 10 and 11?", a: "Yes, both. It installs for your user only, no admin rights needed. On the Mac it needs macOS 11 or later." },
+    { q: "Do I need Rainmeter?", a: "No. LinerFM is its own app: install it, connect Spotify, and the widget is on your desktop." },
+    { q: "How much is it?", a: "10€ once, no subscription, with every feature. There is no free trial: you buy it, download it and it works." },
+  ]}
+/>
