@@ -1,0 +1,29 @@
+---
+// Per chi cerca "aesthetic desktop setup", "aesthetic mac/windows desktop", "desk setup app": le frasi
+// vengono dalle card dynamic-color, desktop-ambient-light, edge-light-custom, desktop-presets,
+// saved-setups, screensaver-desktop e multi-display di features.json (linerfm/docs/product-surface.json).
+import LandingPage from "../components/LandingPage.astro";
+---
+<LandingPage
+  title="An aesthetic desktop setup that follows your music, Mac and Windows | LinerFM"
+  description="LinerFM turns your desk setup into the song you're playing: the wallpaper, the lights around your screens and the lyrics take the colors of every cover. Mac and Windows, 10€ once."
+  eyebrow="Aesthetic desktop setup"
+  h1="An aesthetic desktop that follows your music"
+  lead="Your wallpaper, the light around your screens and the lyrics all take the colors of the song that is playing, and change with the next one."
+  clip={{ src: "video/clip-screensaver.mp4", alt: "A desktop in the colors of the song playing, with full screen artwork and lyrics" }}
+  featuresTitle="What your setup gets"
+  features={[
+    { t: "Artwork colors", d: "Every surface re-colors itself from the album art of the track that is playing." },
+    { t: "Ambient light", d: "A soft light behind the cover on your desktop, in the colors of the song: Drift, Bokeh, Halo or Silk. It moves with the music." },
+    { t: "Your own edge light", d: "Choose the color of the light around your screen edges, or keep the cover's colors, separately for each display." },
+    { t: "Presets", d: "Eight ready looks for your desktop, each a mix of font, lyrics style, effect and covers, in one click." },
+    { t: "Your setups", d: "Save everything on a screen under a name and bring it back on any screen with one click." },
+    { t: "Every display", d: "Each screen gets its own look, and the screen saver can look like your desktop: the song's video or cover, the lyrics and the player bar." },
+  ]}
+  faq={[
+    { q: "What do I need for the setup?", a: "Just LinerFM and your music app. It works on one screen or many, on a laptop or a desk with monitors." },
+    { q: "Which music apps does it follow?", a: "Spotify, Apple Music, YouTube Music, SoundCloud and Amazon Music on the Mac. On Windows: Spotify, and YouTube, YouTube Music and SoundCloud playing in your browser." },
+    { q: "Mac or Windows?", a: "Both: macOS 11 or later, and Windows 10 and 11." },
+    { q: "How much is it?", a: "10€ once, no subscription, with every feature. There is no free trial: you buy it, download it and it works." },
+  ]}
+/>
