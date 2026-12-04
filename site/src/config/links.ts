@@ -1,9 +1,8 @@
 // Shared external links and identifiers for the LinerFM landing.
 // Single source of truth — update here, not in components.
 
-/** Lemon Squeezy checkout. `?embed=1` makes lemon.js open it as an overlay. */
-export const CHECKOUT_URL =
-  "https://linerfm.lemonsqueezy.com/checkout/buy/70b5030a-aef8-4f1a-8d26-5e31330e1d83?embed=1";
+/** Checkout: the license worker's /buy opens a Stripe Checkout session (linerfm/worker/src/stripe.ts). */
+export const CHECKOUT_URL = "https://linerfm-license.piccoletto.workers.dev/buy";
 
 /** Community Discord (invito permanente, canale supporto/annunci). */
 export const DISCORD_URL = "https://discord.gg/vhU22mKHAr";

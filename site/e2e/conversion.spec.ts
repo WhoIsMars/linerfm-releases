@@ -119,7 +119,7 @@ test.describe("on a desktop (1280 px, Mac)", () => {
   });
 });
 
-// Ogni Buy porta all'ordine Lemon Squeezy il canale della visita: senza, una vendita non dice da dove arriva.
+// Ogni Buy porta all'ordine Stripe (via /buy del worker) il canale della visita: senza, una vendita non dice da dove arriva.
 // Playwright non viene contato (navigator.webdriver), quindi qui il canale è "direct".
 test("every Buy link passes the visit's channel to the checkout", async ({ page }) => {
   await page.goto("/?src=reddit-macapps");
@@ -128,7 +128,7 @@ test("every Buy link passes the visit's channel to the checkout", async ({ page 
   for (const href of await links.evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href))) {
     const q = new URL(href).searchParams;
     expect(q.get("checkout[custom][src]")).toBe("direct");
-    expect(q.get("embed")).toBe("1");
+    expect(new URL(href).href.split("?")[0]).toBe("https://linerfm-license.piccoletto.workers.dev/buy");
   }
 });
 
