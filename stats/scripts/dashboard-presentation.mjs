@@ -5,6 +5,7 @@ const css = readFileSync(new URL("./dashboard-presentation.css", import.meta.url
 const moneyView = readFileSync(new URL("./dashboard-money.js", import.meta.url), "utf8");
 
 const eventsView = readFileSync(new URL("./dashboard-events.js", import.meta.url), "utf8");
+const socialPage = readFileSync(new URL("./dashboard-social.js", import.meta.url), "utf8");
 
 function replaceOne(html, before, after) {
   if (html.split(before).length !== 2) throw new Error(`Dashboard source changed near: ${before.slice(0, 100)}`);
@@ -102,9 +103,13 @@ async function overview(refresh = false) {
       ["Website downloaders", w.downloaders, "Last 30 days · grouped by browser session", "site"], ["Mac installer downloads", rel ? w.dmg : null, "GitHub · all releases"],
       ["Windows installer downloads", rel ? w.win : null, "GitHub · all releases, updates included"], ["Mac app updates", rel ? w.updates : null, "GitHub · already installed"],
     ])\n`);
-  html = replaceRegion(html, "const STEPS = ", "const median = ", "function socialFunnel(sd) { return socialTraffic(sd); }\n\n");
-  html = replaceOne(html, '    <div class="sqgrid">${socialGoal(sd)}${socialFunnel(sd)}',
-    '    ${socialFunnel(sd)}<div class="sqgrid">${socialGoal(sd)}');
+  html = replaceRegion(html, 'function socialGoal(sd) {', 'async function section(tab) {', socialPage + "\n");
+  html = replaceRegion(html, '  // filtri di Users e Social:', '  await dashView(tab, title, render);', `  v.onclick = (e) => {
+    const b = e.target.closest("[data-users]"); if (!b || !v._d) return;
+    v.innerHTML = v.firstElementChild.outerHTML + usersView(v._d, b.dataset.users);
+    $("#refresh").onclick = () => dashView(tab, title, render, true); capRows(v); moreHints(v);
+  };
+`);
   const before = html.indexOf("    const p = s.byProvider || {};", html.indexOf('  sales: ["Sales", (d)'));
   const after = html.indexOf('      + (s.readable ? (()', before);
   if (before < 0 || after < 0) throw new Error("Dashboard Sales renderer changed");

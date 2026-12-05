@@ -168,6 +168,26 @@ export function socialDetail(x: SocialInput, now: number) {
     return { platform, days: days30.map((day, i) => ({ day, views: v[i], avg7: sum(v.slice(Math.max(0, i - 6), i + 1)) / 7 })) };
   });
 
+  const firstDay30 = days30[0];
+  const platformNames = { instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube" } as const;
+  const traffic = summarize(x.hits, now).sessions.filter((p) => p.views && romeDay(p.first) >= firstDay30 && romeDay(p.first) <= today);
+  const recentWatch = (rows: { ts: number; media_s: number | null }[]) => rows
+    .filter((r) => Number.isFinite(r.ts) && romeDay(r.ts) >= firstDay30 && romeDay(r.ts) <= today &&
+      r.media_s != null && Number.isFinite(r.media_s) && r.media_s > 0).map((r) => r.media_s!);
+  const watch = { instagram: recentWatch(igAll), tiktok: recentWatch(tkVideos), youtube: [] };
+  const platforms = (Object.keys(platformNames) as (keyof typeof platformNames)[]).map((platform) => {
+    const days = daily.get(platform);
+    const watched = watch[platform];
+    const series = days30.map((day) => {
+      if (!days?.has(day)) return { day, views: null, avg7: null };
+      const last = Array.from({ length: 7 }, (_, i) => days.get(dayAdd(day, -i))).filter((v): v is number => v !== undefined);
+      return { day, views: days.get(day)!, avg7: last.length >= 2 ? sum(last) / last.length : null };
+    });
+    const dates = x.social.filter((r) => (D1_PLATFORM[r.platform] ?? r.platform) === platform).map((r) => r.ts);
+    return { platform, series, views30: series.some((v) => v.views != null) ? sum(series.map((v) => v.views ?? 0)) : null,
+      websiteVisits: traffic.filter((p) => srcName(p.from.toLowerCase()) === platformNames[platform]).length,
+      watchSeconds: watched.length ? median(watched) : null, watchSample: watched.length, lastRead: dates.length ? Math.max(...dates) : null };
+  });
   return {
     read: { metricool: m?.letto ?? null, social: x.social.length ? Math.max(...x.social.map((r) => r.ts)) : null },
     goal, funnel: { today: funnel(inToday, (d) => d === today), week: funnel(inWeek, (d) => d >= weekFrom) },
@@ -175,6 +195,6 @@ export function socialDetail(x: SocialInput, now: number) {
     tiktok: { videos: tkVideos, countries, watchLine: WATCH_LINE },
     byType: types, ab,
     youtube: { videos: ytVideos },
-    ranking, trend,
+    ranking, trend, platforms,
   };
 }

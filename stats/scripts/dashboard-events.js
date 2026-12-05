@@ -75,21 +75,3 @@ document.addEventListener("click", (event) => {
   }
   log.querySelector("[data-event-empty]").hidden = shown > 0;
 });
-function socialTraffic(sd) {
-  const f = sd.funnel[SOCIAL_P], period = SOCIAL_P === "week" ? "Last 7 days" : "Today";
-  const stats = [
-    ["Social views", f.views, period + " · Instagram, TikTok, YouTube", "site"],
-    ["Website visits", f.visits, period + " · all recorded sources", "site"],
-    ["Website downloads", f.downloads, period + " · visitors who downloaded", "site"],
-    ["App opens", f.opens, period + " · computers", "app"],
-    ["Buy clicks in the app", f.buy, period + " · computers"],
-    ["Paid orders", f.sales, period + " · Stripe + Lemon Squeezy", "positive"],
-  ];
-  const bySource = f.bySource.map(([name, count]) => ({ name, n: count }));
-  return '<section class="social-priority" data-sq="funnel"><div class="pagehead"><h2>Traffic and sales</h2><div class="seg" role="group" aria-label="Period">' +
-    [["today","Today"],["week","7 days"]].map(([key,label]) => '<button type="button" data-socialp="' + key +
-      '" aria-pressed="' + (key === SOCIAL_P) + '">' + label + '</button>').join("") + '</div></div>' +
-    businessMetrics("Key numbers", stats) + '<section class="box"><h2>Where website visits came from</h2>' +
-    hbars(bySource, "var(--s1)", "No source data for this period.") +
-    '<p class="foot">Website and app numbers exclude Italy in this view. These are counts from different sources, not a single customer journey. Sales are not attributed to individual posts.</p></section></section>';
-}

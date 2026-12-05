@@ -214,3 +214,15 @@ describe("andamento", () => {
     expect([s.ab, s.byType, s.instagram.pending]).toEqual([[], [], 0]);
   });
 });
+
+it("summarizes social traffic and watch time, without treating missing readings as zero", () => {
+  const x = base();
+  x.metricool!.instagram = [ig("A","2026-11-25",123,40,{media_s:3}),ig("B","2026-11-26",456,31,{media_s:7}),ig("C","2026-11-27",100,40,{media_s:null})];
+  x.hits = [hit("1","view","2026-11-30",9,"tiktok_bio","IT"),hit("2","view","2026-11-30",9,"google","US")];
+  x.social = [row("instagram","A","2026-11-28",9,100),row("instagram","A","2026-11-30",9,140)];
+  const [insta,tiktok,youtube] = socialDetail(x,NOW).platforms;
+  expect(insta).toMatchObject({views30:40,watchSeconds:5,watchSample:2,websiteVisits:0});
+  expect(insta.series.find((p)=>p.day==="2026-11-29")?.views).toBeNull();
+  expect(tiktok).toMatchObject({websiteVisits:1,views30:null});
+  expect(youtube).toMatchObject({watchSeconds:null,watchSample:0});
+});
