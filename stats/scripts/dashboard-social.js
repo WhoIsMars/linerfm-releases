@@ -81,7 +81,7 @@ function watchTimeCharts(platforms) {
     esc(PNAME[p.platform]) + '</h3>' + (p.watchSeconds == null ?
       '<p class="social-empty">' + (p.platform === "youtube" ? 'Watch time is not in the current YouTube feed.' : 'No measured watch time in this period.') + '</p>' :
       '<div class="social-views-total"><b>' + p.watchSeconds.toFixed(1) + ' s</b><span>across ' + plural(p.watchSample,"measured post") +
-      '</span></div>' + socialLines(p.watchSeries.map(({day, seconds, avg7, sample}) => ({day, views: seconds, avg7, sample})), p.platform, "watch", scale)) + (p.watchWindow ? '<p class="social-caption">YouTube Studio export · viewing period ' + esc(dm(p.watchWindow.from)) + ' to ' + esc(dm(p.watchWindow.through)) + '</p>' : "") + '</article>').join("");
+      '</span></div>' + socialLines(p.watchSeries.map(({day, seconds, avg7, sample}) => ({day, views: seconds, avg7, sample})), p.platform, "watch", scale)) + (p.watchWindow ? '<p class="social-caption">' + (p.watchWindow.source === "youtube-analytics" ? "YouTube Analytics" : "YouTube Studio export") + ' · viewing period ' + esc(dm(p.watchWindow.from)) + ' to ' + esc(dm(p.watchWindow.through)) + '</p>' : "") + '</article>').join("");
   return '<section class="box social-watch"><div class="social-top"><div><h2>Average watch time</h2>' +
     '<p>Seconds watched by publication day · last 30 days · same scale for each platform</p></div>' +
     '<div class="social-key"><span>Daily post average</span><span>7-day trend</span></div></div><div class="social-plots">' + charts +
@@ -110,7 +110,7 @@ function socialView(d) {
     '<div class="social-plots">' + charts + '</div><p class="social-caption">Missing days are left blank. Views are recorded when the platforms are read, so a gap can shift when a gain appears.</p>' + gap + '</section>' + watchTimeCharts(platforms) +
     '<section class="box social-insights"><h2>Watch time and website traffic</h2><p class="social-caption">Last 30 days</p><table><thead><tr><th scope="col">Platform</th>' +
     '<th scope="col">Visits to linerfm.xyz</th><th scope="col">Average watch time per measured post</th></tr></thead><tbody>' + metrics + '</tbody></table>' +
-    '<p class="social-caption">Visits count website sessions attributed to each platform, including Italy. Watch time is the average of the reported per-video times for recent posts; each measured post counts once. YouTube is based on the dated Studio export shown above.</p></section>' +
+    '<p class="social-caption">Visits count website sessions attributed to each platform, including Italy. Watch time is the average of the reported per-video times for recent posts; each measured post counts once. For YouTube, the source and end date are shown above.</p></section>' +
     '<section class="box social-insights"><h2>Audience and engagement</h2><table><thead><tr><th scope="col">Platform</th><th scope="col">Followers</th><th scope="col">Recorded likes</th></tr></thead><tbody>' +
     engagement + '</tbody></table><p class="social-caption">Likes are cumulative on the posts present in each platform’s latest reading day, not likes gained that day.</p></section>' +
     '<section class="box social-attention"><h2>Needs attention</h2><p class="social-caption">Reply status is not synced. Open the inboxes to verify which comments still need an answer.</p>' +
