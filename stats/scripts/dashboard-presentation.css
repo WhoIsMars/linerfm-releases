@@ -146,3 +146,7 @@
   .social-insights td small{display:block;color:var(--dim);font-size:11px}
   @media(max-width:1060px){.social-plots{grid-template-columns:1fr}}
   @media(max-width:460px){.social-insights td strong{font-size:21px}}
+  .social-key span+span::before{border-top-style:solid;border-top-width:4px}
+  .social-line-daily{stroke-width:1.35;opacity:.38}
+  .social-line-trend{stroke-width:3.4;stroke-dasharray:none}
+  .social-attention .social-key{margin-top:9px}

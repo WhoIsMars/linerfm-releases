@@ -4,6 +4,7 @@
 // Giorni e soglie sono sempre giorni di Roma: lo stesso codice gira nel worker (UTC) e sul Mac.
 import { summarize, prettySource, type Row } from "./dashboard";
 import type { Order, SocialRow } from "./admin";
+import { instagramGains, metricoolInstagram, type IgReading } from "./social-snapshots";
 import type { FirstRunRow } from "./dash-data";
 
 export interface IgPost { id: string; shortcode?: string; link?: string; ts_roma: string; testo: string | null; views: number; reach: number | null; media_s: number | null; salti_pct: number | null; tenuta_pct: number | null; condivisioni: number | null; cover: string | null }
@@ -12,7 +13,7 @@ export interface Metricool { letto: string; instagram: IgPost[]; tiktok: TkPost[
 export interface PaeseRow { data: string; id: string; piattaforma: string; views: number; paesi: [string, number][]; usa_pct: number | null }
 export interface AbTag { corpo: string; variante: string; prova: string }
 export interface CalItem { id: string; title: string; tipo?: string | null; notes?: string; date?: string; time?: string; status?: string; ab?: AbTag | null }
-export interface SocialInput { metricool: Metricool | null; paesi: PaeseRow[]; social: SocialRow[]; hits: Row[]; firstRun: FirstRunRow[]; orders: Order[] | null; calendar: CalItem[] }
+export interface SocialInput { metricool: Metricool | null; paesi: PaeseRow[]; social: SocialRow[]; hits: Row[]; firstRun: FirstRunRow[]; orders: Order[] | null; calendar: CalItem[]; igHistory?: IgReading[]; audience?: Partial<Record<string, { followers: number; at: number }>> }
 
 const DAY = 864e5;
 const GOAL = { target: 100, from: "2026-12-01", by: "2026-12-31" };
@@ -176,17 +177,29 @@ export function socialDetail(x: SocialInput, now: number) {
       r.media_s != null && Number.isFinite(r.media_s) && r.media_s > 0).map((r) => r.media_s!);
   const watch = { instagram: recentWatch(igAll), tiktok: recentWatch(tkVideos), youtube: [] };
   const platforms = (Object.keys(platformNames) as (keyof typeof platformNames)[]).map((platform) => {
-    const days = daily.get(platform);
+    const days = new Map(daily.get(platform) ?? []);
+    const directDays = [...days.keys()].sort(), directLastDay = directDays.at(-1);
+    const history = platform === "instagram" ? (x.igHistory ?? []) : [];
+    for (const [day, value] of instagramGains(history)) {
+      if (!directLastDay || day > directLastDay) days.set(day, value);
+    }
     const watched = watch[platform];
     const series = days30.map((day) => {
       if (!days?.has(day)) return { day, views: null, avg7: null };
       const last = Array.from({ length: 7 }, (_, i) => days.get(dayAdd(day, -i))).filter((v): v is number => v !== undefined);
       return { day, views: days.get(day)!, avg7: last.length >= 2 ? sum(last) / last.length : null };
     });
-    const dates = x.social.filter((r) => (D1_PLATFORM[r.platform] ?? r.platform) === platform).map((r) => r.ts);
+    const readings = x.social.filter((r) => (D1_PLATFORM[r.platform] ?? r.platform) === platform);
+    const dates = readings.map((r) => r.ts);
+    const unique = new Map<string, SocialRow>();
+    for (const r of readings) if (!unique.has(r.item) || unique.get(r.item)!.ts < r.ts) unique.set(r.item, r);
+    const lastRead = dates.length ? Math.max(...dates) : null;
+    const likes = platform === "youtube" || !lastRead ? null : sum([...unique.values()].filter((r) => romeDay(r.ts) === romeDay(lastRead)).map((r) => r.likes));
+    const baselineAt = platform === "instagram" ? (metricoolInstagram(x.metricool)?.at ?? null) : null;
     return { platform, series, views30: series.some((v) => v.views != null) ? sum(series.map((v) => v.views ?? 0)) : null,
       websiteVisits: traffic.filter((p) => srcName(p.from.toLowerCase()) === platformNames[platform]).length,
-      watchSeconds: watched.length ? median(watched) : null, watchSample: watched.length, lastRead: dates.length ? Math.max(...dates) : null };
+      watchSeconds: watched.length ? sum(watched) / watched.length : null, watchSample: watched.length, lastRead,
+      baselineAt, plottedThrough: [...days.keys()].sort().at(-1) ?? null, likes, audience: x.audience?.[platform] ?? null };
   });
   return {
     read: { metricool: m?.letto ?? null, social: x.social.length ? Math.max(...x.social.map((r) => r.ts)) : null },

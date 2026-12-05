@@ -4,6 +4,7 @@
 // tramite review/vendor/stats-lib.mjs (build-stats-lib.sh), e overview.test.mjs la confronta con le schede tab*.
 import * as W from "./dashboard";
 import * as A from "./admin";
+import type { IgReading } from "./social-snapshots";
 import type { AccessRow, Row } from "./dashboard";
 import type { DeviceRow, GhRelease, LedgerEntry, Order, SocialRow } from "./admin";
 import { socialDetail, parsePaesi, type Metricool, type CalItem } from "./social-detail";
@@ -11,7 +12,7 @@ import { socialDetail, parsePaesi, type Metricool, type CalItem } from "./social
 /** Passi del primo avvio (tabella first_run del D1, scritta dal worker licenze): una riga per computer e passo. */
 export interface FirstRunRow { device: string; step: string; secs: number; ts: number; os: string; country: string }
 /** File del Mac per la vista Social, spinti da review/push.py nel pezzo "social": log/metricool.json, log/paesi.csv, voci del calendario. */
-export interface SocialFiles { metricool: Metricool | null; paesi: string; calendar: CalItem[] }
+export interface SocialFiles { metricool: Metricool | null; paesi: string; calendar: CalItem[]; igHistory?: IgReading[]; audience?: Partial<Record<string, { followers: number; at: number }>> }
 export interface Raw { hits: Row[]; access: AccessRow[]; devices: DeviceRow[]; social: SocialRow[]; ledger: LedgerEntry[]; orders: Order[] | null; stripeSales?: number[] | null; gh: GhRelease[] | null; firstRun?: FirstRunRow[]; socialFiles?: SocialFiles | null }
 const Wx = { ...W, ...A };
 
@@ -169,7 +170,7 @@ export function dashData(raw: Raw, now: number) {
       reasons: [...reasons.entries()].sort((a, b) => b[1] - a[1]).map(([k, n]) => { const [kind, reason] = k.split(":"); return { kind, reason, n }; }),
       list: refused.slice(-50).reverse().map(accessOut) },
     notBought: notBought(users, lastTrial, raw.firstRun ?? [], readable ? paid : null, now),
-    socialDetail: socialDetail({ metricool: raw.socialFiles?.metricool ?? null, paesi: parsePaesi(raw.socialFiles?.paesi ?? ""), social: raw.social, hits,
+    socialDetail: socialDetail({ metricool: raw.socialFiles?.metricool ?? null, paesi: parsePaesi(raw.socialFiles?.paesi ?? ""), social: raw.social, hits, igHistory: raw.socialFiles?.igHistory, audience: raw.socialFiles?.audience,
       firstRun: raw.firstRun ?? [], orders, calendar: raw.socialFiles?.calendar ?? [] }, now),
     social: { total: sum(latest.map((r) => r.views)), lastRead: raw.social.length ? Math.max(...raw.social.map((r) => r.ts)) : null, platforms, rows: latest },
   };

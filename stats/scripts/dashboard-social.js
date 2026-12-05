@@ -29,15 +29,28 @@ function socialView(d) {
   const charts = platforms.map((p) => '<article class="social-plot" style="--brand:' + SOCIAL_BRAND[p.platform] + '"><h3>' +
     esc(PNAME[p.platform]) + '</h3><div class="social-views-total"><b>' + (p.views30 == null ? "Unavailable" : N(p.views30)) +
     '</b><span>views recorded in 30 days</span></div>' + socialLines(p.series,p.platform) +
-    '<p class="social-caption">' + (p.lastRead ? 'Last view reading: ' + esc(tsNice(p.lastRead)) + ' Rome time' : 'No view reading available') + '</p></article>').join("");
+    '<p class="social-caption">' + (p.plottedThrough ? 'Chart through ' + esc(dm(p.plottedThrough)) : 'No view series available') +
+    (p.baselineAt && (!p.lastRead || p.baselineAt > p.lastRead) ? ' · Metricool reading ' + esc(tsNice(p.baselineAt)) : '') + '</p></article>').join("");
   const metrics = platforms.map((p) => '<tr style="--brand:' + SOCIAL_BRAND[p.platform] + '"><th scope="row"><i></i>' +
     esc(PNAME[p.platform]) + '</th><td><strong>' + N(p.websiteVisits) + '</strong></td><td>' +
     (p.watchSeconds == null ? '<span class="muted">Not available</span>' :
       '<strong>' + p.watchSeconds.toFixed(1) + ' s</strong><small>' + plural(p.watchSample,"video") + ' measured</small>') + '</td></tr>').join("");
+  const engagement = platforms.map((p) => '<tr style="--brand:' + SOCIAL_BRAND[p.platform] + '"><th scope="row"><i></i>' +
+    esc(PNAME[p.platform]) + '</th><td>' + (p.audience?.followers == null ? 'Not available' : '<strong>' + N(p.audience.followers) + '</strong><small>Read ' + esc(tsNice(p.audience.at)) + '</small>') +
+    '</td><td>' + (p.likes == null ? 'Not available' : '<strong>' + N(p.likes) + '</strong><small>Posts measured on ' + esc(tsNice(p.lastRead)) + '</small>') + '</td></tr>').join("");
+  const ig = platforms.find((p) => p.platform === "instagram");
+  const gap = ig?.baselineAt && (!ig.lastRead || ig.baselineAt > ig.lastRead) ?
+    '<p class="social-caption">Instagram: the direct feed is behind. Metricool supplies comparison readings from its first saved snapshot onward. It cannot fill earlier days.</p>' : '';
   return '<section class="social-dashboard"><section class="box social-trends"><div class="social-top"><div><h2>Views over time</h2>' +
-    '<p>Last 30 days · each platform has its own vertical scale</p></div><div class="social-key"><span>Daily views</span><span>7-day trend</span></div></div>' +
-    '<div class="social-plots">' + charts + '</div><p class="social-caption">Missing days are left blank. Views are recorded when the platforms are read, so a gap can shift when a gain appears.</p></section>' +
+    '<p>Last 30 days · each platform has its own vertical scale</p></div><div class="social-key"><span>Daily views</span><span>7-day trend (thick line)</span></div></div>' +
+    '<div class="social-plots">' + charts + '</div><p class="social-caption">Missing days are left blank. Views are recorded when the platforms are read, so a gap can shift when a gain appears.</p>' + gap + '</section>' +
     '<section class="box social-insights"><h2>Watch time and website traffic</h2><p class="social-caption">Last 30 days</p><table><thead><tr><th scope="col">Platform</th>' +
-    '<th scope="col">Visits to linerfm.xyz</th><th scope="col">Typical watch time</th></tr></thead><tbody>' + metrics + '</tbody></table>' +
-    '<p class="social-caption">Visits count website sessions attributed to each platform, including Italy. Watch time is the median of per-video averages for recent posts with measured data. The current YouTube feed doesn’t include watch time.</p></section></section>';
+    '<th scope="col">Visits to linerfm.xyz</th><th scope="col">Average watch time per measured post</th></tr></thead><tbody>' + metrics + '</tbody></table>' +
+    '<p class="social-caption">Visits count website sessions attributed to each platform, including Italy. Watch time is the average of the reported per-video times for recent posts; each measured post counts once. The current YouTube feed doesn’t include watch time.</p></section>' +
+    '<section class="box social-insights"><h2>Audience and engagement</h2><table><thead><tr><th scope="col">Platform</th><th scope="col">Followers</th><th scope="col">Recorded likes</th></tr></thead><tbody>' +
+    engagement + '</tbody></table><p class="social-caption">Likes are cumulative on the posts present in each platform’s latest reading day, not likes gained that day.</p></section>' +
+    '<section class="box social-attention"><h2>Needs attention</h2><p class="social-caption">Reply status is not synced. Open the inboxes to verify which comments still need an answer.</p>' +
+    '<div class="social-key"><a href="https://business.facebook.com/latest/inbox" target="_blank" rel="noopener noreferrer">Instagram inbox</a> · ' +
+    '<a href="https://www.tiktok.com/creator-center" target="_blank" rel="noopener noreferrer">TikTok Studio</a> · ' +
+    '<a href="https://studio.youtube.com/" target="_blank" rel="noopener noreferrer">YouTube Studio</a></div></section></section>';
 }

@@ -11,6 +11,7 @@ import { dashAccess, passwordRequired, DAY, type Env as DashEnv, type AccessRow,
 import { cachedJson, loadGithub, readDevices, readLedger, readOrders, type GhRelease, type SocialRow } from "./admin";
 import { STRIPE_SALES_SQL, stripeSaleTimes } from "./stripe-sales";
 import { dashData, type FirstRunRow, type SocialFiles } from "./dash-data";
+import { metricoolInstagram, recordInstagram, type IgReading } from "./social-snapshots";
 import { PAGE } from "./dash/page";
 
 export interface Env extends DashEnv { DASH_SYNC_SECRET?: string; MEDIA_KV?: KVNamespace; DASH_MEDIA_CAP?: string; DASH_TEST_WRITES?: string }
@@ -122,10 +123,11 @@ async function numbers(env: Env, now: number, force: boolean, fetchImpl: typeof 
       all<FirstRunRow>("SELECT device, step, secs, ts, os, country FROM first_run WHERE ts > ? ORDER BY ts", since).catch(() => [] as FirstRunRow[]),
     ]);
     const socialFiles = await piece<SocialFiles | null>(env, "social", null);
+    if (socialFiles) socialFiles.igHistory = await piece<IgReading[]>(env, "instagram-metricool-history", []);
     return { readAt: new Date(now).toISOString(), dash: dashData({ hits, access: access.map((r) => ({ ...r, os: r.os ?? "" })), devices, social, ledger, orders, stripeSales, gh, firstRun, socialFiles }, now) };
   };
   let data: J | null = null, error: string | null = null;
-  try { data = await cachedJson<J>(env.DB, "dash-numbers-v3", now, force ? 0 : 5 * 60_000, load); } catch (e) { error = String(e); }
+  try { data = await cachedJson<J>(env.DB, "dash-numbers-v4", now, force ? 0 : 5 * 60_000, load); } catch (e) { error = String(e); }
   if (!data) error ??= "numbers not read";
   const discord = await piece<unknown>(env, "discord", { err: "not pushed from the Mac yet" });
   const at = data ? romeStamp(Date.parse(String(data.readAt)), "").ts : null;
@@ -270,7 +272,14 @@ async function sync(req: Request, env: Env, what: string): Promise<Response> {
     const names = Object.keys(b ?? {});
     if (!names.length || names.some((n) => !(PIECES as readonly string[]).includes(n))) return err(`pieces: ${PIECES.join(", ")}`);
     const ts = Date.now();
-    await env.DB.batch(names.map((n) => env.DB.prepare("INSERT OR REPLACE INTO dash_snapshot (name, ts, json) VALUES (?, ?, ?)").bind(n, ts, JSON.stringify(b[n]))));
+    const pending = names.map((n) => env.DB.prepare("INSERT OR REPLACE INTO dash_snapshot (name, ts, json) VALUES (?, ?, ?)").bind(n, ts, JSON.stringify(b[n])));
+    const reading = metricoolInstagram((b.social as SocialFiles | undefined)?.metricool);
+    if (reading) {
+      const history = await piece<IgReading[]>(env, "instagram-metricool-history", []);
+      const next = recordInstagram(history, reading);
+      if (next !== history) pending.push(env.DB.prepare("INSERT OR REPLACE INTO dash_snapshot (name, ts, json) VALUES (?, ?, ?)").bind("instagram-metricool-history", ts, JSON.stringify(next)));
+    }
+    await env.DB.batch(pending);
     return json({ ok: true, pieces: names });
   }
   if (what === "actions" && req.method === "GET") {
