@@ -17,3 +17,29 @@ describe("redesigned private dashboard", () => {
     expect(PAGE).toContain("prefers-reduced-motion: reduce");
   });
 });
+
+describe("combined daily trend", () => {
+  const html = PAGE.slice(PAGE.indexOf("function heroHtml("), PAGE.indexOf("async function overview("));
+  function render(readable: boolean) {
+    const chart = (rows: Record<string, number | string>[], series: {k: string}[], options: {sales: string | null, tip: (row: unknown) => string}) =>
+      JSON.stringify({ series: series.map(({k}) => k), sales: options.sales, tip: options.tip(rows[0]) });
+    const output = Function("areaChart", "N", "sum", "dm", html + "; return heroHtml;")(
+      chart, String, (rows: number[]) => rows.reduce((a, b) => a + b, 0), String,
+    )([{day: "2026-12-05", visits: 81, downloads: 17, sales: 2}], readable) as string;
+    return output;
+  }
+  it("shows both traffic lines and sales markers together", () => {
+    const output = render(true);
+    expect(output).toContain('"series":["visits","downloads"],"sales":"sales"');
+    expect(output).toContain("81 site visits");
+    expect(output).toContain("17 downloads");
+    expect(output).toContain("2 paid orders");
+    expect(output).not.toContain("data-hero");
+  });
+  it("does not imply zero sales when the data is unavailable", () => {
+    const output = render(false);
+    expect(output).toContain('"sales":null');
+    expect(output).toContain("Paid orders unavailable");
+    expect(output).not.toContain("2 paid orders");
+  });
+});

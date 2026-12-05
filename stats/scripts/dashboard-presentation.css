@@ -50,7 +50,7 @@
   .signal-chart-head p,.signal-chart-note{color:var(--dim);margin:0;font-size:13px;line-height:1.45}
   .signal-chart-head p b{color:var(--text)}
   .signal-chart-note{margin-top:12px;color:var(--faint);font-size:12px}
-  .signal-empty{display:flex;align-items:center;min-height:75px;border-top:1px solid var(--line);color:var(--dim)}
+  .signal-chart-totals{display:flex;flex-wrap:wrap;gap:4px 14px}
   .money-summary{padding:clamp(16px,2.5vw,25px)}
   .money-heading{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:11px}
   .money-heading h2{font-size:22px;letter-spacing:-.025em;margin:0}
@@ -70,7 +70,7 @@
     .signal-content{grid-column:1;z-index:1}
     .signal-hero h2{max-width:65%;margin-bottom:20px}
   }
-  @media(max-width:390px){.signal-record{width:123px}.signal-sales{gap:9px}.signal-trend .seg button{padding-inline:7px}}
+  @media(max-width:390px){.signal-record{width:123px}.signal-sales{gap:9px}}
   @media(prefers-reduced-motion: reduce){
     .signal-record,.signal-halftone,.signal-sweep{animation:none}
     .signal-record{opacity:1;transform:none}.signal-halftone{opacity:.08}.signal-sweep{opacity:0}

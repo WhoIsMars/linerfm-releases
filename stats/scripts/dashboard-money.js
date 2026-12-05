@@ -53,11 +53,9 @@ function signalOverview(d, ov) {
   ].filter(([n]) => Number(n) > 0);
   const alerts = list.length ? '<section class="signal-attention" aria-label="Needs attention"><h2>Needs attention</h2>' +
     list.map(([n, label, link]) => '<a href="' + link + '"><b>' + N(n) + '</b> ' + label + '</a>').join("") + '</section>' : "";
-  HERO_ROWS = o.days.map((row, i) => ({ day: row.day, visits: row.visits, downloads: row.downloads,
+  const rows = o.days.map((row, i) => ({ day: row.day, visits: row.visits, downloads: row.downloads,
     sales: o.sales.days[i] || 0 }));
-  HERO_SALES_READABLE = o.sales.paid != null;
-  if (HERO === "sales" && !HERO_SALES_READABLE) HERO = "visits";
   $("#view").dataset.ok = "1";
   return salesSummary(o.sales, true) + alerts +
-    '<section class="signal-trend box hero" aria-label="Daily trend">' + heroHtml() + '</section>';
+    '<section class="signal-trend box hero" aria-label="Visits, downloads and sales">' + heroHtml(rows, o.sales.paid != null) + '</section>';
 }

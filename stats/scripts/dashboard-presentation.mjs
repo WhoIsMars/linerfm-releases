@@ -19,39 +19,30 @@ export function redesign(html) {
   html = replaceOne(html, "</style>", css + "\n</style>");
   html = replaceOne(html, "\n// --- Overview", "\n" + moneyView + "\n// --- Overview");
   html = replaceRegion(html, "let HERO_ROWS = []", "// provenienza delle visite", `
-let HERO_ROWS = [], HERO = "visits", HERO_SALES_READABLE = false;
-const HEROES = [
-  ["visits", "Site visits", "var(--s1)"],
-  ["downloads", "Downloads", "var(--s2)"],
-  ["sales", "Paid orders", "var(--cue)"],
-];
-function heroHtml() {
-  const available = HEROES.filter(([key]) => key !== "sales" || HERO_SALES_READABLE);
-  const [key, title, tint] = available.find(([key]) => key === HERO) || available[0];
-  const series = [{ k: key, label: title, c: tint }];
-  const values = HERO_ROWS.map((row) => row[key]);
-  const count = sum(values.slice(-7));
-  const buttons = available.map(([id, label]) => '<button type="button" data-hero="' + id + '" aria-pressed="' +
-    (key === id) + '">' + label + '</button>').join("");
-  const heading = '<div class="signal-chart-head"><div><h2>Daily trend</h2>' +
-    '<p><b>' + N(count) + '</b> ' + title.toLowerCase() + ' in the last 7 days</p></div>' +
-    '<div class="seg" role="group" aria-label="Choose a trend">' + buttons + '</div></div>';
-  const chart = values.some((n) => n > 0)
-    ? areaChart(HERO_ROWS, series, { h: 205, aria: title + " by day, last 30 days",
-        tip: (row) => dm(row.day) + ": " + N(row[key]) + " " + title.toLowerCase() })
-    : '<div class="signal-empty">No ' + title.toLowerCase() + ' recorded in the last 30 days.</div>';
-  return heading + chart + '<p class="signal-chart-note">Chart: last 30 days. Downloads count website download activity, not installations.</p>';
+function heroHtml(rows, salesReadable) {
+  const series = [
+    { k: "visits", label: "Site visits", c: "var(--s1)" },
+    { k: "downloads", label: "Downloads", c: "var(--cue)" },
+  ];
+  const week = rows.slice(-7);
+  const totals = series.map(({k, label}) => '<span><b>' + N(sum(week.map((row) => row[k]))) +
+    '</b> ' + label.toLowerCase() + '</span>');
+  totals.push(salesReadable
+    ? '<span><b>' + N(sum(week.map((row) => row.sales))) + '</b> paid orders</span>'
+    : '<span>Paid orders unavailable</span>');
+  const heading = '<div class="signal-chart-head"><div><h2>Visits, downloads &amp; sales</h2>' +
+    '<p class="signal-chart-totals" aria-label="Last 7 days">' + totals.join("") +
+    '</p></div><p>Last 7 days above · Chart: last 30 days</p></div>';
+  const chart = areaChart(rows, series, {
+    h: 205,
+    aria: salesReadable ? "Daily visits, downloads and paid orders, last 30 days" : "Daily visits and downloads, last 30 days. Sales unavailable.",
+    sales: salesReadable ? "sales" : null,
+    tip: (row) => [dm(row.day), N(row.visits) + " site visits", N(row.downloads) + " downloads",
+      salesReadable ? N(row.sales) + " paid orders" : "Paid orders unavailable"].join(String.fromCharCode(10)),
+  });
+  return heading + chart + '<p class="signal-chart-note">Downloads count website activity, not installations.' +
+    (salesReadable ? ' Green markers show paid orders on that day.' : '') + '</p>';
 }
-document.addEventListener("click", (event) => {
-  const button = event.target.closest && event.target.closest("[data-hero]");
-  const panel = button?.closest(".signal-trend");
-  if (!panel) return;
-  const target = button.dataset.hero;
-  if (!HEROES.some(([id]) => id === target)) return;
-  HERO = target;
-  panel.innerHTML = heroHtml();
-  panel.querySelector('[data-hero="' + target + '"]')?.focus();
-});
 async function overview(refresh = false) {
   return dashView("overview", "Overview", signalOverview, refresh);
 }
