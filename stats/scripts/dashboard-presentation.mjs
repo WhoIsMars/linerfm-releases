@@ -55,7 +55,7 @@ async function overview(refresh = false) {
   html = replaceOne(html, '<div class="section">Decided (${done.length})</div>${decisionsHtml(done)}',
     '<details class="showall"><summary>Past decisions (${done.length})</summary>${decisionsHtml(done)}</details>');
   html = replaceOne(html, 'if (!dir) { v.innerHTML = head + `<p class="muted">Only videos with two or more versions are listed.</p>`; return bindHead(); }',
-    'if (!dir) { v.innerHTML = head + (dirs.length ? `<section class="box"><h2>Waiting for comparison</h2><div class="compare-pending">${dirs.map((d) => `<a href="#compare=${encodeURIComponent(d)}">${esc(editName(d).title)}${editName(d).date ? " · " + esc(editName(d).date) : ""}</a>`).join("")}</div></section>` : `<p class="muted">No comparisons waiting.</p>`); return bindHead(); }');
+    'if (!dir) { v.innerHTML = head + (dirs.length ? `<section class="box"><h2>Waiting for comparison</h2><div class="compare-pending">${dirs.map((d) => `<a href="#compare=${encodeURIComponent(d)}">${esc(editName(d).title)}${editName(d).date ? " · " + esc(editName(d).date) : ""}</a>`).join("")}</div></section>` : `<p class="muted">No groups with at least two available previews.</p>`); return bindHead(); }');
   html = replaceOne(html, '<span class="src"><label><input type="checkbox" id="sk"',
     '<span class="src"><a class="btn" href="#queue-reels">Reel view</a><label><input type="checkbox" id="sk"');
   html = replaceOne(html, '  const judgeTxt = (j)',
@@ -82,6 +82,10 @@ async function overview(refresh = false) {
     '<span>${esc(i.title)}</span>${calendarStatus(i)}</button>');
   html = replaceOne(html, '<span>${esc(i.time)} ${esc(i.title)}</span></button>',
     '<span>${esc(i.time)} ${esc(i.title)}</span>${calendarStatus(i)}</button>');
+  html = replaceOne(html, 'two or more versions of the same video, side by side',
+    '${ONLINE ? "Only versions with synced previews are shown online. Other versions may still be on the Mac." : "Two or more versions of the same video, side by side."}');
+  html = replaceOne(html, 'No two versions of the same video here: nothing to compare.',
+    'No pair of playable previews is available for this video. <a href="#compare">Back to available comparisons</a>.');
   const before = html.indexOf("    const p = s.byProvider || {};", html.indexOf('  sales: ["Sales", (d)'));
   const after = html.indexOf('      + (s.readable ? (()', before);
   if (before < 0 || after < 0) throw new Error("Dashboard Sales renderer changed");

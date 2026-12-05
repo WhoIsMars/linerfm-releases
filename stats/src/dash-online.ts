@@ -134,6 +134,16 @@ async function numbers(env: Env, now: number, force: boolean, fetchImpl: typeof 
 
 // ── video nel KV ─────────────────────────────────────────────────────────────
 const manifest = async (env: Env) => ((await env.MEDIA_KV!.get(MANIFEST, "json")) ?? {}) as Record<string, number>;
+async function comparePreviews(env: Env) {
+  if (!env.MEDIA_KV) return [];
+  const [groups, files] = await Promise.all([piece<J[]>(env, "montaggio", []), manifest(env)]);
+  return groups.flatMap((group) => {
+    const variants = [...new Set((Array.isArray(group.variants) ? group.variants : []).filter(
+      (file): file is string => typeof file === "string" && Object.hasOwn(files, file) && files[file] > 0,
+    ))];
+    return typeof group.dir === "string" && variants.length >= 2 ? [{ dir: group.dir, variants }] : [];
+  });
+}
 async function serveMedia(req: Request, env: Env, key: string): Promise<Response> {
   if (!env.MEDIA_KV || !MEDIA_KEY.test(key) || key.split("/").includes("..")) return err("not found", 404);
   const buf = await env.MEDIA_KV.get("f:" + key, "arrayBuffer");
@@ -187,8 +197,8 @@ export async function handleDashOnline(req: Request, env: Env, now: number, fetc
     }
     case "unlinked": return json(await piece(env, "unlinked", []));
     case "published": return json(await piece(env, "published", []));
-    case "montaggio": return json((await piece<J[]>(env, "montaggio", [])).map((g) => g.dir));
-    case "variants": return json((await piece<J[]>(env, "montaggio", [])).find((g) => g.dir === url.searchParams.get("dir"))?.variants ?? []);
+    case "montaggio": return json((await comparePreviews(env)).map((g) => g.dir));
+    case "variants": return json((await comparePreviews(env)).find((g) => g.dir === url.searchParams.get("dir"))?.variants ?? []);
     case "feedback": return json(feedbackList(await feedbackRows(env)));
     // come review/server.py App.has_audio: letto dal Mac con ffprobe sull'originale (l'anteprima tiene la stessa traccia)
     case "audio": { const m = await piece<Record<string, boolean | null>>(env, "audio", {});

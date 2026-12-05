@@ -226,6 +226,17 @@ describe("voti e decisioni dal telefono", () => {
   });
   it("Compare online: cartelle e montaggi dalla spinta, il vincitore va in D1 come pick", async () => {
     const { env } = await setup(); await push(env);
+    const folder = "/dashboard/api/variants?dir=montaggio/a";
+    const upload = (key: string) => call(env, "/dashboard/sync/media/" + key, {
+      method: "PUT", headers: { ...SYNC, "Content-Length": "3" }, body: new Uint8Array([0, 1, 2]),
+    });
+    const [first, second, third] = SNAPSHOT.montaggio[0].variants;
+    expect(await (await call(env, "/dashboard/api/montaggio", { headers: AUTH })).json()).toEqual([]);
+    expect((await upload(first)).status).toBe(200);
+    expect(await (await call(env, folder, { headers: AUTH })).json()).toEqual([]);
+    expect((await upload(second)).status).toBe(200);
+    expect(await (await call(env, folder, { headers: AUTH })).json()).toEqual([first, second]);
+    expect((await upload(third)).status).toBe(200);
     expect(await (await call(env, "/dashboard/api/montaggio", { headers: AUTH })).json()).toEqual(["montaggio/a"]);
     expect(await (await call(env, "/dashboard/api/variants?dir=montaggio/a", { headers: AUTH })).json()).toEqual(SNAPSHOT.montaggio[0].variants);
     expect(await (await call(env, "/dashboard/api/variants?dir=montaggio/zzz", { headers: AUTH })).json()).toEqual([]);
