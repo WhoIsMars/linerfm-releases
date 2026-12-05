@@ -226,3 +226,14 @@ it("summarizes social traffic and watch time, without treating missing readings 
   expect(tiktok).toMatchObject({websiteVisits:1,views30:null});
   expect(youtube).toMatchObject({watchSeconds:null,watchSample:0});
 });
+
+it("puts watch time on the post publication day and keeps missing platforms empty", () => {
+  const x = base();
+  x.metricool!.instagram = [ig("A","2026-11-25",123,40,{media_s:3}),ig("B","2026-11-25",456,31,{media_s:7}),ig("C","2026-11-26",100,40,{media_s:8})];
+  x.metricool!.tiktok = [tk("D","2026-11-25",800,{media_s:4})];
+  const [insta,tiktok,youtube] = socialDetail(x,NOW).platforms;
+  expect(insta.watchSeries.find((p)=>p.day==="2026-11-25")).toEqual({day:"2026-11-25",seconds:5,sample:2,avg7:5});
+  expect(insta.watchSeries.find((p)=>p.day==="2026-11-26")).toEqual({day:"2026-11-26",seconds:8,sample:1,avg7:6});
+  expect(tiktok.watchSeries.find((p)=>p.day==="2026-11-25")?.seconds).toBe(4);
+  expect(youtube.watchSeries.every((p)=>p.seconds===null && p.avg7===null)).toBe(true);
+});

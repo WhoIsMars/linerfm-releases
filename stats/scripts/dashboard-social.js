@@ -1,8 +1,9 @@
 const SOCIAL_BRAND = { instagram: "#f08cc6", tiktok: "#59dedb", youtube: "#ff727c" };
-function socialLines(points, platform) {
+function socialLines(points, platform, mode = "views", ceiling = null) {
+  const watch = mode === "watch", amount = (n) => watch ? n.toFixed(1) + " s" : N(n);
   const values = points.filter(({views}) => views != null);
   if (!values.length) return '<p class="social-empty">No view readings for this period.</p>';
-  const max = intMax(Math.max(1, ...values.flatMap(({views,avg7}) => [views, avg7 || 0])), 3);
+  const max = ceiling ?? intMax(Math.max(1, ...values.flatMap(({views,avg7}) => [views, avg7 || 0])), 3);
   const X = (i) => 58 + i * 319 / Math.max(1, points.length-1);
   const Y = (n) => 112 - (n/max)*99;
   function pathFor(key) {
@@ -14,14 +15,26 @@ function socialLines(points, platform) {
     }).join(" ");
   }
   const axes = intTicks(max,3).map((value) => '<line x1="56" x2="382" y1="' + Y(value) + '" y2="' + Y(value) +
-    '"/><text x="50" y="' + (Y(value)+3) + '" text-anchor="end">' + N(value) + '</text>').join("");
+    '"/><text x="50" y="' + (Y(value)+3) + '" text-anchor="end">' + (watch ? value + ' s' : N(value)) + '</text>').join("");
   const dates = [0, Math.floor(points.length/2),points.length-1].map((i,n) =>
     '<text x="' + X(i) + '" y="134" text-anchor="' + ["start","middle","end"][n] + '">' + dm(points[i].day) + '</text>').join("");
   const dots = points.map((v,i)=> v.views == null ? "" : '<circle cx="' + X(i) + '" cy="' + Y(v.views) + '" r="2.4"><title>' +
-    esc(dm(v.day) + ": " + N(v.views) + " views") + '</title></circle>').join("");
+    esc(dm(v.day) + ": " + amount(v.views) + (watch ? " · " + plural(v.sample, "video") : " views")) + '</title></circle>').join("");
   return '<svg class="social-lines" viewBox="0 0 392 143" role="img" aria-label="' + esc(PNAME[platform]) +
-    ' daily views and seven-day trend, 30 days"><g class="social-axis">' + axes + dates + '</g><path class="social-line-daily" d="' +
+    (watch ? ' average watch time in seconds by publication day, 30 days' : ' daily views and seven-day trend, 30 days') + '"><g class="social-axis">' + axes + dates + '</g><path class="social-line-daily" d="' +
     pathFor("views") + '"/><path class="social-line-trend" d="' + pathFor("avg7") + '"/><g class="social-dots">' + dots + '</g></svg>';
+}
+function watchTimeCharts(platforms) {
+  const scale = intMax(Math.max(3, ...platforms.flatMap((p) => (p.watchSeries ?? []).flatMap((v) => [v.seconds ?? 0, v.avg7 ?? 0]))), 3);
+  const charts = platforms.map((p) => '<article class="social-plot" style="--brand:' + SOCIAL_BRAND[p.platform] + '"><h3>' +
+    esc(PNAME[p.platform]) + '</h3>' + (p.watchSeconds == null ?
+      '<p class="social-empty">' + (p.platform === "youtube" ? 'Watch time is not in the current YouTube feed.' : 'No measured watch time in this period.') + '</p>' :
+      '<div class="social-views-total"><b>' + p.watchSeconds.toFixed(1) + ' s</b><span>across ' + plural(p.watchSample,"measured post") +
+      '</span></div>' + socialLines(p.watchSeries.map(({day, seconds, avg7, sample}) => ({day, views: seconds, avg7, sample})), p.platform, "watch", scale)) + '</article>').join("");
+  return '<section class="box social-watch"><div class="social-top"><div><h2>Average watch time</h2>' +
+    '<p>Seconds watched by publication day · last 30 days · same scale for each platform</p></div>' +
+    '<div class="social-key"><span>Daily post average</span><span>7-day trend</span></div></div><div class="social-plots">' + charts +
+    '</div><p class="social-caption">Each dot averages the measured posts published that day. These are their latest available measurements, not watch time collected on that day. No dot means no measurement.</p></section>';
 }
 function socialView(d) {
   const platforms = d.socialDetail?.platforms;
@@ -43,7 +56,7 @@ function socialView(d) {
     '<p class="social-caption">Instagram: the direct feed is behind. Metricool supplies comparison readings from its first saved snapshot onward. It cannot fill earlier days.</p>' : '';
   return '<section class="social-dashboard"><section class="box social-trends"><div class="social-top"><div><h2>Views over time</h2>' +
     '<p>Last 30 days · each platform has its own vertical scale</p></div><div class="social-key"><span>Daily views</span><span>7-day trend (thick line)</span></div></div>' +
-    '<div class="social-plots">' + charts + '</div><p class="social-caption">Missing days are left blank. Views are recorded when the platforms are read, so a gap can shift when a gain appears.</p>' + gap + '</section>' +
+    '<div class="social-plots">' + charts + '</div><p class="social-caption">Missing days are left blank. Views are recorded when the platforms are read, so a gap can shift when a gain appears.</p>' + gap + '</section>' + watchTimeCharts(platforms) +
     '<section class="box social-insights"><h2>Watch time and website traffic</h2><p class="social-caption">Last 30 days</p><table><thead><tr><th scope="col">Platform</th>' +
     '<th scope="col">Visits to linerfm.xyz</th><th scope="col">Average watch time per measured post</th></tr></thead><tbody>' + metrics + '</tbody></table>' +
     '<p class="social-caption">Visits count website sessions attributed to each platform, including Italy. Watch time is the average of the reported per-video times for recent posts; each measured post counts once. The current YouTube feed doesn’t include watch time.</p></section>' +

@@ -172,10 +172,16 @@ export function socialDetail(x: SocialInput, now: number) {
   const firstDay30 = days30[0];
   const platformNames = { instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube" } as const;
   const traffic = summarize(x.hits, now).sessions.filter((p) => p.views && romeDay(p.first) >= firstDay30 && romeDay(p.first) <= today);
-  const recentWatch = (rows: { ts: number; media_s: number | null }[]) => rows
-    .filter((r) => Number.isFinite(r.ts) && romeDay(r.ts) >= firstDay30 && romeDay(r.ts) <= today &&
-      r.media_s != null && Number.isFinite(r.media_s) && r.media_s > 0).map((r) => r.media_s!);
-  const watch = { instagram: recentWatch(igAll), tiktok: recentWatch(tkVideos), youtube: [] };
+  const recentWatch = (rows: { ts: number; media_s: number | null }[]) => {
+    const byDay = new Map<string, number[]>();
+    for (const r of rows) {
+      if (!Number.isFinite(r.ts) || r.media_s == null || !Number.isFinite(r.media_s) || r.media_s <= 0) continue;
+      const day = romeDay(r.ts);
+      if (day >= firstDay30 && day <= today) byDay.set(day, [...(byDay.get(day) ?? []), r.media_s]);
+    }
+    return byDay;
+  };
+  const watch = { instagram: recentWatch(igAll), tiktok: recentWatch(tkVideos), youtube: recentWatch([]) };
   const platforms = (Object.keys(platformNames) as (keyof typeof platformNames)[]).map((platform) => {
     const days = new Map(daily.get(platform) ?? []);
     const directDays = [...days.keys()].sort(), directLastDay = directDays.at(-1);
@@ -183,7 +189,13 @@ export function socialDetail(x: SocialInput, now: number) {
     for (const [day, value] of instagramGains(history)) {
       if (!directLastDay || day > directLastDay) days.set(day, value);
     }
-    const watched = watch[platform];
+    const postsByDay = watch[platform], watched = [...postsByDay.values()].flat();
+    const watchSeries = days30.map((day, i) => {
+      const current = postsByDay.get(day) ?? [];
+      const recent = days30.slice(Math.max(0, i - 6), i + 1).flatMap((date) => postsByDay.get(date) ?? []);
+      return { day, seconds: current.length ? sum(current) / current.length : null, sample: current.length,
+        avg7: recent.length >= 2 ? sum(recent) / recent.length : null };
+    });
     const series = days30.map((day) => {
       if (!days?.has(day)) return { day, views: null, avg7: null };
       const last = Array.from({ length: 7 }, (_, i) => days.get(dayAdd(day, -i))).filter((v): v is number => v !== undefined);
@@ -198,7 +210,7 @@ export function socialDetail(x: SocialInput, now: number) {
     const baselineAt = platform === "instagram" ? (metricoolInstagram(x.metricool)?.at ?? null) : null;
     return { platform, series, views30: series.some((v) => v.views != null) ? sum(series.map((v) => v.views ?? 0)) : null,
       websiteVisits: traffic.filter((p) => srcName(p.from.toLowerCase()) === platformNames[platform]).length,
-      watchSeconds: watched.length ? sum(watched) / watched.length : null, watchSample: watched.length, lastRead,
+      watchSeconds: watched.length ? sum(watched) / watched.length : null, watchSample: watched.length, watchSeries, lastRead,
       baselineAt, plottedThrough: [...days.keys()].sort().at(-1) ?? null, likes, audience: x.audience?.[platform] ?? null };
   });
   return {
