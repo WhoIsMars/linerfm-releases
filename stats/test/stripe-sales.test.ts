@@ -32,4 +32,20 @@ describe("Stripe sales on the dashboard", () => {
     expect(d.socialDetail.funnel.today.sales).toBeNull();
     expect(dashData({ ...base, stripeSales: [] }, now).sales.byProvider.stripe).toBe(0);
   });
+  it("reports verified Lemon gross by currency and never converts paid Stripe counts to money", () => {
+    const order = base.orders![0];
+    const d = dashData({ ...base, stripeSales: [now - 500], orders: [
+      order, { ...order, number: 2, cents: 850, currency: "USD" },
+      { ...order, number: 3, cents: 990, state: "rimborsato" },
+      { ...order, number: 4, cents: 0, state: "regalato" },
+    ] }, now);
+    const money = { lemonGross: [{ cents: 1000, currency: "EUR" }, { cents: 850, currency: "USD" }],
+      stripeGross: null, combinedGross: null, netPayout: null };
+    expect(d.sales.money).toEqual(money);
+    expect(d.overview.sales.money).toEqual(money);
+    expect(dashData({ ...base, orders: null, stripeSales: [] }, now).sales.money.lemonGross).toBeNull();
+    expect(dashData({ ...base, orders: [], stripeSales: [] }, now).sales.money.lemonGross).toEqual([]);
+    expect(dashData({ ...base, orders: [{ ...order, cents: 0 }] }, now).sales.money.lemonGross)
+      .toEqual([{ cents: 0, currency: "EUR" }]);
+  });
 });

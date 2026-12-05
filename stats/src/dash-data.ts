@@ -78,6 +78,25 @@ export function dashData(raw: Raw, now: number) {
   const knownOrders = [...(lemon ?? []), ...(stripe ?? [])].sort((a, b) => b.ts - a.ts);
   const lemonPaid = lemon?.filter((o) => o.state === "pagato") ?? [];
   const grossCurrencies = new Set(lemonPaid.map((o) => o.currency));
+  // Compare amounts only within the currency reported by the provider.
+  // An unreadable or malformed source is not equivalent to zero revenue.
+  const grossByCurrency = new Map<string, number>();
+  let grossKnown = lemon !== null;
+  for (const o of lemonPaid) {
+    if (!/^[A-Z]{3}$/.test(o.currency) || !Number.isSafeInteger(o.cents) || o.cents < 0) {
+      grossKnown = false;
+      continue;
+    }
+    const total = (grossByCurrency.get(o.currency) ?? 0) + o.cents;
+    if (!Number.isSafeInteger(total)) grossKnown = false;
+    grossByCurrency.set(o.currency, total);
+  }
+  const money = {
+    lemonGross: grossKnown ? [...grossByCurrency].sort(([a], [b]) => a.localeCompare(b))
+      .map(([currency, cents]) => ({ currency, cents })) : null,
+    stripeGross: null, combinedGross: null, netPayout: null,
+  };
+
   const users = Wx.summarizeUsers(raw.ledger, access, now, raw.devices);
   const lastTrial = lastTrialOf(access), kinds = users.map((u) => kindOf(u, lastTrial));
   const rel = raw.gh ? Wx.githubReleases(raw.gh) : null;
@@ -86,7 +105,7 @@ export function dashData(raw: Raw, now: number) {
   const refused = access.filter((r) => r.outcome === "refused");
   const osOf = Wx.osByDevice(access);
   const vis = site.days.map((q) => q.visits), dl = site.days.map((q) => q.downloads);
-  const sales = { paid: readable ? paid.length : null,
+  const sales = { paid: readable ? paid.length : null, money,
     cents: lemon !== null && grossCurrencies.size <= 1 ? sum(lemonPaid.map((o) => o.cents)) : null, currency: lemonPaid[0]?.currency ?? "EUR",
     byProvider: { lemon: lemon !== null ? lemonPaid.length : null, stripe: stripe?.length ?? null },
     lastTs: paid.length ? Math.max(...paid.map((o) => o.ts)) : null,
