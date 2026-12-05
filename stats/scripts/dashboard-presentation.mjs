@@ -49,7 +49,7 @@ async function overview(refresh = false) {
 
 `);
   html = replaceOne(html, 'if (tab === "queue" && narrow() && !/^queue-(desktop|skipped|grid)/.test(h)) return reels();',
-    'if (tab === "queue" && (h === "queue-reels" || (narrow() && !/^queue-(desktop|skipped|grid)/.test(h)))) return reels();');
+    'if (tab === "queue" && (h === "" || h === "queue" || h === "queue-reels")) return reels();');
   html = replaceOne(html, '<div class="narrowcol"><div class="pagehead"><h1 class="page">Decisions to make</h1><span class="muted">Your choice goes to feedback.jsonl for the marketing session. Nothing is done until it reads it.</span></div>',
     '<div class="decision-room"><div class="pagehead"><h1 class="page">Decisions</h1><span class="muted">Pending choices first. A saved choice does not publish or schedule anything.</span></div>');
   html = replaceOne(html, '<div class="section">Decided (${done.length})</div>${decisionsHtml(done)}',
@@ -66,6 +66,22 @@ async function overview(refresh = false) {
     '  const geo = new Map(); for (const row of rows) { const name = row.country ? country(row.country) : "Unknown country"; geo.set(name, (geo.get(name) || 0) + 1); }\n  const ranked = [...geo.entries()].sort((a,b) => b[1] - a[1] || a[0].localeCompare(b[0]));\n  const seg = `<div class="filters"><div class="seg" role="group" aria-label="Filter">${[["all", "All"], ["license", "Licensed"], ["notbought", "Not bought"]]');
   html = replaceOne(html, '    + `<section class="box"><h2>Every computer',
     '    + `<section class="box"><h2>Computers by country <small>Top 8 for this filter, not unique people</small></h2>${hbars(ranked.slice(0, 8).map(([name,n]) => ({name,n})))}</section>`\n    + `<section class="box"><h2>Every computer');
+  html = replaceOne(html, 'const hk = (g, sk) => "queue" + (g ? "-grid" : "") + (sk ? "-skipped" : "");',
+    'const hk = (g, sk) => (g ? "queue-grid" : "queue-desktop") + (sk ? "-skipped" : "");');
+  html = replaceOne(html, '<video playsinline muted loop preload="none" data-src="${f(src)}"></video>',
+    '<video class="ready-media" playsinline muted loop preload="none" data-src="${f(src)}" ${x.kind === "item" && x.it.cover ? `poster="${f(x.it.cover)}"` : ""}></video>');
+  html = replaceOne(html, 'if (e.name === "NotAllowedError") hint(vid, "Tap to play");',
+    'if (e.name === "NotAllowedError") hint(vid, "Click or tap to play"); else if (e.name !== "AbortError") hint(vid, "Video unavailable. Scroll to the next reel or open List view.");');
+  html = replaceOne(html, '(x.kind === "item" ? x.it.variants.length : x.g.variants.length) > 1',
+    '(x.kind === "item" ? x.it.variants?.length || 0 : x.g.variants.length) > 1');
+  html = replaceOne(html, '  document.body.classList.remove("reel-mode");\n  if (tab !== "overview"',
+    '  document.body.classList.remove("reel-mode"); REEL_OBS?.disconnect();\n  if (tab !== "overview"');
+  html = replaceOne(html, 'function rundown(m, days, hm) {',
+    'function calendarStatus(it) { return `<small class="cal-label">${esc(it.overdue ? "Overdue" : LABEL[it.status] || it.status)}</small>`; }\nfunction rundown(m, days, hm) {');
+  html = replaceOne(html, '<span>${esc(i.title)}</span><small>${esc(LABEL[i.status] || i.status)}</small></button>',
+    '<span>${esc(i.title)}</span>${calendarStatus(i)}</button>');
+  html = replaceOne(html, '<span>${esc(i.time)} ${esc(i.title)}</span></button>',
+    '<span>${esc(i.time)} ${esc(i.title)}</span>${calendarStatus(i)}</button>');
   const before = html.indexOf("    const p = s.byProvider || {};", html.indexOf('  sales: ["Sales", (d)'));
   const after = html.indexOf('      + (s.readable ? (()', before);
   if (before < 0 || after < 0) throw new Error("Dashboard Sales renderer changed");

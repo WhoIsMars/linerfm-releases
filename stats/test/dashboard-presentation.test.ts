@@ -11,9 +11,9 @@ describe("redesigned private dashboard", () => {
     expect(PAGE).toContain("Lemon Squeezy gross");
     expect(PAGE).toContain("Stripe amounts and net payouts");
   });
-  it("contains one deliberate record reveal and respects reduced motion", () => {
-    expect(PAGE).toContain("signal-record");
-    expect(PAGE).toContain("@keyframes signal-disc-in");
+  it("uses the hero for metrics and respects reduced motion", () => {
+    expect(PAGE).not.toContain("signal-record");
+    expect(PAGE).toContain("Website downloaders");
     expect(PAGE).toContain("prefers-reduced-motion: reduce");
   });
 });
@@ -46,8 +46,8 @@ describe("combined daily trend", () => {
 
 describe("dashboard work views", () => {
   it("uses readable semantic styles and direct paths to pending work", () => {
-    expect(PAGE).toContain('--ok:#53e6a3');
-    expect(PAGE).toContain('--onair:#ff818a');
+    expect(PAGE).toContain('--ok:#63e69f');
+    expect(PAGE).toContain('--onair:#ff858e');
     expect(PAGE).toContain('data-tone="warn"');
     expect(PAGE).toContain('href="#queue-reels"');
     expect(PAGE).toContain('if (!feed.length)');
