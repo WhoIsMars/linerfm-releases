@@ -43,3 +43,16 @@ describe("combined daily trend", () => {
     expect(output).not.toContain("2 paid orders");
   });
 });
+
+describe("dashboard work views", () => {
+  it("uses readable semantic styles and direct paths to pending work", () => {
+    expect(PAGE).toContain('--ok:#53e6a3');
+    expect(PAGE).toContain('--onair:#ff818a');
+    expect(PAGE).toContain('data-tone="warn"');
+    expect(PAGE).toContain('href="#queue-reels"');
+    expect(PAGE).toContain('if (!feed.length)');
+    expect(PAGE).toContain('Past decisions');
+    expect(PAGE).toContain('Waiting for comparison');
+    expect(PAGE).toContain('Computers by country');
+  });
+});

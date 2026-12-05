@@ -22,7 +22,7 @@ export function redesign(html) {
 function heroHtml(rows, salesReadable) {
   const series = [
     { k: "visits", label: "Site visits", c: "var(--s1)" },
-    { k: "downloads", label: "Downloads", c: "var(--cue)" },
+    { k: "downloads", label: "Downloads", c: "var(--s2)" },
   ];
   const week = rows.slice(-7);
   const totals = series.map(({k, label}) => '<span><b>' + N(sum(week.map((row) => row[k]))) +
@@ -48,6 +48,24 @@ async function overview(refresh = false) {
 }
 
 `);
+  html = replaceOne(html, 'if (tab === "queue" && narrow() && !/^queue-(desktop|skipped|grid)/.test(h)) return reels();',
+    'if (tab === "queue" && (h === "queue-reels" || (narrow() && !/^queue-(desktop|skipped|grid)/.test(h)))) return reels();');
+  html = replaceOne(html, '<div class="narrowcol"><div class="pagehead"><h1 class="page">Decisions to make</h1><span class="muted">Your choice goes to feedback.jsonl for the marketing session. Nothing is done until it reads it.</span></div>',
+    '<div class="decision-room"><div class="pagehead"><h1 class="page">Decisions</h1><span class="muted">Pending choices first. A saved choice does not publish or schedule anything.</span></div>');
+  html = replaceOne(html, '<div class="section">Decided (${done.length})</div>${decisionsHtml(done)}',
+    '<details class="showall"><summary>Past decisions (${done.length})</summary>${decisionsHtml(done)}</details>');
+  html = replaceOne(html, 'if (!dir) { v.innerHTML = head + `<p class="muted">Only videos with two or more versions are listed.</p>`; return bindHead(); }',
+    'if (!dir) { v.innerHTML = head + (dirs.length ? `<section class="box"><h2>Waiting for comparison</h2><div class="compare-pending">${dirs.map((d) => `<a href="#compare=${encodeURIComponent(d)}">${esc(editName(d).title)}${editName(d).date ? " · " + esc(editName(d).date) : ""}</a>`).join("")}</div></section>` : `<p class="muted">No comparisons waiting.</p>`); return bindHead(); }');
+  html = replaceOne(html, '<span class="src"><label><input type="checkbox" id="sk"',
+    '<span class="src"><a class="btn" href="#queue-reels">Reel view</a><label><input type="checkbox" id="sk"');
+  html = replaceOne(html, '  const judgeTxt = (j)',
+    '  if (!feed.length) { document.body.classList.remove("reel-mode"); v.innerHTML = `<div class="pagehead"><h1 class="page">Review</h1></div><p>Nothing to review.</p><a class="btn" href="#queue-desktop">Go to list view</a>`; return; }\n  const judgeTxt = (j)');
+  html = replaceOne(html, 'const TONE = { ok: "var(--ok)", bad: "var(--onair)", warn: "var(--cue)", "": "var(--s1)" };',
+    'const TONE = { ok: "var(--ok)", bad: "var(--onair)", warn: "var(--signal-warning)", "": "var(--s1)" };');
+  html = replaceOne(html, '  const seg = `<div class="filters"><div class="seg" role="group" aria-label="Filter">${[["all", "All"], ["license", "Licensed"], ["notbought", "Not bought"]]',
+    '  const geo = new Map(); for (const row of rows) { const name = row.country ? country(row.country) : "Unknown country"; geo.set(name, (geo.get(name) || 0) + 1); }\n  const ranked = [...geo.entries()].sort((a,b) => b[1] - a[1] || a[0].localeCompare(b[0]));\n  const seg = `<div class="filters"><div class="seg" role="group" aria-label="Filter">${[["all", "All"], ["license", "Licensed"], ["notbought", "Not bought"]]');
+  html = replaceOne(html, '    + `<section class="box"><h2>Every computer',
+    '    + `<section class="box"><h2>Computers by country <small>Top 8 for this filter, not unique people</small></h2>${hbars(ranked.slice(0, 8).map(([name,n]) => ({name,n})))}</section>`\n    + `<section class="box"><h2>Every computer');
   const before = html.indexOf("    const p = s.byProvider || {};", html.indexOf('  sales: ["Sales", (d)'));
   const after = html.indexOf('      + (s.readable ? (()', before);
   if (before < 0 || after < 0) throw new Error("Dashboard Sales renderer changed");
