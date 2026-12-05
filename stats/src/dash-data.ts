@@ -4,6 +4,7 @@
 // tramite review/vendor/stats-lib.mjs (build-stats-lib.sh), e overview.test.mjs la confronta con le schede tab*.
 import * as W from "./dashboard";
 import * as A from "./admin";
+import { grossByCurrency, type GrossAmount } from "./stripe-sales";
 import type { IgReading } from "./social-snapshots";
 import type { AccessRow, Row } from "./dashboard";
 import type { DeviceRow, GhRelease, LedgerEntry, Order, SocialRow } from "./admin";
@@ -13,7 +14,7 @@ import { socialDetail, parsePaesi, type Metricool, type YouTubeWatch, type CalIt
 export interface FirstRunRow { device: string; step: string; secs: number; ts: number; os: string; country: string }
 /** File del Mac per la vista Social, spinti da review/push.py nel pezzo "social": log/metricool.json, log/paesi.csv, voci del calendario. */
 export interface SocialFiles { metricool: Metricool | null; paesi: string; calendar: CalItem[]; igHistory?: IgReading[]; youtubeWatch?: YouTubeWatch | null; audience?: Partial<Record<string, { followers: number; at: number }>> }
-export interface Raw { hits: Row[]; access: AccessRow[]; devices: DeviceRow[]; social: SocialRow[]; ledger: LedgerEntry[]; orders: Order[] | null; stripeSales?: number[] | null; gh: GhRelease[] | null; firstRun?: FirstRunRow[]; socialFiles?: SocialFiles | null }
+export interface Raw { hits: Row[]; access: AccessRow[]; devices: DeviceRow[]; social: SocialRow[]; ledger: LedgerEntry[]; orders: Order[] | null; stripeSales?: number[] | null; stripeGross?: GrossAmount[] | null; gh: GhRelease[] | null; firstRun?: FirstRunRow[]; socialFiles?: SocialFiles | null }
 const Wx = { ...W, ...A };
 
 const DAY = 864e5, H = 36e5;
@@ -72,30 +73,20 @@ export function dashData(raw: Raw, now: number) {
   const lemon = raw.orders?.map((o) => ({ ...o, provider: "Lemon Squeezy" as const })) ?? null;
   // The Stripe licence ledger has timestamps, not payment amounts or fees.
   // Zero is used only in the internal Order shape for time-based consumers.
-  const stripe = raw.stripeSales?.map((ts) => ({ ts, number: 0, cents: 0, discount: 0, currency: "", email: "",
+  const stripe = (raw.stripeSales === undefined ? [] : raw.stripeSales)?.map((ts) => ({ ts, number: 0, cents: 0, discount: 0, currency: "", email: "",
     state: "pagato" as const, provider: "Stripe" as const })) ?? null;
-  const readable = lemon !== null && raw.stripeSales !== null;
+  const readable = lemon !== null && stripe !== null;
   const orders = readable ? [...(lemon ?? []), ...(stripe ?? [])].sort((a, b) => b.ts - a.ts) : null;
   const knownOrders = [...(lemon ?? []), ...(stripe ?? [])].sort((a, b) => b.ts - a.ts);
   const lemonPaid = lemon?.filter((o) => o.state === "pagato") ?? [];
   const grossCurrencies = new Set(lemonPaid.map((o) => o.currency));
-  // Compare amounts only within the currency reported by the provider.
-  // An unreadable or malformed source is not equivalent to zero revenue.
-  const grossByCurrency = new Map<string, number>();
-  let grossKnown = lemon !== null;
-  for (const o of lemonPaid) {
-    if (!/^[A-Z]{3}$/.test(o.currency) || !Number.isSafeInteger(o.cents) || o.cents < 0) {
-      grossKnown = false;
-      continue;
-    }
-    const total = (grossByCurrency.get(o.currency) ?? 0) + o.cents;
-    if (!Number.isSafeInteger(total)) grossKnown = false;
-    grossByCurrency.set(o.currency, total);
-  }
+  // Amounts are comparable only in the same currency. Unknown is not zero.
+  const lemonGross = lemon === null ? null : grossByCurrency(lemonPaid);
+  const stripeGross = stripe === null || raw.stripeGross == null ? null : grossByCurrency(raw.stripeGross);
   const money = {
-    lemonGross: grossKnown ? [...grossByCurrency].sort(([a], [b]) => a.localeCompare(b))
-      .map(([currency, cents]) => ({ currency, cents })) : null,
-    stripeGross: null, combinedGross: null, netPayout: null,
+    lemonGross, stripeGross,
+    combinedGross: lemonGross === null || stripeGross === null ? null : grossByCurrency([...lemonGross, ...stripeGross]),
+    netPayout: null,
   };
 
   const users = Wx.summarizeUsers(raw.ledger, access, now, raw.devices);

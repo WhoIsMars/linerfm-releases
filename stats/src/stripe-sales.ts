@@ -1,6 +1,7 @@
 // Paid live Stripe checkouts from the licensing ledger, with no customer data.
 export const STRIPE_SALES_SQL = `
-SELECT MIN(created_at) AS created_at
+SELECT MIN(created_at) AS created_at,
+       COALESCE(NULLIF(payment_ref, ''), order_id) AS sale_ref
 FROM licenses
 WHERE source = 'stripe' AND order_id GLOB 'cs_live_*'
 GROUP BY COALESCE(NULLIF(payment_ref, ''), order_id)
@@ -12,4 +13,77 @@ export function stripeSaleTimes(rows: { created_at: number }[]): number[] {
     if (!Number.isSafeInteger(created_at) || created_at <= 0) throw new Error("Invalid Stripe order timestamp");
     return created_at * 1000;
   });
+}
+
+export type GrossAmount = { cents: number; currency: string };
+export function grossByCurrency(entries: readonly GrossAmount[]): GrossAmount[] | null {
+  const sums = new Map<string, number>();
+  for (const { currency, cents } of entries) {
+    if (!/^[A-Z]{3}$/.test(currency) || !Number.isSafeInteger(cents) || cents < 0) return null;
+    const total = (sums.get(currency) ?? 0) + cents;
+    if (!Number.isSafeInteger(total)) return null;
+    sums.set(currency, total);
+  }
+  return [...sums].sort(([a], [b]) => a.localeCompare(b)).map(([currency, cents]) => ({ currency, cents }));
+}
+
+interface Checkout {
+  id?: string;
+  payment_intent?: string | null;
+  amount_total?: number | null;
+  currency?: string | null;
+  livemode?: boolean;
+  status?: string;
+  payment_status?: string;
+  mode?: string;
+}
+
+/** Reconcile each valid licensing-ledger sale against its live Checkout receipt.
+ * IDs and raw Stripe payloads never enter the dashboard data or persistent cache.
+ * Never publish a partial total, and never require or use a full-access API key.
+ */
+export async function stripeCheckoutGross(fetchImpl: typeof fetch, readKey: string | undefined,
+  ledger: ReadonlyArray<{ sale_ref: string }> | null): Promise<GrossAmount[] | null> {
+  if (ledger === null) return null;
+  if (!ledger.length) return [];
+  if (!readKey?.startsWith("rk_live_")) return null;
+  const pending = new Set(ledger.map(({sale_ref}) => sale_ref));
+  if (pending.size !== ledger.length || [...pending].some((id) => !/^(?:pi_|cs_live_)[a-zA-Z0-9_]+$/.test(id))) return null;
+
+  const amounts: GrossAmount[] = [];
+  const query = new URLSearchParams({ status: "complete", limit: "100" });
+  try {
+    // Stay below the Worker subrequest budget even on a large Stripe account.
+    for (let page = 0; page < 24; page++) {
+      const result = await fetchImpl("https://api.stripe.com/v1/checkout/sessions?" + query, {
+        headers: { Authorization: "Bearer " + readKey, "Stripe-Version": "2025-03-31.basil" },
+        redirect: "error", signal: AbortSignal.timeout(4500),
+      });
+      if (!result.ok) return null;
+      const body = await result.json() as { data?: Checkout[]; has_more?: boolean };
+      if (!Array.isArray(body.data) || typeof body.has_more !== "boolean") return null;
+      for (const checkout of body.data) {
+        if (!checkout || checkout.livemode !== true || checkout.status !== "complete" ||
+          checkout.payment_status !== "paid" || checkout.mode !== "payment" || !checkout.id?.startsWith("cs_live_")) continue;
+        const ref = checkout.payment_intent && pending.has(checkout.payment_intent) ? checkout.payment_intent : checkout.id;
+        if (!pending.has(ref)) continue;
+        const cents = checkout.amount_total;
+        const currency = checkout.currency?.toUpperCase();
+        // Dashboard and Lemon totals are expressed in hundredths. Do not mix in
+        // currencies whose Stripe minor unit is different (e.g. JPY or KWD).
+        if (typeof cents !== "number" || !Number.isSafeInteger(cents) || cents <= 0 ||
+          !currency || !/^[A-Z]{3}$/.test(currency) ||
+          new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits !== 2) return null;
+        pending.delete(ref);
+        amounts.push({ cents, currency });
+      }
+      if (!pending.size) return grossByCurrency(amounts);
+      const cursor = body.data.at(-1)?.id;
+      if (!body.has_more || !cursor?.startsWith("cs_live_") || query.get("starting_after") === cursor) return null;
+      query.set("starting_after", cursor);
+    }
+  } catch {
+    // Details from a provider error can contain purchase references or other data.
+  }
+  return null;
 }

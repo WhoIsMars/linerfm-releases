@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { dashData, type Raw } from "../src/dash-data";
-import { STRIPE_SALES_SQL, stripeSaleTimes } from "../src/stripe-sales";
+import { STRIPE_SALES_SQL, stripeSaleTimes, stripeCheckoutGross } from "../src/stripe-sales";
 import { sqliteD1 } from "./sqlite-d1";
 
 const now = Date.parse("2026-12-05T10:00:00Z");
@@ -47,5 +47,56 @@ describe("Stripe sales on the dashboard", () => {
     expect(dashData({ ...base, orders: [], stripeSales: [] }, now).sales.money.lemonGross).toEqual([]);
     expect(dashData({ ...base, orders: [{ ...order, cents: 0 }] }, now).sales.money.lemonGross)
       .toEqual([{ cents: 0, currency: "EUR" }]);
+  });
+});
+
+const restrictedKey = "rk_live_fixture";
+const ledger = [{ sale_ref: "pi_paid" }, { sale_ref: "cs_live_other" }];
+const receipt = {
+  id: "cs_live_paid", payment_intent: "pi_paid", livemode: true, mode: "payment",
+  status: "complete", payment_status: "paid", amount_total: 1399, currency: "eur",
+};
+const page = (data: unknown[], has_more = false) => Response.json({ data, has_more });
+describe("Stripe gross reconciliation", () => {
+  it("uses only matched live paid receipts, and pages without double counting", async () => {
+    const unrelated = { ...receipt, id: "cs_live_unrelated", payment_intent: "pi_other", amount_total: 9999 };
+    const f: typeof fetch = async (input, init) => {
+      const url = new URL(String(input));
+      expect(url.origin + url.pathname).toBe("https://api.stripe.com/v1/checkout/sessions");
+      expect(url.searchParams.get("status")).toBe("complete");
+      expect(new Headers(init?.headers).get("Authorization")).toBe("Bearer " + restrictedKey);
+      if (!url.searchParams.has("starting_after")) return page([unrelated, receipt], true);
+      expect(url.searchParams.get("starting_after")).toBe("cs_live_paid");
+      return page([receipt, { ...receipt, id: "cs_live_other", payment_intent: "pi_other", amount_total: 799, currency: "usd" }]);
+    };
+    expect(await stripeCheckoutGross(f, restrictedKey, ledger)).toEqual([
+      { currency: "EUR", cents: 1399 }, { currency: "USD", cents: 799 },
+    ]);
+  });
+  it("suppresses incomplete or invalid financial data while preserving paid count", async () => {
+    const f = async () => page([receipt, { ...receipt, id: "cs_live_other", payment_status: "unpaid" }]);
+    expect(await stripeCheckoutGross(f, restrictedKey, ledger)).toBeNull();
+    expect(await stripeCheckoutGross(async () => new Response(null, { status: 403 }), restrictedKey, ledger)).toBeNull();
+    expect(await stripeCheckoutGross(async () => page([{ ...receipt, amount_total: -1 }]), restrictedKey, [ledger[0]])).toBeNull();
+    expect(await stripeCheckoutGross(async () => page([{ ...receipt, livemode: false }]), restrictedKey, [ledger[0]])).toBeNull();
+    const counts = dashData({ ...base, stripeSales: [now - 500], stripeGross: null }, now).overview.sales;
+    expect(counts.paid).toBe(2);
+    expect(counts.money.combinedGross).toBeNull();
+  });
+  it("never tries a broad key and adds verified totals by currency without conversion", async () => {
+    let calls = 0;
+    const f = async () => { calls++; return page([]); };
+    expect(await stripeCheckoutGross(f, "sk_live_fixture", ledger)).toBeNull();
+    expect(await stripeCheckoutGross(f, undefined, ledger)).toBeNull();
+    expect(await stripeCheckoutGross(f, undefined, [])).toEqual([]);
+    expect(calls).toBe(0);
+    const stripeGross = [{ currency: "EUR", cents: 1399 }, { currency: "USD", cents: 799 }];
+    const record = { ...base, stripeSales: [now - 500, now - 100], stripeGross };
+    const d = dashData(record, now);
+    expect(d.overview.sales.money).toEqual({
+      lemonGross: [{ currency: "EUR", cents: 1000 }], stripeGross,
+      combinedGross: [{ currency: "EUR", cents: 2399 }, { currency: "USD", cents: 799 }], netPayout: null,
+    });
+    expect(dashData({ ...record, orders: null }, now).overview.sales.money.combinedGross).toBeNull();
   });
 });

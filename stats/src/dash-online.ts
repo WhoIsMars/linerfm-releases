@@ -9,12 +9,12 @@
 // backup, come la pagina di casa) e intanto la pagina online la mostra già. Mandare su Discord resta sul Mac.
 import { dashAccess, passwordRequired, DAY, type Env as DashEnv, type AccessRow, type Row } from "./dashboard";
 import { cachedJson, loadGithub, readDevices, readLedger, readOrders, type GhRelease, type SocialRow } from "./admin";
-import { STRIPE_SALES_SQL, stripeSaleTimes } from "./stripe-sales";
+import { STRIPE_SALES_SQL, stripeSaleTimes, stripeCheckoutGross } from "./stripe-sales";
 import { dashData, type FirstRunRow, type SocialFiles } from "./dash-data";
 import { metricoolInstagram, recordInstagram, type IgReading } from "./social-snapshots";
 import { PAGE } from "./dash/page";
 
-export interface Env extends DashEnv { DASH_SYNC_SECRET?: string; MEDIA_KV?: KVNamespace; DASH_MEDIA_CAP?: string; DASH_TEST_WRITES?: string }
+export interface Env extends DashEnv { DASH_SYNC_SECRET?: string; MEDIA_KV?: KVNamespace; DASH_MEDIA_CAP?: string; DASH_TEST_WRITES?: string; DASH_STRIPE_READ_KEY?: string }
 
 type J = Record<string, unknown>;
 const OPEN = ["pronto", "da creare", "bloccato", "da rifare"];
@@ -111,23 +111,26 @@ async function numbers(env: Env, now: number, force: boolean, fetchImpl: typeof 
   const since = now - 30 * DAY;
   const load = async () => {
     const all = <T>(sql: string, ...b: unknown[]) => env.DB.prepare(sql).bind(...b).all<T>().then((r) => r.results ?? []);
-    const [hits, access, devices, social, ledger, orders, stripeSales, gh, firstRun] = await Promise.all([
+    const [hits, access, devices, social, ledger, orders, stripeRows, gh, firstRun] = await Promise.all([
       all<Row>("SELECT ts, kind, ref, src, arch, sid, country FROM hits WHERE ts > ? ORDER BY ts", since),
       all<AccessRow>("SELECT rowid AS id, ts, kind, outcome, reason, device, key, country, os FROM access WHERE ts > ? AND rowid NOT IN (SELECT id FROM dismissed) ORDER BY ts", since),
       readDevices(env.DB),
       all<SocialRow>("SELECT ts, platform, item, title, views, likes, comments FROM social WHERE ts > ? ORDER BY ts", now - 60 * DAY).catch(() => [] as SocialRow[]),
       readLedger(env.TRIAL_LEDGER),
       readOrders(fetchImpl, env.LS_API_KEY, env.LS_STORE_ID ?? "406309"),
-      all<{ created_at: number }>(STRIPE_SALES_SQL).then(stripeSaleTimes).catch(() => null),
+      all<{ created_at: number; sale_ref: string }>(STRIPE_SALES_SQL).catch(() => null),
       cachedJson<GhRelease[]>(env.DB, "github-releases", now, 30 * 60_000, () => loadGithub(fetchImpl)),
       all<FirstRunRow>("SELECT device, step, secs, ts, os, country FROM first_run WHERE ts > ? ORDER BY ts", since).catch(() => [] as FirstRunRow[]),
     ]);
+    let stripeSales: number[] | null = null;
+    try { if (stripeRows !== null) stripeSales = stripeSaleTimes(stripeRows); } catch { /* unreadable Stripe ledger */ }
+    const stripeGross = stripeSales === null ? null : await stripeCheckoutGross(fetchImpl, env.DASH_STRIPE_READ_KEY, stripeRows);
     const socialFiles = await piece<SocialFiles | null>(env, "social", null);
     if (socialFiles) socialFiles.igHistory = await piece<IgReading[]>(env, "instagram-metricool-history", []);
-    return { readAt: new Date(now).toISOString(), dash: dashData({ hits, access: access.map((r) => ({ ...r, os: r.os ?? "" })), devices, social, ledger, orders, stripeSales, gh, firstRun, socialFiles }, now) };
+    return { readAt: new Date(now).toISOString(), dash: dashData({ hits, access: access.map((r) => ({ ...r, os: r.os ?? "" })), devices, social, ledger, orders, stripeSales, stripeGross, gh, firstRun, socialFiles }, now) };
   };
   let data: J | null = null, error: string | null = null;
-  try { data = await cachedJson<J>(env.DB, "dash-numbers-v6", now, force ? 0 : 5 * 60_000, load); } catch (e) { error = String(e); }
+  try { data = await cachedJson<J>(env.DB, "dash-numbers-v7", now, force ? 0 : 5 * 60_000, load); } catch (e) { error = String(e); }
   if (!data) error ??= "numbers not read";
   const discord = await piece<unknown>(env, "discord", { err: "not pushed from the Mac yet" });
   const at = data ? romeStamp(Date.parse(String(data.readAt)), "").ts : null;

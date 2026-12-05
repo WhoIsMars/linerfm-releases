@@ -1,30 +1,41 @@
 // Display provider gross separately; a sale count is never used as a financial amount.
 function salesSummary(s, overview = false, users = null) {
-  const values = s.money?.lemonGross ?? null;
   const counts = s.byProvider || {};
-  const amount = values === null ? "Unavailable" : !values.length ? "No paid orders"
+  const number = (value) => value == null ? "Unavailable" : N(value);
+  const gross = (values) => values == null ? "Unavailable" : !values.length ? "No paid orders"
     : values.map((entry) => eur(entry.cents, entry.currency)).join(" · ");
-  const paid = s.paid == null ? "Unavailable" : N(s.paid);
-  const number = (v) => v == null ? "unavailable" : N(v);
+  const paid = number(s.paid);
   const countsText = "Stripe " + number(counts.stripe) + " · Lemon Squeezy " + number(counts.lemon);
+  const totals = [
+    ["Gross total", s.money?.combinedGross, "All time · before fees, taxes and partial refunds"],
+    ["Stripe gross", s.money?.stripeGross, pluralOrUnknown(counts.stripe)],
+    ["Lemon Squeezy gross", s.money?.lemonGross, pluralOrUnknown(counts.lemon)],
+  ];
+  function pluralOrUnknown(value) {
+    return value == null ? "Order count unavailable" : N(value) + (value === 1 ? " paid order" : " paid orders");
+  }
+  const metrics = (tag) => totals.map(([label, values, foot]) =>
+    '<div><dt>' + esc(label) + '</dt><dd>' + esc(gross(values)) + '</dd><' + tag + '>' + esc(foot) + '</' + tag + '></div>'
+  ).join("");
+  const coverage = s.money?.combinedGross == null
+    ? "Gross total requires verified amounts from both providers. Net payouts are not shown."
+    : "Gross amounts are shown in their original currencies, with no conversion. Fully refunded orders are excluded; net payouts are not shown.";
   if (overview) return '<section class="signal-hero" aria-label="Sales and revenue">' +
     '<div class="signal-summary-head"><div><p class="signal-period">Business snapshot</p><h2>Sales &amp; revenue</h2></div>' +
     '<a class="signal-link" href="#sales">Sales details <span aria-hidden="true">↗</span></a></div>' +
     '<dl class="signal-sales"><div><dt>Paid orders</dt><dd>' + esc(paid) +
     '</dd><small>All time · ' + esc(countsText) + '</small></div>' +
-    '<div><dt>Lemon Squeezy gross</dt><dd>' + esc(amount) +
-    '</dd><small>All time · before fees and taxes</small></div>' +
+    metrics("small") + '</dl><dl class="signal-sales signal-users">' +
     '<div><dt><a href="#users">Active computers</a></dt><dd>' + esc(users?.active7 == null ? "Unavailable" : N(users.active7)) +
     '</dd><small>Last 7 days</small></div>' +
     '<div><dt><a href="#downloads">Website downloaders</a></dt><dd>' + esc(overview.downloaders30 == null ? "Unavailable" : N(overview.downloaders30)) +
     '</dd><small>Last 30 days · not installations</small></div></dl>' +
-    '<p class="signal-coverage">Stripe amounts and net payouts aren’t available here yet.</p></section>';
+    '<p class="signal-coverage">' + esc(coverage) + '</p></section>';
   return '<section class="box money-summary" aria-label="Sales and revenue">' +
     '<div class="money-heading"><h2>Sales &amp; revenue</h2><small>All time</small></div>' +
     '<dl class="money-values"><div><dt>Paid orders</dt><dd>' + esc(paid) + '</dd><span>' + esc(countsText) +
-    '</span></div><div><dt>Lemon Squeezy gross</dt><dd>' + esc(amount) +
-    '</dd><span>Before fees and taxes</span></div></dl>' +
-    '<p class="money-note">Stripe amounts and net payouts aren’t available here yet. The paid order count includes both providers.</p></section>';
+    '</span></div>' + metrics("span") + '</dl>' +
+    '<p class="money-note">' + esc(coverage) + '</p></section>';
 }
 
 function signalOverview(d, ov) {

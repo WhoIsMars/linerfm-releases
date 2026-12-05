@@ -9,7 +9,8 @@ describe("redesigned private dashboard", () => {
     expect(overview).not.toContain("Visit to sale");
     expect(overview).not.toContain('api("/api/items');
     expect(PAGE).toContain("Lemon Squeezy gross");
-    expect(PAGE).toContain("Stripe amounts and net payouts");
+    expect(PAGE).toContain("Stripe gross");
+    expect(PAGE).toContain("Gross total requires verified amounts from both providers");
   });
   it("uses the hero for metrics and respects reduced motion", () => {
     expect(PAGE).not.toContain("signal-record");
