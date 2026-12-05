@@ -6,9 +6,11 @@ function salesSummary(s, overview = false, users = null) {
     : values.map((entry) => eur(entry.cents, entry.currency)).join(" · ");
   const paid = number(s.paid);
   const countsText = "Stripe " + number(counts.stripe) + " · Lemon Squeezy " + number(counts.lemon);
+  const asOf = s.money?.stripeGrossAsOf;
+  const stripeFoot = asOf == null ? "" : " · verified " + new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "Europe/Rome" }).format(asOf);
   const totals = [
     ["Gross total", s.money?.combinedGross, "All time · before fees, taxes and partial refunds"],
-    ["Stripe gross", s.money?.stripeGross, pluralOrUnknown(counts.stripe)],
+    ["Stripe gross", s.money?.stripeGross, pluralOrUnknown(counts.stripe) + stripeFoot],
     ["Lemon Squeezy gross", s.money?.lemonGross, pluralOrUnknown(counts.lemon)],
   ];
   function pluralOrUnknown(value) {
@@ -19,7 +21,7 @@ function salesSummary(s, overview = false, users = null) {
   ).join("");
   const coverage = s.money?.combinedGross == null
     ? "Gross total requires verified amounts from both providers. Net payouts are not shown."
-    : "Gross amounts are shown in their original currencies, with no conversion. Fully refunded orders are excluded; net payouts are not shown.";
+    : (asOf == null ? "" : "Stripe is a verified snapshot, not a live feed. ") + "Gross amounts are shown in their original currencies, with no conversion. Fully refunded orders are excluded; net payouts are not shown.";
   if (overview) return '<section class="signal-hero" aria-label="Sales and revenue">' +
     '<div class="signal-summary-head"><div><p class="signal-period">Business snapshot</p><h2>Sales &amp; revenue</h2></div>' +
     '<a class="signal-link" href="#sales">Sales details <span aria-hidden="true">↗</span></a></div>' +

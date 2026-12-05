@@ -9,7 +9,7 @@
 // backup, come la pagina di casa) e intanto la pagina online la mostra già. Mandare su Discord resta sul Mac.
 import { dashAccess, passwordRequired, DAY, type Env as DashEnv, type AccessRow, type Row } from "./dashboard";
 import { cachedJson, loadGithub, readDevices, readLedger, readOrders, type GhRelease, type SocialRow } from "./admin";
-import { STRIPE_SALES_SQL, stripeSaleTimes, stripeCheckoutGross } from "./stripe-sales";
+import { STRIPE_SALES_SQL, stripeSaleTimes, stripeCheckoutGross, grossByCurrency, type GrossAmount } from "./stripe-sales";
 import { dashData, type FirstRunRow, type SocialFiles } from "./dash-data";
 import { metricoolInstagram, recordInstagram, type IgReading } from "./social-snapshots";
 import { PAGE } from "./dash/page";
@@ -18,7 +18,7 @@ export interface Env extends DashEnv { DASH_SYNC_SECRET?: string; MEDIA_KV?: KVN
 
 type J = Record<string, unknown>;
 const OPEN = ["pronto", "da creare", "bloccato", "da rifare"];
-const PIECES = ["ids", "items", "montaggio", "unlinked", "published", "decisions", "feedback", "local", "discord", "audio", "social"] as const;
+const PIECES = ["ids", "items", "montaggio", "unlinked", "published", "decisions", "feedback", "local", "discord", "audio", "social", "stripe-gross-snapshot"] as const;
 const SETTABLE = ["pronto", "saltato", "da rifare", "pubblicato"];
 // KV gratis: 1 GB, 25 MB per valore, 1.000 scritture e 1.000 list al giorno. Chiavi "f:<percorso>" più "manifest"
 // ({percorso: byte}), così l'elenco costa una lettura e non una list. push.py carica solo i file nuovi o cambiati.
@@ -124,13 +124,23 @@ async function numbers(env: Env, now: number, force: boolean, fetchImpl: typeof 
     ]);
     let stripeSales: number[] | null = null;
     try { if (stripeRows !== null) stripeSales = stripeSaleTimes(stripeRows); } catch { /* unreadable Stripe ledger */ }
-    const stripeGross = stripeSales === null ? null : await stripeCheckoutGross(fetchImpl, env.DASH_STRIPE_READ_KEY, stripeRows);
+    let stripeGross = stripeSales === null ? null : await stripeCheckoutGross(fetchImpl, env.DASH_STRIPE_READ_KEY, stripeRows);
+    let stripeGrossAsOf: number | null = null;
+    if (stripeGross === null && stripeSales?.length && !env.DASH_STRIPE_READ_KEY) {
+      const reading = await piece<{ at?: number; count?: number; lastTs?: number; amounts?: GrossAmount[] } | null>(env, "stripe-gross-snapshot", null);
+      if (reading && typeof reading.at === "number" && Number.isSafeInteger(reading.at) && now >= reading.at && now - reading.at < 7 * DAY &&
+        reading.count === stripeSales.length && reading.lastTs === stripeSales.at(-1) && Array.isArray(reading.amounts) &&
+        reading.amounts.length && reading.amounts.every((e) => e && typeof e.currency === "string" && Number.isSafeInteger(e.cents) && e.cents > 0)) {
+        stripeGross = grossByCurrency(reading.amounts);
+        if (stripeGross !== null) stripeGrossAsOf = reading.at;
+      }
+    }
     const socialFiles = await piece<SocialFiles | null>(env, "social", null);
     if (socialFiles) socialFiles.igHistory = await piece<IgReading[]>(env, "instagram-metricool-history", []);
-    return { readAt: new Date(now).toISOString(), dash: dashData({ hits, access: access.map((r) => ({ ...r, os: r.os ?? "" })), devices, social, ledger, orders, stripeSales, stripeGross, gh, firstRun, socialFiles }, now) };
+    return { readAt: new Date(now).toISOString(), dash: dashData({ hits, access: access.map((r) => ({ ...r, os: r.os ?? "" })), devices, social, ledger, orders, stripeSales, stripeGross, stripeGrossAsOf, gh, firstRun, socialFiles }, now) };
   };
   let data: J | null = null, error: string | null = null;
-  try { data = await cachedJson<J>(env.DB, "dash-numbers-v7", now, force ? 0 : 5 * 60_000, load); } catch (e) { error = String(e); }
+  try { data = await cachedJson<J>(env.DB, "dash-numbers-v8", now, force ? 0 : 5 * 60_000, load); } catch (e) { error = String(e); }
   if (!data) error ??= "numbers not read";
   const discord = await piece<unknown>(env, "discord", { err: "not pushed from the Mac yet" });
   const at = data ? romeStamp(Date.parse(String(data.readAt)), "").ts : null;
