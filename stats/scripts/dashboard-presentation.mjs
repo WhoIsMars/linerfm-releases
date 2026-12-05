@@ -4,6 +4,8 @@ import { readFileSync } from "node:fs";
 const css = readFileSync(new URL("./dashboard-presentation.css", import.meta.url), "utf8");
 const moneyView = readFileSync(new URL("./dashboard-money.js", import.meta.url), "utf8");
 
+const eventsView = readFileSync(new URL("./dashboard-events.js", import.meta.url), "utf8");
+
 function replaceOne(html, before, after) {
   if (html.split(before).length !== 2) throw new Error(`Dashboard source changed near: ${before.slice(0, 100)}`);
   return html.replace(before, () => after);
@@ -86,10 +88,27 @@ async function overview(refresh = false) {
     '${ONLINE ? "Only versions with synced previews are shown online. Other versions may still be on the Mac." : "Two or more versions of the same video, side by side."}');
   html = replaceOne(html, 'No two versions of the same video here: nothing to compare.',
     'No pair of playable previews is available for this video. <a href="#compare">Back to available comparisons</a>.');
+  html = replaceOne(html, "const SECTIONS = {", eventsView + "\nconst SECTIONS = {");
+  html = replaceRegion(html, '  events: ["Events", (d)', '  users: ["Users",', '  events: ["Events", eventsView],\n');
+  html = replaceRegion(html, '  return kpis([{ label: "Computers in total"', '    + `<section class="box"><h2>Computers by country', `  return businessMetrics("Computers at a glance", [
+    ["Active computers", u.active7, "Last 7 days", "app"], ["Licensed computers", u.license, "All recorded computers", "positive"],
+    ["Without a paid license", nb, "All recorded computers"], ["Computers recorded", u.total, "All time"],
+  ])\n`);
+  html = replaceRegion(html, '    return kpis([{ label: "Computers active today"', '      + `<section class="box"><h2>Active computers per day', `    return businessMetrics("App activity at a glance", [
+      ["Active computers", a.today, "Last 24 hours", "app"], ["Active computers", a.week, "Last 7 days", "app"],
+      ["New computers", a.newTrials7, "Last 7 days"], ["App events", a.events30, "Last 30 days"],
+    ])\n`);
+  html = replaceRegion(html, '    return kpis([{ label: "Downloaded from the site"', '      + `<section class="box"><h2>Downloads per release', `    return businessMetrics("Downloads at a glance", [
+      ["Website downloaders", w.downloaders, "Last 30 days · grouped by browser session", "site"], ["Mac installer downloads", rel ? w.dmg : null, "GitHub · all releases"],
+      ["Windows installer downloads", rel ? w.win : null, "GitHub · all releases, updates included"], ["Mac app updates", rel ? w.updates : null, "GitHub · already installed"],
+    ])\n`);
+  html = replaceRegion(html, "const STEPS = ", "const median = ", "function socialFunnel(sd) { return socialTraffic(sd); }\n\n");
+  html = replaceOne(html, '    <div class="sqgrid">${socialGoal(sd)}${socialFunnel(sd)}',
+    '    ${socialFunnel(sd)}<div class="sqgrid">${socialGoal(sd)}');
   const before = html.indexOf("    const p = s.byProvider || {};", html.indexOf('  sales: ["Sales", (d)'));
   const after = html.indexOf('      + (s.readable ? (()', before);
   if (before < 0 || after < 0) throw new Error("Dashboard Sales renderer changed");
-  html = html.slice(0, before) + '    return salesSummary(s) + kpis([{ label: "Paid orders, last 7 days", value: s.week ?? "Unavailable" }, { label: "Free licenses", value: s.gifted ?? "Unavailable", sub: "orders at €0, 100% discount" }])\n' + html.slice(after);
+  html = html.slice(0, before) + '    return businessMetrics("Sales at a glance", [["Paid orders", s.week, "Last 7 days", "positive"], ["Paid orders", s.paid, "All time", "positive"], ["Stripe orders", s.byProvider?.stripe, "All time"], ["Lemon Squeezy orders", s.byProvider?.lemon, "All time"]]) + salesSummary(s)\n' + html.slice(after);
   return replaceOne(html, '<h2>Orders <small>Stripe and Lemon Squeezy, test orders excluded</small></h2>',
     '<h2>Orders <small>Gross amounts when reported. Test orders excluded.</small></h2>');
 }

@@ -56,3 +56,12 @@ describe("dashboard work views", () => {
     expect(PAGE).toContain('Computers by country');
   });
 });
+
+it("classifies first opens separately from failures and paid orders", () => {
+  const group = Function(PAGE.slice(PAGE.indexOf("function eventGroup(e)"), PAGE.indexOf("function eventCard(e)")) + ";return eventGroup")();
+  expect(group({type:"access",kind:"trial",outcome:"new",tone:"warn"})).toBe("app");
+  expect(group({type:"access",kind:"activate",outcome:"refused"})).toBe("issues");
+  expect(group({type:"order",state:"pagato"})).toBe("orders");
+  expect(group({type:"order",state:"rimborsato"})).toBe("issues");
+  expect(group({type:"visit+download"})).toBe("site");
+});
