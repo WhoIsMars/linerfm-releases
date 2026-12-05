@@ -12,7 +12,7 @@ import { socialDetail, parsePaesi, type Metricool, type CalItem } from "./social
 export interface FirstRunRow { device: string; step: string; secs: number; ts: number; os: string; country: string }
 /** File del Mac per la vista Social, spinti da review/push.py nel pezzo "social": log/metricool.json, log/paesi.csv, voci del calendario. */
 export interface SocialFiles { metricool: Metricool | null; paesi: string; calendar: CalItem[] }
-export interface Raw { hits: Row[]; access: AccessRow[]; devices: DeviceRow[]; social: SocialRow[]; ledger: LedgerEntry[]; orders: Order[] | null; gh: GhRelease[] | null; firstRun?: FirstRunRow[]; socialFiles?: SocialFiles | null }
+export interface Raw { hits: Row[]; access: AccessRow[]; devices: DeviceRow[]; social: SocialRow[]; ledger: LedgerEntry[]; orders: Order[] | null; stripeSales?: number[] | null; gh: GhRelease[] | null; firstRun?: FirstRunRow[]; socialFiles?: SocialFiles | null }
 const Wx = { ...W, ...A };
 
 const DAY = 864e5, H = 36e5;
@@ -39,7 +39,7 @@ function lastTrialOf(access: AccessRow[]) {
 /** Stato di un computer senza la prova: licenza, prova vecchia ancora in corso, oppure aperto senza comprare. */
 const kindOf = (u: A.User, lastTrial: Map<string, string>) => u.key ? "license" : lastTrial.get(u.device) === "active" ? "legacy" : "notbought";
 
-function notBought(users: A.User[], lastTrial: Map<string, string>, firstRun: FirstRunRow[], paid: Order[], now: number) {
+function notBought(users: A.User[], lastTrial: Map<string, string>, firstRun: FirstRunRow[], paid: Order[] | null, now: number) {
   const fresh = users.filter((u) => !OWN_DEVICES.has(u.device) && now - u.firstSeen < 30 * DAY);
   const legacy = users.filter((u) => !u.key && !OWN_DEVICES.has(u.device) && lastTrial.get(u.device) === "active");
   const cohort = fresh.filter((u) => !u.key && lastTrial.get(u.device) !== "active");
@@ -60,14 +60,24 @@ function notBought(users: A.User[], lastTrial: Map<string, string>, firstRun: Fi
     why: count("why_"), quitWhy: count("quitwhy_"),
     stopped: { still: cohort.length - gone.length, buckets: edges.map(([k, ms], i) => ({ k, n: gone.filter((t) => t < ms && (i === 0 || t >= edges[i - 1][1])).length })) },
     conversion: { opened: fresh.length - fresh.filter((u) => !u.key && lastTrial.get(u.device) === "active").length,
-      licensed: fresh.filter((u) => u.key).length, sales: paid.filter((o) => now - o.ts < 30 * DAY).length },
+      licensed: fresh.filter((u) => u.key).length, sales: paid?.filter((o) => now - o.ts < 30 * DAY).length ?? null },
     legacy: { n: legacy.length, os: osCount(legacy.map((u) => u.os)) },
   };
 }
 
 export function dashData(raw: Raw, now: number) {
   const hits = raw.hits.filter((x) => !Wx.TEST_SOURCES.has(x.src));
-  const site = Wx.summarize(hits, now), x = Wx.summarizeAccess(raw.access, now), access = raw.access, orders = raw.orders;
+  const site = Wx.summarize(hits, now), x = Wx.summarizeAccess(raw.access, now), access = raw.access;
+  const lemon = raw.orders?.map((o) => ({ ...o, provider: "Lemon Squeezy" as const })) ?? null;
+  // The Stripe licence ledger has timestamps, not payment amounts or fees.
+  // Zero is used only in the internal Order shape for time-based consumers.
+  const stripe = raw.stripeSales?.map((ts) => ({ ts, number: 0, cents: 0, discount: 0, currency: "", email: "",
+    state: "pagato" as const, provider: "Stripe" as const })) ?? null;
+  const readable = lemon !== null && raw.stripeSales !== null;
+  const orders = readable ? [...(lemon ?? []), ...(stripe ?? [])].sort((a, b) => b.ts - a.ts) : null;
+  const knownOrders = [...(lemon ?? []), ...(stripe ?? [])].sort((a, b) => b.ts - a.ts);
+  const lemonPaid = lemon?.filter((o) => o.state === "pagato") ?? [];
+  const grossCurrencies = new Set(lemonPaid.map((o) => o.currency));
   const users = Wx.summarizeUsers(raw.ledger, access, now, raw.devices);
   const lastTrial = lastTrialOf(access), kinds = users.map((u) => kindOf(u, lastTrial));
   const rel = raw.gh ? Wx.githubReleases(raw.gh) : null;
@@ -76,9 +86,11 @@ export function dashData(raw: Raw, now: number) {
   const refused = access.filter((r) => r.outcome === "refused");
   const osOf = Wx.osByDevice(access);
   const vis = site.days.map((q) => q.visits), dl = site.days.map((q) => q.downloads);
-  const sales = { paid: orders ? paid.length : x.sales.length, cents: sum(paid.map((o) => o.cents)), currency: paid[0]?.currency ?? "EUR",
+  const sales = { paid: readable ? paid.length : null,
+    cents: lemon !== null && grossCurrencies.size <= 1 ? sum(lemonPaid.map((o) => o.cents)) : null, currency: lemonPaid[0]?.currency ?? "EUR",
+    byProvider: { lemon: lemon !== null ? lemonPaid.length : null, stripe: stripe?.length ?? null },
     lastTs: paid.length ? Math.max(...paid.map((o) => o.ts)) : null,
-    days: site.days.map((q) => paid.filter((o) => new Date(o.ts).toISOString().slice(0, 10) === q.day).length), readable: !!orders };
+    days: site.days.map((q) => paid.filter((o) => new Date(o.ts).toISOString().slice(0, 10) === q.day).length), readable };
 
   // Eventi: visite e download per persona, accessi senza battito, ordini (tabEvents)
   const events: { ts: number; [k: string]: unknown }[] = [];
@@ -112,7 +124,7 @@ export function dashData(raw: Raw, now: number) {
       visits7: sum(vis.slice(-7)), visits7prev: sum(vis.slice(-14, -7)), downloaders7: sum(dl.slice(-7)), downloaders7prev: sum(dl.slice(-14, -7)),
       trialing: x.trialing, trialingOs: osCount(x.trialingOs), expiredBack: x.expiredBack, trialsOs: osCount(x.trialsOs),
       liveLicenses: x.liveLicenses, refused24: x.recent.filter((r) => r.outcome === "refused" && now - r.ts < DAY).length, refused7d: x.refused7d,
-      funnel: [site.visits, site.downloaders, x.trialing + x.expiredBack, sales.paid],
+      funnel: [site.visits, site.downloaders, x.trialing + x.expiredBack, readable ? paid.filter((o) => now - o.ts < 30 * DAY).length : null],
       feed: x.recent.slice(0, 12).map(accessOut), licenses: x.licenses.map((l) => ({ key: l.key, lastOk: l.lastOk, macs: l.macs, country: l.country,
         lastRefused: l.lastRefused ? { ts: l.lastRefused.ts, reason: l.lastRefused.reason } : null })),
       sources: site.bySource.map(([k, v, d]) => [name(k), v, d]), countries: site.countries, people: site.people.slice(0, 5).map(person),
@@ -120,7 +132,7 @@ export function dashData(raw: Raw, now: number) {
     },
     events: { visits7: site.sessions.filter((p) => p.views && week(p.first)).length, people7: site.sessions.filter((p) => p.clicks && week(p.firstClick)).length,
       trials7: newTrials.length, trials7Os: osCount(newTrials.map((r) => osOf.get(r.device) ?? "")),
-      sales7: paid.filter((o) => week(o.ts)).length, list: events.slice(0, 200) },
+      sales7: readable ? paid.filter((o) => week(o.ts)).length : null, list: events.slice(0, 200) },
     users: { total: users.length, active7: users.filter((u) => now - u.lastSeen < 7 * DAY).length, os: osCount(users.map((u) => u.os)),
       trial: users.filter((u) => u.state === "trial").length, expired: users.filter((u) => u.state === "expired").length,
       license: users.filter((u) => u.state === "license").length,
@@ -131,12 +143,13 @@ export function dashData(raw: Raw, now: number) {
     downloads: { downloaders: site.downloaders, clicks: site.downloads, dmg: rel ? sum(rel.map((r) => r.dmgArm + r.dmgIntel)) : 0,
       win: rel ? sum(rel.map((r) => r.win)) : 0, updates: rel ? sum(rel.map((r) => r.updates)) : 0,
       latestTag: rel?.[0]?.tag ?? "", latestChecks: rel?.[0]?.checks ?? 0, people: site.people.map(person), releases: rel },
-    sales: { ...sales, week: paid.filter((o) => week(o.ts)).length, gifted: (orders ?? []).filter((o) => o.state === "regalato").length, orders },
+    sales: { ...sales, week: readable ? paid.filter((o) => week(o.ts)).length : null,
+      gifted: lemon?.filter((o) => o.state === "regalato").length ?? null, orders: knownOrders },
     security: { refused24: refused.filter((r) => now - r.ts < DAY).length, refused7: refused.filter((r) => week(r.ts)).length,
       fake: refused.filter((r) => r.reason === "bad_device").length, shared: refused.filter((r) => r.reason === "device_mismatch").length,
       reasons: [...reasons.entries()].sort((a, b) => b[1] - a[1]).map(([k, n]) => { const [kind, reason] = k.split(":"); return { kind, reason, n }; }),
       list: refused.slice(-50).reverse().map(accessOut) },
-    notBought: notBought(users, lastTrial, raw.firstRun ?? [], paid, now),
+    notBought: notBought(users, lastTrial, raw.firstRun ?? [], readable ? paid : null, now),
     socialDetail: socialDetail({ metricool: raw.socialFiles?.metricool ?? null, paesi: parsePaesi(raw.socialFiles?.paesi ?? ""), social: raw.social, hits,
       firstRun: raw.firstRun ?? [], orders, calendar: raw.socialFiles?.calendar ?? [] }, now),
     social: { total: sum(latest.map((r) => r.views)), lastRead: raw.social.length ? Math.max(...raw.social.map((r) => r.ts)) : null, platforms, rows: latest },

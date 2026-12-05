@@ -186,16 +186,19 @@ describe("voti e decisioni dal telefono", () => {
     expect((await postJson(env, "/dashboard/api/discord", { id: "a-reel" })).status).toBe(409);
   });
   it("spostare una data è una richiesta in D1: la pagina la vede subito, il Mac la applica", async () => {
-    const { env } = await setup(); await push(env);
-    const res = await postJson(env, "/dashboard/api/schedule", { id: "a-reel", date: "2026-12-02", time: "18:00", status: "pronto" });
-    expect(res.status).toBe(200);
-    const r = await res.json() as { changed: boolean; pending: boolean; row: Record<string, unknown> };
-    expect(r).toMatchObject({ changed: true, pending: true });
-    expect(r.row).toMatchObject({ kind: "schedule", item: "a-reel", before: { date: "2026-11-28", time: "09:00", status: "pronto" }, after: { date: "2026-12-02", time: "18:00", status: "pronto" }, test: false });
-    const items = await (await call(env, "/dashboard/api/items", { headers: AUTH })).json() as { id: string; date: string; time: string; overdue: boolean }[];
-    expect(items.find((i) => i.id === "a-reel")).toMatchObject({ date: "2026-12-02", time: "18:00", overdue: false });
-    const got = await (await call(env, "/dashboard/sync/actions", { headers: SYNC })).json() as { row: { kind: string } }[];
-    expect(got.map((g) => g.row.kind)).toEqual(["schedule"]);
+    const clock = vi.spyOn(Date, "now").mockReturnValue(NOW);
+    try {
+      const { env } = await setup(); await push(env);
+      const res = await postJson(env, "/dashboard/api/schedule", { id: "a-reel", date: "2026-12-02", time: "18:00", status: "pronto" });
+      expect(res.status).toBe(200);
+      const r = await res.json() as { changed: boolean; pending: boolean; row: Record<string, unknown> };
+      expect(r).toMatchObject({ changed: true, pending: true });
+      expect(r.row).toMatchObject({ kind: "schedule", item: "a-reel", before: { date: "2026-11-28", time: "09:00", status: "pronto" }, after: { date: "2026-12-02", time: "18:00", status: "pronto" }, test: false });
+      const items = await (await call(env, "/dashboard/api/items", { headers: AUTH })).json() as { id: string; date: string; time: string; overdue: boolean }[];
+      expect(items.find((i) => i.id === "a-reel")).toMatchObject({ date: "2026-12-02", time: "18:00", overdue: false });
+      const got = await (await call(env, "/dashboard/sync/actions", { headers: SYNC })).json() as { row: { kind: string } }[];
+      expect(got.map((g) => g.row.kind)).toEqual(["schedule"]);
+    } finally { clock.mockRestore(); }
   });
   it("segnare come pubblicato toglie la voce dalle aperte finché il Mac non spinge", async () => {
     const { env } = await setup(); await push(env);
