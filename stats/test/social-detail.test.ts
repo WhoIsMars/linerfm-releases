@@ -237,3 +237,11 @@ it("puts watch time on the post publication day and keeps missing platforms empt
   expect(tiktok.watchSeries.find((p)=>p.day==="2026-11-25")?.seconds).toBe(4);
   expect(youtube.watchSeries.every((p)=>p.seconds===null && p.avg7===null)).toBe(true);
 });
+
+it("reports YouTube Studio watch times and the original reporting period", () => {
+  const x = base();
+  x.youtubeWatch = {from:"2026-11-07",through:"2026-11-30",posts:[{day:"2026-11-22",seconds:11},{day:"2026-11-22",seconds:15}]};
+  const youtube = socialDetail(x,NOW).platforms[2];
+  expect(youtube).toMatchObject({watchSeconds:13,watchSample:2,watchWindow:{from:"2026-11-07",through:"2026-11-30"}});
+  expect(youtube.watchSeries.find(p=>p.day==="2026-11-22")?.seconds).toBe(13);
+});

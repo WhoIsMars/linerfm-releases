@@ -150,3 +150,8 @@
   .social-line-daily{stroke-width:1.35;opacity:.38}
   .social-line-trend{stroke-width:3.4;stroke-dasharray:none}
   .social-attention .social-key{margin-top:9px}
+  .social-hit{fill:transparent;pointer-events:all;cursor:crosshair}
+  .social-guide{stroke:var(--brand);stroke-opacity:.8;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+  .social-active-dot{fill:var(--brand);stroke:var(--bg);stroke-width:1.5}
+  .social-readout{font-size:12px;line-height:1.4;margin:2px 0 6px;padding:7px 8px;min-height:3.3em;background:var(--panel2);border-radius:5px;color:var(--text);font-variant-numeric:tabular-nums}
+  .social-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

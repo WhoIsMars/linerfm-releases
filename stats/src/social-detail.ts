@@ -13,7 +13,8 @@ export interface Metricool { letto: string; instagram: IgPost[]; tiktok: TkPost[
 export interface PaeseRow { data: string; id: string; piattaforma: string; views: number; paesi: [string, number][]; usa_pct: number | null }
 export interface AbTag { corpo: string; variante: string; prova: string }
 export interface CalItem { id: string; title: string; tipo?: string | null; notes?: string; date?: string; time?: string; status?: string; ab?: AbTag | null }
-export interface SocialInput { metricool: Metricool | null; paesi: PaeseRow[]; social: SocialRow[]; hits: Row[]; firstRun: FirstRunRow[]; orders: Order[] | null; calendar: CalItem[]; igHistory?: IgReading[]; audience?: Partial<Record<string, { followers: number; at: number }>> }
+export interface YouTubeWatch { from: string; through: string; posts: { day: string; seconds: number }[] }
+export interface SocialInput { metricool: Metricool | null; paesi: PaeseRow[]; social: SocialRow[]; hits: Row[]; firstRun: FirstRunRow[]; orders: Order[] | null; calendar: CalItem[]; igHistory?: IgReading[]; youtubeWatch?: YouTubeWatch | null; audience?: Partial<Record<string, { followers: number; at: number }>> }
 
 const DAY = 864e5;
 const GOAL = { target: 100, from: "2026-12-01", by: "2026-12-31" };
@@ -181,7 +182,9 @@ export function socialDetail(x: SocialInput, now: number) {
     }
     return byDay;
   };
-  const watch = { instagram: recentWatch(igAll), tiktok: recentWatch(tkVideos), youtube: recentWatch([]) };
+  const watch = { instagram: recentWatch(igAll), tiktok: recentWatch(tkVideos), youtube: recentWatch((x.youtubeWatch?.posts ?? []).map((p) => ({
+    ts: Date.parse(p.day + "T12:00:00Z"), media_s: p.seconds,
+  }))) };
   const platforms = (Object.keys(platformNames) as (keyof typeof platformNames)[]).map((platform) => {
     const days = new Map(daily.get(platform) ?? []);
     const directDays = [...days.keys()].sort(), directLastDay = directDays.at(-1);
@@ -210,7 +213,7 @@ export function socialDetail(x: SocialInput, now: number) {
     const baselineAt = platform === "instagram" ? (metricoolInstagram(x.metricool)?.at ?? null) : null;
     return { platform, series, views30: series.some((v) => v.views != null) ? sum(series.map((v) => v.views ?? 0)) : null,
       websiteVisits: traffic.filter((p) => srcName(p.from.toLowerCase()) === platformNames[platform]).length,
-      watchSeconds: watched.length ? sum(watched) / watched.length : null, watchSample: watched.length, watchSeries, lastRead,
+      watchSeconds: watched.length ? sum(watched) / watched.length : null, watchSample: watched.length, watchSeries, watchWindow: platform === "youtube" && x.youtubeWatch ? { from: x.youtubeWatch.from, through: x.youtubeWatch.through } : null, lastRead,
       baselineAt, plottedThrough: [...days.keys()].sort().at(-1) ?? null, likes, audience: x.audience?.[platform] ?? null };
   });
   return {
