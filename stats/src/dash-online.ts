@@ -206,8 +206,8 @@ async function numbers(env: Env, now: number, force: boolean, fetchImpl: typeof 
     if (socialFiles) socialFiles.igHistory = await piece<IgReading[]>(env, "instagram-metricool-history", []);
     return { readAt: new Date(now).toISOString(), stripeStatus, dash: dashData({ hits, access: access.map((r) => ({ ...r, os: r.os ?? "" })), devices, social, ledger, orders, stripeSales, stripeGross, stripeGrossAsOf, stripeBalance, gh, firstRun, socialFiles }, now) };
   };
-  let data: J | null = null, error: string | null = null;
-  try { data = await cachedJson<J>(env.DB, "dash-numbers-v10", now, force ? 0 : 5 * 60_000, load); } catch (e) { error = String(e); }
+  let data: Awaited<ReturnType<typeof load>> | null = null, error: string | null = null;
+  try { data = await cachedJson(env.DB, "dash-numbers-v10", now, force ? 0 : 5 * 60_000, load); } catch (e) { error = String(e); }
   if (!data) error ??= "numbers not read";
   const discord = await piece<unknown>(env, "discord", { err: "not pushed from the Mac yet" });
   const at = data ? romeStamp(Date.parse(String(data.readAt)), "").ts : null;
@@ -287,6 +287,14 @@ export async function handleDashOnline(req: Request, env: Env, now: number, fetc
       return json(Object.fromEntries(url.searchParams.getAll("f").slice(0, 200).map((f) => [f, m[f] ?? null]))); }
     case "decisions": return json(decisionsOf(await piece<J[]>(env, "decisions", []), await feedbackRows(env), env.DASH_TEST_WRITES === "1"));
     case "today": return json(await todayData(env, fetchImpl, now, url.searchParams.has("refresh"), url.searchParams.get("since")));
+    case "overview-history": {
+      const reading = await numbers(env, now, url.searchParams.has("refresh"), fetchImpl);
+      const dash = reading.data?.dash;
+      if (!dash) return err("Historical metrics are unavailable", 503);
+      const { paid, money, byProvider } = dash.overview.sales;
+      return json({ sales: { paid, money, byProvider }, activeComputers7: dash.users.active7,
+        websiteDownloaders30: dash.overview.downloaders30 });
+    }
     case "overview": {
       const rows = await feedbackRows(env), list = feedbackList(rows), withTest = env.DASH_TEST_WRITES === "1";
       const queue = await reviewQueue(env, Promise.resolve(rows));

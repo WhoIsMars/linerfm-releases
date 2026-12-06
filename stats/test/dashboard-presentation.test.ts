@@ -9,7 +9,9 @@ describe("redesigned private dashboard", () => {
     expect(overview).toContain('"orders", "Paid orders"');
     expect(overview).toContain('"gross", "Gross revenue"');
     expect(overview).toContain("Since your last visit");
-    expect(overview).not.toContain("salesSummary");
+    expect(overview.slice(0, overview.indexOf("async function renderOverviewHistory"))).not.toContain("salesSummary");
+    expect(overview).toContain('api("/api/overview-history"');
+    expect(overview).toContain("salesSummary(overviewHistory.sales, overviewHistory)");
     expect(overview).not.toContain("Feedback log");
     expect(PAGE).toContain("Gross sales by provider");
     expect(PAGE).toContain("Balances &amp; net sales");
@@ -21,25 +23,27 @@ describe("redesigned private dashboard", () => {
   });
 });
 
-describe("combined daily trend", () => {
-  const html = PAGE.slice(PAGE.indexOf("function todayChart("), PAGE.indexOf("function bindTodayChart("));
+describe("restored combined daily trend", () => {
+  const html = PAGE.slice(PAGE.indexOf("function heroHtml("), PAGE.indexOf("function bindOverviewChart("));
   function render(state: string, value: number | null) {
-    return Function("niceMax", "intTicks", "todayDate", "todayText", "N", "esc", html + "; return todayChart;")(
-      Number, () => [0, 100], String, (v: number | null) => v == null ? "Unavailable" : String(v), String, String,
+    return Function("areaChart", "N", "sum", "dm", html + "; return heroHtml;")(
+      (rows: { sales: number | null }[], series: { k: string; c: string }[], options: { sales: string | null; tip: (row: unknown) => string }) =>
+        JSON.stringify({ series, sales: options.sales, tip: options.tip(rows[0]) }),
+      String, (rows: number[]) => rows.reduce((a, b) => a + b, 0), String,
     )([{ day: "2026-12-05", visits: 81, downloads: 17, orders: { state, value } }]) as string;
   }
-  it("shows both traffic lines and a separately scaled order marker with all three values in the tooltip", () => {
+  it("uses the previous chart and series colors with the seven- and thirty-day windows", () => {
     const output = render("complete", 2);
-    expect(output).toContain('class="today-line visits"');
-    expect(output).toContain('class="today-line downloads"');
-    expect(output).toContain('class="today-order-track"');
-    expect(output).toContain('>2</b>');
-    expect(output).toContain("Site visits: 81\nDownloads: 17\nPaid orders: 2");
+    expect(output).toContain('Last 7 days above · Chart: last 30 days');
+    expect(output).toContain('"k":"visits","label":"Site visits","c":"var(--s1)"');
+    expect(output).toContain('"k":"downloads","label":"Downloads","c":"var(--s2)"');
+    expect(output).toContain('"sales":"sales"');
+    expect(output).toContain('81 site visits\\n17 downloads\\n2 paid orders');
   });
   it("shows missing orders as unavailable and labels partial order markers", () => {
-    expect(render("unavailable", null)).toContain("Paid orders: Unavailable");
-    expect(render("unavailable", null)).not.toContain("</b>");
-    expect(render("partial", 1)).toContain("Paid orders: 1 (partial)");
+    expect(render("unavailable", null)).toContain('"sales":null');
+    expect(render("unavailable", null)).toContain("Paid orders unavailable");
+    expect(render("partial", 1)).toContain("1 paid orders (partial)");
   });
 });
 
