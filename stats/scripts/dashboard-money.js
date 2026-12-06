@@ -39,7 +39,6 @@ function signalOverview(d, ov) {
     [local.overdue, "Posts to reschedule", "#queue-desktop", "warn"],
     [local.to_review ?? local.new_edits, "Posts to review", "#queue-reels", "warn"],
     [local.decisions_open, "Open decisions", "#decisions", "warn"],
-    [local.unread, "Unread feedback", "#feedback", "warn"],
     [o.refused24, "License refusals in 24 h", "#security", "bad"],
   ].filter(([n]) => Number(n) > 0);
   const alerts = list.length ? '<section class="signal-attention" aria-label="Needs attention"><h2>Needs attention</h2>' +

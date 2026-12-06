@@ -155,6 +155,25 @@ describe("voti e decisioni dal telefono", () => {
     expect(list[0].fid).toBe(row.fid);                                       // il più recente in cima, come feedback_list
     expect(list.find((r) => r.fid === "20261127-100000-aaaa")?.acks).toHaveLength(1);
   });
+  it("closes only the voted current version immediately, and lowers the pending count", async () => {
+    const { env } = await setup();
+    const item = { ...SNAPSHOT.items[0], to_review: true };
+    const other = { ...SNAPSHOT.unlinked[0], mtime: Date.now() / 1000 - 2 };
+    const snapshot = { ...SNAPSHOT, items: [item], unlinked: [other], feedback: [] };
+    const synced = await call(env, "/dashboard/sync/snapshot", { method: "PUT", headers: { ...SYNC, "Content-Type": "application/json" }, body: JSON.stringify(snapshot) });
+    expect(synced.status).toBe(200);
+    const get = async (path: string) => (await call(env, "/dashboard/api/" + path, {headers: AUTH})).json() as Promise<any>;
+    expect((await get("overview?lite=1")).local.to_review).toBe(2);
+    expect((await postJson(env, "/dashboard/api/feedback", { item: item.id, file: item.variants[0], vote: 2 })).status).toBe(200);
+    expect((await get("items"))[0].to_review).toBe(true);
+    expect((await postJson(env, "/dashboard/api/feedback", { item: item.id, file: item.video, vote: 4, good: "ok" })).status).toBe(200);
+    expect((await get("items"))[0]).toMatchObject({ to_review: false, reviewed: { vote: 4 } });
+    expect((await get("overview?lite=1")).local.to_review).toBe(1);
+    expect((await postJson(env, "/dashboard/api/feedback", { file: other.latest, todo: "ok" })).status).toBe(200);
+    expect((await get("unlinked"))[0].reviewed[other.latest].todo).toBe("ok");
+    expect((await get("overview?lite=1")).local.to_review).toBe(0);
+    expect(await get("feedback")).toHaveLength(3);
+  });
   it("rifiuta voci, file e voti che la pagina di casa rifiuterebbe", async () => {
     const { env } = await setup(); await push(env);
     expect((await postJson(env, "/dashboard/api/feedback", { item: "nope", vote: 3 })).status).toBe(400);

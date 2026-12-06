@@ -91,6 +91,65 @@ async function itemsNow(env: Env): Promise<J[]> {
   for (const r of await pendingRows(env)) if (r.kind === "schedule") moved.set(r.item, r.after as J);
   return (await piece<J[]>(env, "items", [])).map((i) => (moved.has(i.id) ? { ...i, ...moved.get(i.id) } : i));
 }
+const reviewCutoff = (env: Env, name: string) => env.DB.prepare("SELECT ts FROM dash_snapshot WHERE name = ?")
+  .bind(name).first<{ ts: number }>().then((r) => r ? Math.floor(r.ts / 1000) * 1000 : Infinity).catch(() => Infinity);
+
+function newReviews(rows: J[], cutoff: number, withTest: boolean): Map<string, J> {
+  const out = new Map<string, J>();
+  for (const r of rows) {
+    if (r.kind !== "review" || (!withTest && r.test) || typeof r.file !== "string" ||
+      !(r.vote != null || r.good || r.bad || r.todo)) continue;
+    const t = Date.parse(String(r.ts));
+    if (!Number.isFinite(t) || t < cutoff || t < Number(out.get(r.file)?.t ?? 0) * 1000) continue;
+    out.set(r.file, { t: t / 1000, ts: r.ts, vote: r.vote, good: r.good, bad: r.bad, todo: r.todo, file: r.file });
+  }
+  return out;
+}
+
+function applyItemReviews(items: J[], reviews: Map<string, J>): J[] {
+  return items.map((i) => {
+    if (!i.to_review || i.reviewed) return i;
+    const files = [i.video, i.fonte, ...(Array.isArray(i.slides) ? i.slides : [])];
+    const review = files.flatMap((f) => typeof f === "string" && reviews.has(f) ? [reviews.get(f)!] : [])
+      .sort((a, b) => Number(b.t) - Number(a.t))[0];
+    return review ? { ...i, reviewed: review, to_review: false } : i;
+  });
+}
+function applyEditReviews(edits: J[], reviews: Map<string, J>): J[] {
+  return edits.map((g) => {
+    const changed = (g.variants as string[] ?? []).flatMap((f) =>
+      reviews.has(f) && Number(reviews.get(f)?.t) >= Number(g.mtime ?? 0) ? [[f, reviews.get(f)]] : []);
+    return changed.length ? { ...g, reviewed: { ...(g.reviewed as J ?? {}), ...Object.fromEntries(changed) } } : g;
+  });
+}
+
+function pendingEdits(groups: J[], now: number): number {
+  const hook = /\/reel-(k\d+)-(.+?)-hook-(.+?)(?:-v(\d+))?\.mp4$/;
+  let count = 0;
+  for (const g of groups) {
+    if (Number(g.mtime) < now / 1000 - 7 * 86400) continue;
+    const latest = new Map<string, [number, string]>(), plain: string[] = [];
+    for (const file of g.variants as string[] ?? []) {
+      const match = hook.exec(file);
+      if (!match) { plain.push(file); continue; }
+      const key = match[1] + "|" + match[3], v = Number(match[4] ?? 0);
+      if (!latest.has(key) || v >= latest.get(key)![0]) latest.set(key, [v, file]);
+    }
+    const reviewed = g.reviewed as J ?? {};
+    if (plain.length && !reviewed[plain.includes(String(g.latest)) ? String(g.latest) : plain.at(-1)!]) count++;
+    for (const [, file] of latest.values()) if (!reviewed[file]) count++;
+  }
+  return count;
+}
+
+async function reviewQueue(env: Env, rowsPromise = feedbackRows(env)) {
+  const [items, edits, rows, itemDate, editDate] = await Promise.all([
+    itemsNow(env), piece<J[]>(env, "unlinked", []), rowsPromise, reviewCutoff(env, "items"), reviewCutoff(env, "unlinked"),
+  ]);
+  const withTest = env.DASH_TEST_WRITES === "1";
+  return { items: applyItemReviews(items, newReviews(rows, itemDate, withTest)),
+    edits: applyEditReviews(edits, newReviews(rows, editDate, withTest)) };
+}
 function itemsOf(all: J[], statuses: string[], now: number): J[] {
   const stamp = romeNow(now);
   return all.filter((i) => statuses.includes(String(i.status)))
@@ -101,7 +160,8 @@ function itemsOf(all: J[], statuses: string[], now: number): J[] {
 function knownFiles(items: J[], unlinked: J[], montaggio: J[]): Set<string> {
   const s = new Set<string>();
   for (const g of montaggio) for (const v of (g.variants as string[]) ?? []) s.add(v);
-  for (const i of items) { if (i.video) s.add(String(i.video)); for (const v of (i.variants as string[]) ?? []) s.add(v); }
+  for (const i of items) { if (i.video) s.add(String(i.video)); for (const v of (i.variants as string[]) ?? []) s.add(v);
+    for (const f of (i.slides as string[]) ?? []) s.add(f); }
   for (const g of unlinked) for (const v of (g.variants as string[]) ?? []) s.add(v);
   return s;
 }
@@ -214,9 +274,9 @@ export async function handleDashOnline(req: Request, env: Env, now: number, fetc
   switch (api) {
     case "items": {
       const st = url.searchParams.get("status")?.split(",") ?? OPEN;
-      return json(itemsOf(await itemsNow(env), st, now));
+      return json(itemsOf((await reviewQueue(env)).items, st, now));
     }
-    case "unlinked": return json(await piece(env, "unlinked", []));
+    case "unlinked": return json((await reviewQueue(env)).edits);
     case "published": return json(await piece(env, "published", []));
     case "montaggio": return json((await comparePreviews(env)).map((g) => g.dir));
     case "variants": return json((await comparePreviews(env)).find((g) => g.dir === url.searchParams.get("dir"))?.variants ?? []);
@@ -227,9 +287,12 @@ export async function handleDashOnline(req: Request, env: Env, now: number, fetc
     case "decisions": return json(decisionsOf(await piece<J[]>(env, "decisions", []), await feedbackRows(env), env.DASH_TEST_WRITES === "1"));
     case "overview": {
       const rows = await feedbackRows(env), list = feedbackList(rows), withTest = env.DASH_TEST_WRITES === "1";
+      const queue = await reviewQueue(env, Promise.resolve(rows));
+      const open = itemsOf(queue.items, OPEN, now);
       const local = {
         ...(await piece<J>(env, "local", {})),
-        overdue: itemsOf(await itemsNow(env), OPEN, now).filter((i) => i.overdue).length,
+        overdue: open.filter((i) => i.overdue).length,
+        to_review: open.filter((i) => i.to_review).length + pendingEdits(queue.edits, now),
         unread: list.filter((r) => r.kind === "review" && !(r.acks as J[]).length && (withTest || !r.test)).length,
         decisions_open: decisionsOf(await piece<J[]>(env, "decisions", []), rows, withTest).filter((d) => !d.decided).length,
         synced: await env.DB.prepare("SELECT MAX(ts) AS ts FROM dash_snapshot").first<{ ts: number | null }>().then((r) => r?.ts ?? null).catch(() => null),

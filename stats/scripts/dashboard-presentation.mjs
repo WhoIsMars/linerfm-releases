@@ -63,6 +63,33 @@ async function overview(refresh = false) {
     '<span class="src"><a class="btn" href="#queue-reels">Reel view</a><label><input type="checkbox" id="sk"');
   html = replaceOne(html, '  const judgeTxt = (j)',
     '  if (!feed.length) { document.body.classList.remove("reel-mode"); v.innerHTML = `<div class="pagehead"><h1 class="page">Review</h1></div><p>Nothing to review.</p><a class="btn" href="#queue-desktop">Go to list view</a>`; return; }\n  const judgeTxt = (j)');
+  // Feedback stays in the internal workflow; remove the log and unread counter from the main dashboard.
+  html = replaceRegion(html, '    <button role="tab" data-tab="feedback">', '  </nav>', '');
+  html = replaceOne(html, 'fb.hidden = !L.unread; fb.textContent = L.unread;', 'if (fb) { fb.hidden = !L.unread; fb.textContent = L.unread; }');
+  html = html.replaceAll("reviewForm(it.id, it.video)", "reviewForm(it.id, it.video || it.slides?.[0])");
+  html = replaceOne(html, 'async function reels() {', 'async function reels(resume = 0) {');
+  html = replaceOne(html, '  secs.forEach((s) => REEL_OBS.observe(s));',
+    '  secs.forEach((s) => REEL_OBS.observe(s));\n  if (resume && secs.length) secs[Math.min(resume, secs.length - 1)].scrollIntoView({block: "start"});');
+  html = replaceOne(html, 'data-n="${n}" data-file="${esc(src)}"',
+    'data-n="${n}" data-file="${esc(src || (x.kind === "item" ? x.it.slides?.[0] || "" : ""))}"');
+  html = replaceOne(html, 'await review(x, sec, { vote: +k.dataset.v }); b.classList.add("on"); close(); toast(`Voted ${k.dataset.v}/5`);',
+    'k.disabled = true; await review(x, sec, { vote: +k.dataset.v }); close(); toast(`Voted ${k.dataset.v}/5`); await reloadReviewQueue(n);');
+  html = replaceOne(html, 'b.classList.add("on"); close(); toast("Note saved for Claude");',
+    'close(); toast("Note saved for Claude");');
+  html = replaceOne(html, 'await loadFeedback(); const box = form.closest("[data-fbbox]"); if (box) box.querySelector(".fbs").innerHTML = fbList(box._match);',
+    'await loadFeedback(); const box = form.closest("[data-fbbox]"); if (box) box.querySelector(".fbs").innerHTML = fbList(box._match); await reloadReviewQueue(+form.dataset.reelIndex || 0);');
+  html = replaceOne(html, '          bindReviews(sheet);', '          form.dataset.reelIndex = n; bindReviews(sheet);');
+  html = replaceOne(html, 'async function loadFeedback() {', `async function reloadReviewQueue(index = 0) {
+  const h = location.hash.slice(1);
+  if (!h.startsWith("queue") && !(h === "" && narrow())) return;
+  if (/^queue-(desktop|grid|skipped)/.test(h)) {
+    const y = window.scrollY; await queue(); window.scrollTo(0, y);
+  } else await reels(index);
+  api("/api/overview?lite=1").then((o) => badges(o.local)).catch(() => {});
+}
+async function loadFeedback() {`);
+  html = replaceOne(html, 'const nTodo = pairs.length + todo.length + fresh.length;',
+    'const nTodo = pairs.reduce((n, h) => n + h.hooks.filter(([, fs]) => !h.g.reviewed?.[fs[fs.length - 1]]).length, 0) + todo.length + fresh.length;');
   html = replaceOne(html, 'const TONE = { ok: "var(--ok)", bad: "var(--onair)", warn: "var(--cue)", "": "var(--s1)" };',
     'const TONE = { ok: "var(--ok)", bad: "var(--onair)", warn: "var(--signal-warning)", "": "var(--s1)" };');
   html = replaceOne(html, '  const seg = `<div class="filters"><div class="seg" role="group" aria-label="Filter">${[["all", "All"], ["license", "Licensed"], ["notbought", "Not bought"]]',
