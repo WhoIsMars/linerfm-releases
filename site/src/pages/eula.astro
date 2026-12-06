@@ -2,19 +2,124 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
+import { DISCORD_URL } from "../config/links";
+
+const base = (import.meta.env.BASE_URL as string).replace(/\/?$/, "/");
+
+const sections = [
+  {
+    id: "license",
+    title: "1. What you get",
+    items: [
+      "Buying LinerFM gives you, one person, a personal and non-transferable license to install and use the app. You do not buy the software itself: we keep all rights to it.",
+      "LinerFM runs on macOS and Windows. The same license works on either.",
+      "A standard license activates on one computer at a time. To move it, deactivate it in the app's settings on the old computer, then activate it on the new one. License keys bought earlier keep the activation limit they were sold with.",
+    ],
+  },
+  {
+    id: "price",
+    title: "2. Price and payment",
+    items: [
+      "LinerFM costs 10€, paid once. There is no subscription and nothing renews.",
+      "Payment is handled by Stripe as merchant of record: Stripe (through Link) is the seller on the checkout page, charges any VAT or sales tax for your country and sends your receipt. If Stripe is unavailable, the Buy button can send you to Lemon Squeezy, which then plays the same role.",
+      "Your license key arrives by email right after payment. At checkout you are asked to accept this agreement before you pay.",
+    ],
+  },
+  {
+    id: "trial",
+    title: "3. No free trial",
+    items: [
+      "Since version 1.7.2 there is no free trial for new computers. Computers that started a trial before 19 November 2026 keep the days they had.",
+      "If you want to see LinerFM working before you buy, watch the videos on our site and social pages, or ask in Discord.",
+    ],
+  },
+  {
+    id: "refunds",
+    title: "4. Refunds",
+    items: [
+      "Because the license is delivered and usable at once, purchases are final and we do not refund a change of mind. By buying, you ask for delivery to start immediately and accept that, where the law allows it, this ends the 14-day withdrawal right for digital content.",
+      "We do refund, in full: a double purchase of the same license, or an app that will not start on your computer and that we cannot fix together with you.",
+      "To ask, open a ticket in our Discord or write to hello@linerfm.xyz within 14 days of purchase, with the email used at checkout. We answer case by case, and refunds go back to the original payment method through Stripe or Lemon Squeezy.",
+      "Nothing here limits rights that the consumer law of your country gives you and that cannot be waived.",
+    ],
+  },
+  {
+    id: "updates",
+    title: "5. Updates",
+    items: [
+      "All updates to the current major version are included, on Mac and Windows. They arrive through the app's built-in updater or, for the Windows version installed from the Microsoft Store, through the Store.",
+      "A future major version may be a separate purchase, with a discount for existing customers. Your current version keeps working.",
+    ],
+  },
+  {
+    id: "use",
+    title: "6. What you may not do",
+    items: [
+      "Resell, share, rent or publish your license key, or use it on more computers than its limit allows.",
+      "Copy or redistribute the app, or remove, bypass or tamper with its license checks.",
+      "Reverse engineer the app, except where the law explicitly allows it.",
+      "A key that is shared, resold or used to bypass the checks can be revoked without refund.",
+    ],
+  },
+  {
+    id: "checks",
+    title: "7. License checks and data",
+    items: [
+      "The app checks your license with our server from time to time. It sends your license key and an anonymous id of your computer, never your listening history.",
+      "When the app detects tampering or an invalid key, our server keeps a security record of that event, including the IP address it came from.",
+      "The privacy policy lists everything our server receives and keeps, and for how long.",
+    ],
+  },
+  {
+    id: "services",
+    title: "8. Music services",
+    items: [
+      "LinerFM works with music services you use with your own accounts, such as Spotify, Apple Music, YouTube Music and SoundCloud. It is not affiliated with, endorsed by or sponsored by any of them.",
+      "Those services can change or limit what they allow at any time. When that breaks a feature we work to restore it, but we cannot promise that every feature will keep working with every service.",
+      "You are responsible for using each service according to its own terms.",
+    ],
+  },
+  {
+    id: "warranty",
+    title: "9. Warranty and liability",
+    items: [
+      "The software is provided \"as is\", without warranty of any kind, to the extent the law allows.",
+      "Our total liability for any claim about LinerFM is limited to the price you paid for it, except where the law does not allow such a limit.",
+    ],
+  },
+  {
+    id: "changes",
+    title: "10. Changes to this agreement",
+    items: [
+      "We may update this agreement. The date below shows the latest version. Changes do not take away a license you already bought or a refund you were already entitled to.",
+    ],
+  },
+];
 ---
-<BaseLayout title="LinerFM: License Agreement" description="LinerFM end-user license agreement.">
+<BaseLayout title="LinerFM: License Agreement" description="LinerFM end-user license agreement: license, price, refunds, updates and license checks.">
   <Nav />
   <main id="main-content" class="max-w-3xl mx-auto px-5 py-16">
     <h1 class="text-3xl font-semibold tracking-[-0.02em]">End-User License Agreement</h1>
-    <ul class="mt-6 space-y-3 text-fg-2 text-sm list-disc pl-5">
-      <li>A LinerFM license grants one user a personal, non-transferable right to use the app on up to two Macs.</li>
-      <li>The license may not be resold, shared, or redistributed.</li>
-      <li>Minor updates are included; a future major version may be a separate, discounted purchase for existing customers.</li>
-      <li>The software is provided "as is", without warranty. LinerFM is not affiliated with Spotify.</li>
-      <li>Purchases are final, save for genuine edge cases (a double purchase, an app that will not start on your computer) handled at our discretion.</li>
-    </ul>
-    <p class="mt-8 text-xs text-fg-3">Last updated: 2026-06-13.</p>
+    <p class="mt-4 text-fg-2 text-sm">
+      This agreement is between you and the LinerFM developer. You accept it when you tick the box at checkout or when you install the app.
+    </p>
+    {sections.map((s) => (
+      <section id={s.id} class="mt-10">
+        <h2 class="text-lg font-semibold">{s.title}</h2>
+        <ul class="mt-3 space-y-3 text-fg-2 text-sm list-disc pl-5">
+          {s.items.map((t) => <li>{t}</li>)}
+        </ul>
+      </section>
+    ))}
+    <section id="contact" class="mt-10">
+      <h2 class="text-lg font-semibold">11. Contact</h2>
+      <p class="mt-3 text-fg-2 text-sm">
+        <a href={DISCORD_URL} class="underline underline-offset-2">Discord</a> (open a ticket) or
+        <a href="mailto:hello@linerfm.xyz" class="underline underline-offset-2">hello@linerfm.xyz</a>.
+        What our server receives is listed in the <a href={`${base}privacy/`} class="underline underline-offset-2">privacy policy</a>.
+      </p>
+    </section>
+    <p class="mt-10 text-xs text-fg-3">Last updated: 2026-12-06.</p>
   </main>
   <Footer />
 </BaseLayout>
