@@ -43,12 +43,15 @@ interface Checkout {
  * Never publish a partial total, and never require or use a full-access API key.
  */
 export async function stripeCheckoutGross(fetchImpl: typeof fetch, readKey: string | undefined,
-  ledger: ReadonlyArray<{ sale_ref: string }> | null): Promise<GrossAmount[] | null> {
-  if (ledger === null) return null;
+  ledger: ReadonlyArray<{ sale_ref: string }> | null, diagnose: (reason: string) => void = () => {}): Promise<GrossAmount[] | null> {
+  const miss = (reason: string) => { diagnose(reason); return null; };
+  if (ledger === null) return miss("ledger-unavailable");
   if (!ledger.length) return [];
-  if (!readKey?.startsWith("rk_live_")) return null;
+  readKey = readKey?.trim();
+  if (!readKey) return miss("not-configured");
+  if (!/^rk_live_[A-Za-z0-9_]+$/.test(readKey)) return miss("invalid-key-format");
   const pending = new Set(ledger.map(({sale_ref}) => sale_ref));
-  if (pending.size !== ledger.length || [...pending].some((id) => !/^(?:pi_|cs_live_)[a-zA-Z0-9_]+$/.test(id))) return null;
+  if (pending.size !== ledger.length || [...pending].some((id) => !/^(?:pi_|cs_live_)[a-zA-Z0-9_]+$/.test(id))) return miss("invalid-ledger-ref");
 
   const amounts: GrossAmount[] = [];
   const query = new URLSearchParams({ status: "complete", limit: "100" });
@@ -59,9 +62,9 @@ export async function stripeCheckoutGross(fetchImpl: typeof fetch, readKey: stri
         headers: { Authorization: "Bearer " + readKey, "Stripe-Version": "2025-03-31.basil" },
         redirect: "error", signal: AbortSignal.timeout(4500),
       });
-      if (!result.ok) return null;
+      if (!result.ok) return miss("stripe-http-" + result.status);
       const body = await result.json() as { data?: Checkout[]; has_more?: boolean };
-      if (!Array.isArray(body.data) || typeof body.has_more !== "boolean") return null;
+      if (!Array.isArray(body.data) || typeof body.has_more !== "boolean") return miss("invalid-response");
       for (const checkout of body.data) {
         if (!checkout || checkout.livemode !== true || checkout.status !== "complete" ||
           checkout.payment_status !== "paid" || checkout.mode !== "payment" || !checkout.id?.startsWith("cs_live_")) continue;
@@ -73,17 +76,17 @@ export async function stripeCheckoutGross(fetchImpl: typeof fetch, readKey: stri
         // currencies whose Stripe minor unit is different (e.g. JPY or KWD).
         if (typeof cents !== "number" || !Number.isSafeInteger(cents) || cents <= 0 ||
           !currency || !/^[A-Z]{3}$/.test(currency) ||
-          new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits !== 2) return null;
+          new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits !== 2) return miss("unsupported-amount");
         pending.delete(ref);
         amounts.push({ cents, currency });
       }
       if (!pending.size) return grossByCurrency(amounts);
       const cursor = body.data.at(-1)?.id;
-      if (!body.has_more || !cursor?.startsWith("cs_live_") || query.get("starting_after") === cursor) return null;
+      if (!body.has_more || !cursor?.startsWith("cs_live_") || query.get("starting_after") === cursor) return miss("unmatched-checkouts-" + pending.size);
       query.set("starting_after", cursor);
     }
   } catch {
-    // Details from a provider error can contain purchase references or other data.
+    return miss("request-failed");
   }
-  return null;
+  return miss("page-limit");
 }

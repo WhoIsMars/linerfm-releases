@@ -124,7 +124,9 @@ async function numbers(env: Env, now: number, force: boolean, fetchImpl: typeof 
     ]);
     let stripeSales: number[] | null = null;
     try { if (stripeRows !== null) stripeSales = stripeSaleTimes(stripeRows); } catch { /* unreadable Stripe ledger */ }
-    let stripeGross = stripeSales === null ? null : await stripeCheckoutGross(fetchImpl, env.DASH_STRIPE_READ_KEY, stripeRows);
+    let stripeStatus = stripeSales === null ? "ledger-unavailable" : "ok";
+    let stripeGross = stripeSales === null ? null : await stripeCheckoutGross(fetchImpl, env.DASH_STRIPE_READ_KEY, stripeRows,
+      (reason) => { stripeStatus = reason; });
     let stripeGrossAsOf: number | null = null;
     if (stripeGross === null && stripeSales?.length && !env.DASH_STRIPE_READ_KEY) {
       const reading = await piece<{ at?: number; count?: number; lastTs?: number; amounts?: GrossAmount[] } | null>(env, "stripe-gross-snapshot", null);
@@ -137,10 +139,10 @@ async function numbers(env: Env, now: number, force: boolean, fetchImpl: typeof 
     }
     const socialFiles = await piece<SocialFiles | null>(env, "social", null);
     if (socialFiles) socialFiles.igHistory = await piece<IgReading[]>(env, "instagram-metricool-history", []);
-    return { readAt: new Date(now).toISOString(), dash: dashData({ hits, access: access.map((r) => ({ ...r, os: r.os ?? "" })), devices, social, ledger, orders, stripeSales, stripeGross, stripeGrossAsOf, gh, firstRun, socialFiles }, now) };
+    return { readAt: new Date(now).toISOString(), stripeStatus, dash: dashData({ hits, access: access.map((r) => ({ ...r, os: r.os ?? "" })), devices, social, ledger, orders, stripeSales, stripeGross, stripeGrossAsOf, gh, firstRun, socialFiles }, now) };
   };
   let data: J | null = null, error: string | null = null;
-  try { data = await cachedJson<J>(env.DB, "dash-numbers-v8", now, force ? 0 : 5 * 60_000, load); } catch (e) { error = String(e); }
+  try { data = await cachedJson<J>(env.DB, "dash-numbers-v9", now, force ? 0 : 5 * 60_000, load); } catch (e) { error = String(e); }
   if (!data) error ??= "numbers not read";
   const discord = await piece<unknown>(env, "discord", { err: "not pushed from the Mac yet" });
   const at = data ? romeStamp(Date.parse(String(data.readAt)), "").ts : null;
