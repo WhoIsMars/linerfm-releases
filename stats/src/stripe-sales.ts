@@ -58,12 +58,22 @@ export async function stripeCheckoutGross(fetchImpl: typeof fetch, readKey: stri
   try {
     // Stay below the Worker subrequest budget even on a large Stripe account.
     for (let page = 0; page < 24; page++) {
-      const result = await fetchImpl("https://api.stripe.com/v1/checkout/sessions?" + query, {
-        headers: { Authorization: "Bearer " + readKey, "Stripe-Version": "2025-03-31.basil" },
-        redirect: "error", signal: AbortSignal.timeout(4500),
-      });
-      if (!result.ok) return miss("stripe-http-" + result.status);
-      const body = await result.json() as { data?: Checkout[]; has_more?: boolean };
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 4500);
+      let body: { data?: Checkout[]; has_more?: boolean };
+      try {
+        const result = await fetchImpl("https://api.stripe.com/v1/checkout/sessions?" + query, {
+          headers: { Authorization: "Bearer " + readKey, "Stripe-Version": "2025-03-31.basil" },
+          redirect: "error", signal: controller.signal,
+        });
+        if (!result.ok) return miss("stripe-http-" + result.status);
+        try { body = await result.json() as typeof body; }
+        catch { return miss("stripe-invalid-json"); }
+      } catch {
+        return miss(controller.signal.aborted ? "stripe-timeout" : "stripe-fetch-failed");
+      } finally {
+        clearTimeout(timer);
+      }
       if (!Array.isArray(body.data) || typeof body.has_more !== "boolean") return miss("invalid-response");
       for (const checkout of body.data) {
         if (!checkout || checkout.livemode !== true || checkout.status !== "complete" ||
