@@ -1,0 +1,188 @@
+import { describe, expect, it } from "vitest";
+import { handleDashOnline } from "../src/dash-online";
+import type { todayData } from "../src/dash-today";
+import { PAGE } from "../src/dash/page";
+import SCHEMA from "../schema.sql?raw";
+import { sqliteD1 } from "./sqlite-d1";
+
+type Today = Awaited<ReturnType<typeof todayData>>;
+
+const now = Date.parse("2026-12-06T00:05:00+01:00");
+const auth = { Authorization: "Basic " + btoa("owner:fixture") };
+const paid = { test_mode: false, status: "paid", refunded: false, total: 999, currency: "EUR", user_email: "buyer@example.test" };
+const lemon = (id: string, patch: Record<string, unknown> = {}) => ({ id, attributes: {
+  ...paid, created_at: "2026-12-06T00:01:00+01:00", ...patch,
+} });
+const stripe = { id: "cs_live_a", payment_intent: "pi_a", livemode: true, mode: "payment",
+  status: "complete", payment_status: "paid", amount_total: 1299, currency: "eur" };
+
+async function setup(fetchImpl: typeof fetch = async (input) => {
+  const url = new URL(String(input));
+  if (url.hostname === "api.lemonsqueezy.com") return Response.json({ data: [
+    lemon("1"), lemon("1"), lemon("2", { status: "pending" }), lemon("3", { test_mode: true }),
+    lemon("4", { status: "refunded", refunded: true }), lemon("5", { total: 0 }),
+    lemon("6", { created_at: "2026-12-05T23:59:00+01:00" }),
+  ], meta: { page: { lastPage: 1 } } });
+  if (url.hostname === "api.stripe.com") return Response.json({ data: [stripe, stripe], has_more: false });
+  throw Error("Unexpected data source");
+}) {
+  const db = await sqliteD1(SCHEMA + "CREATE TABLE licenses (source, order_id, payment_ref, created_at INTEGER, status);");
+  const env = { DB: db.d1, DASH_PASSWORD: "fixture", LS_API_KEY: "lemon-fixture", DASH_STRIPE_READ_KEY: "rk_live_fixture" };
+  const request = (at = now, since = "", headers: HeadersInit = auth) => handleDashOnline(
+    new Request("https://stats.example/dashboard/api/today" + since, { headers }), env, at, fetchImpl,
+  );
+  return { db, request };
+}
+
+describe("private Today aggregates", () => {
+  it("uses Rome dates and reconstructs traffic after a cross-midnight visit", async () => {
+    const { db, request } = await setup();
+    const before = Date.parse("2026-12-05T23:57:00+01:00");
+    db.exec(`INSERT INTO hits (ts,kind,path,ref,src,arch,sid,country) VALUES
+      (${now - 8 * 60000},'view','/','','','','a',''),
+      (${now - 6 * 60000},'download','/','','','','a',''),
+      (${now - 4 * 60000},'view','/','','','','a',''),
+      (${now - 3 * 60000},'download','/','','','','a',''),
+      (${now - 2 * 60000},'download','/','','','','a',''),
+      (${now - 1 * 60000},'download','/','','test','','b','')`);
+    const result = await (await request(now, "?since=" + before))!.json() as Today;
+    expect(result).toMatchObject({
+      day: "2026-12-06", visits: 1, downloads: 1, nextMidnight: Date.parse("2026-12-07T00:00:00+01:00"),
+      since: { at: before, visits: 1, downloads: 2 },
+    });
+    expect(result.days.slice(-2)).toMatchObject([
+      { day: "2026-12-05", visits: 1, downloads: 1 },
+      { day: "2026-12-06", visits: 1, downloads: 1 },
+    ]);
+  });
+
+  it("starts a fresh sales reading at Rome midnight even inside the cache lifetime", async () => {
+    const { request } = await setup();
+    const before = Date.parse("2026-12-05T23:59:30+01:00");
+    const after = Date.parse("2026-12-06T00:01:30+01:00") - 15_000;
+    expect(await (await request(before))!.json()).toMatchObject({
+      day: "2026-12-05", salesAt: before, gross: { value: 999, state: "complete" },
+    });
+    expect(await (await request(after))!.json()).toMatchObject({
+      day: "2026-12-06", salesAt: after, gross: { value: 999, state: "complete" },
+    });
+  });
+
+  it("uses the pre-transition offset at midnight on Rome's spring DST transition", async () => {
+    const { db, request } = await setup();
+    const at = Date.parse("2026-03-29T04:30:00+02:00");
+    db.exec(`INSERT INTO hits (ts,kind,path,ref,src,arch,sid,country) VALUES
+      (${Date.parse("2026-03-28T22:59:00Z")},'view','/','','','','a',''),
+      (${Date.parse("2026-03-28T23:01:00Z")},'view','/','','','','a','')`);
+    const result = await (await request(at))!.json() as Today;
+    expect(result.nextMidnight).toBe(Date.parse("2026-03-29T22:00:00Z"));
+    expect(result.days.slice(-2)).toMatchObject([
+      { day: "2026-03-28", visits: 1 }, { day: "2026-03-29", visits: 1 },
+    ]);
+  });
+
+  it("counts unique paid direct Stripe and Lemon orders and returns only verified gross", async () => {
+    const { db, request } = await setup();
+    db.exec(`INSERT INTO licenses VALUES
+      ('stripe','cs_live_a','pi_a',${now / 1000 - 120},'active'),
+      ('stripe','cs_live_duplicate','pi_a',${now / 1000 - 119},'inactive'),
+      ('ls','cs_live_import','pi_import',${now / 1000 - 110},'active'),
+      ('stripe','cs_test_c','pi_test',${now / 1000 - 100},'active'),
+      ('stripe','cs_live_refund','pi_refund',${now / 1000 - 100},'disabled')`);
+    const response = (await request())!;
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    const result = await response.text();
+    expect(JSON.parse(result)).toMatchObject({
+      orders: { value: 2, state: "complete" }, gross: { value: 2298, state: "complete" },
+      providers: { stripe: { orders: 1, gross: [{ currency: "EUR", cents: 1299 }] },
+        lemon: { orders: 1, gross: [{ currency: "EUR", cents: 999 }] } },
+    });
+    expect(result).not.toMatch(/buyer@example|cs_live_|pi_a|fixture|payout|balance/);
+    expect((await request(now, "", {}))!.status).toBe(401);
+  });
+
+  it("distinguishes known zero from partial orders and unavailable gross", async () => {
+    const { db, request } = await setup(async () => new Response(null, { status: 503 }));
+    db.exec(`INSERT INTO licenses VALUES ('stripe','cs_live_a','pi_a',${now / 1000 - 100},'active')`);
+    const result = await (await request())!.json() as Today;
+    expect(result).toMatchObject({ visits: 0, downloads: 0,
+      orders: { value: 1, state: "partial" }, gross: { value: null, state: "unavailable" },
+      providers: { stripe: { orders: 1, gross: null }, lemon: { orders: null, gross: null } },
+    });
+    expect(result.days.at(-1)?.orders).toEqual({ value: 1, state: "partial" });
+  });
+
+  it("keeps a failed traffic read distinct from zero and leaves sales usable", async () => {
+    const { db, request } = await setup();
+    db.exec("DROP TABLE hits");
+    const result = await (await request())!.json() as Today;
+    expect(result).toMatchObject({ visits: null, downloads: null, orders: { value: 1, state: "complete" } });
+    expect(result.days.every(({ visits, downloads }) => visits === null && downloads === null)).toBe(true);
+  });
+
+  it("does not convert a foreign-currency order to euro or treat it as missing", async () => {
+    const { request } = await setup(async () => Response.json({
+      data: [lemon("1", { currency: "USD" })], meta: { page: { lastPage: 1 } },
+    }));
+    expect(await (await request())!.json()).toMatchObject({
+      orders: { value: 1, state: "complete" }, gross: { value: 0, state: "partial" },
+      providers: { stripe: { orders: 0, gross: [] }, lemon: { orders: 1, gross: [{ currency: "USD", cents: 999 }] } },
+    });
+  });
+});
+
+const point = (day: string, at: number, downloads: number | null, partial = false) => ({
+  day, at, downloads, visits: 64, orders: { value: 3, state: partial ? "partial" : "complete" },
+  gross: { value: 1000, state: partial ? "partial" : "complete" },
+});
+
+function visitHelpers() {
+  const start = PAGE.indexOf("function openOverviewVisit("), end = PAGE.indexOf("const overviewVisitKey", start);
+  expect(start).toBeGreaterThan(-1);
+  return Function(PAGE.slice(start, end) + "\nreturn { openOverviewVisit, overviewChange };")();
+}
+const storage = () => {
+  const data = new Map<string, string>();
+  return { getItem: (key: string) => data.get(key) ?? null, setItem: (key: string, value: string) => data.set(key, value) };
+};
+
+describe("previous successful Overview visit", () => {
+  it("keeps the comparison fixed through 18 → 20, automatic rereads and a full reload", () => {
+    const { openOverviewVisit, overviewChange } = visitHelpers();
+    const local = storage(), tab = storage(), day = "2026-12-05";
+    const first = openOverviewVisit(() => local, () => tab, false);
+    expect(first.previous).toBeNull();
+    first.save(point(day, now - 2400, 17));
+    first.save(point(day, now - 2300, 18));
+    expect(overviewChange(point(day, now - 2300, 18), first.previous, "downloads")).toBeNull();
+    const currentTab = storage();
+    const visit = openOverviewVisit(() => local, () => currentTab, false);
+    expect(overviewChange(point(day, now - 2200, 20), visit.previous, "downloads")).toBe(2);
+    visit.save(point(day, now - 2200, 20));
+    expect(overviewChange(point(day, now - 2100, 21), visit.previous, "downloads")).toBe(3);
+    const reload = openOverviewVisit(() => local, () => currentTab, true);
+    expect(overviewChange(point(day, now - 2100, 20), reload.previous, "downloads")).toBe(2);
+  });
+
+  it("does not replace the previous visit with a read that has no comparable data", () => {
+    const { openOverviewVisit } = visitHelpers();
+    const local = storage(), day = "2026-12-05";
+    const good = point(day, now - 20_000, 18);
+    openOverviewVisit(() => local, storage, false).save(good);
+    const failed = { ...point(day, now, null, true), visits: null };
+    openOverviewVisit(() => local, storage, false).save(failed);
+    expect(openOverviewVisit(() => local, storage, false).previous).toEqual(good);
+  });
+
+  it("suppresses incomparable changes and allows neutral corrections", () => {
+    const { overviewChange } = visitHelpers();
+    const prev = point("2026-12-05", now - 9 * 60000, 20);
+    const today = point("2026-12-06", now, 2);
+    expect(overviewChange(today, prev, "downloads")).toBeNull();
+    expect(overviewChange({ ...prev, at: now, downloads: null }, prev, "downloads")).toBeNull();
+    expect(overviewChange({ ...prev, at: now, downloads: 18 }, prev, "downloads")).toBe(-2);
+    expect(overviewChange(point(prev.day, now, 20, true), prev, "orders")).toBeNull();
+    expect(overviewChange(point(prev.day, now, 20, true), prev, "gross")).toBeNull();
+  });
+});
