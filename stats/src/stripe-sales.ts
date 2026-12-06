@@ -102,3 +102,40 @@ export async function stripeCheckoutGross(fetchImpl: typeof fetch, readKey: stri
   }
   return miss("page-limit");
 }
+
+export interface StripeBalance {
+  available: GrossAmount[];
+  pending: GrossAmount[];
+}
+
+// Separate from paid orders: excludes customer details; negative balances are valid.
+export async function stripeAccountBalance(fetchImpl: typeof fetch, readKey?: string): Promise<StripeBalance | null> {
+  const key = readKey?.trim();
+  if (!key || !/^rk_live_[A-Za-z0-9_]+$/.test(key)) return null;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 3500);
+  try {
+    const res = await fetchImpl("https://api.stripe.com/v1/balance", {
+      headers: { Authorization: "Bearer " + key, "Stripe-Version": "2025-03-31.basil" },
+      redirect: "manual", signal: controller.signal,
+    });
+    if (!res.ok) return null;
+    const value = await res.json() as { livemode?: boolean; available?: unknown; pending?: unknown };
+    if (value.livemode !== true) return null;
+    const parse = (rows: unknown): GrossAmount[] | null => {
+      if (!Array.isArray(rows)) return null;
+      const out: GrossAmount[] = [], currencies = new Set<string>();
+      for (const row of rows) {
+        const cents = row?.amount, currency = typeof row?.currency === "string" ? row.currency.toUpperCase() : "";
+        if (!Number.isSafeInteger(cents) || !/^[A-Z]{3}$/.test(currency) || currencies.has(currency) ||
+          new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits !== 2) return null;
+        currencies.add(currency);
+        out.push({ cents, currency });
+      }
+      return out;
+    };
+    const available = parse(value.available), pending = parse(value.pending);
+    return available && pending ? { available, pending } : null;
+  } catch { return null; }
+  finally { clearTimeout(timer); }
+}

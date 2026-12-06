@@ -9,7 +9,7 @@
 // backup, come la pagina di casa) e intanto la pagina online la mostra già. Mandare su Discord resta sul Mac.
 import { dashAccess, passwordRequired, DAY, type Env as DashEnv, type AccessRow, type Row } from "./dashboard";
 import { cachedJson, loadGithub, readDevices, readLedger, readOrders, type GhRelease, type SocialRow } from "./admin";
-import { STRIPE_SALES_SQL, stripeSaleTimes, stripeCheckoutGross, grossByCurrency, type GrossAmount } from "./stripe-sales";
+import { STRIPE_SALES_SQL, stripeSaleTimes, stripeCheckoutGross, stripeAccountBalance, grossByCurrency, type GrossAmount } from "./stripe-sales";
 import { dashData, type FirstRunRow, type SocialFiles } from "./dash-data";
 import { metricoolInstagram, recordInstagram, type IgReading } from "./social-snapshots";
 import { PAGE } from "./dash/page";
@@ -125,8 +125,12 @@ async function numbers(env: Env, now: number, force: boolean, fetchImpl: typeof 
     let stripeSales: number[] | null = null;
     try { if (stripeRows !== null) stripeSales = stripeSaleTimes(stripeRows); } catch { /* unreadable Stripe ledger */ }
     let stripeStatus = stripeSales === null ? "ledger-unavailable" : "ok";
-    let stripeGross = stripeSales === null ? null : await stripeCheckoutGross(fetchImpl, env.DASH_STRIPE_READ_KEY, stripeRows,
-      (reason) => { stripeStatus = reason; });
+    const [gross, stripeBalance] = await Promise.all([
+      stripeSales === null ? null : stripeCheckoutGross(fetchImpl, env.DASH_STRIPE_READ_KEY, stripeRows,
+        (reason) => { stripeStatus = reason; }),
+      stripeAccountBalance(fetchImpl, env.DASH_STRIPE_READ_KEY),
+    ]);
+    let stripeGross = gross;
     let stripeGrossAsOf: number | null = null;
     if (stripeGross === null && stripeSales?.length && !env.DASH_STRIPE_READ_KEY) {
       const reading = await piece<{ at?: number; count?: number; lastTs?: number; amounts?: GrossAmount[] } | null>(env, "stripe-gross-snapshot", null);
@@ -139,10 +143,10 @@ async function numbers(env: Env, now: number, force: boolean, fetchImpl: typeof 
     }
     const socialFiles = await piece<SocialFiles | null>(env, "social", null);
     if (socialFiles) socialFiles.igHistory = await piece<IgReading[]>(env, "instagram-metricool-history", []);
-    return { readAt: new Date(now).toISOString(), stripeStatus, dash: dashData({ hits, access: access.map((r) => ({ ...r, os: r.os ?? "" })), devices, social, ledger, orders, stripeSales, stripeGross, stripeGrossAsOf, gh, firstRun, socialFiles }, now) };
+    return { readAt: new Date(now).toISOString(), stripeStatus, dash: dashData({ hits, access: access.map((r) => ({ ...r, os: r.os ?? "" })), devices, social, ledger, orders, stripeSales, stripeGross, stripeGrossAsOf, stripeBalance, gh, firstRun, socialFiles }, now) };
   };
   let data: J | null = null, error: string | null = null;
-  try { data = await cachedJson<J>(env.DB, "dash-numbers-v9", now, force ? 0 : 5 * 60_000, load); } catch (e) { error = String(e); }
+  try { data = await cachedJson<J>(env.DB, "dash-numbers-v10", now, force ? 0 : 5 * 60_000, load); } catch (e) { error = String(e); }
   if (!data) error ??= "numbers not read";
   const discord = await piece<unknown>(env, "discord", { err: "not pushed from the Mac yet" });
   const at = data ? romeStamp(Date.parse(String(data.readAt)), "").ts : null;

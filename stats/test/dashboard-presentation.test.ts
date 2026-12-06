@@ -8,7 +8,8 @@ describe("redesigned private dashboard", () => {
     expect(overview).not.toContain('class="kpis6"');
     expect(overview).not.toContain("Visit to sale");
     expect(overview).not.toContain('api("/api/items');
-    expect(PAGE).toContain("Lemon Squeezy gross");
+    expect(PAGE).toContain("Gross sales by provider");
+    expect(PAGE).toContain("Balances &amp; net sales");
     expect(PAGE).toContain("Stripe gross");
     expect(PAGE).toContain("Gross total requires verified amounts from both providers");
   });
