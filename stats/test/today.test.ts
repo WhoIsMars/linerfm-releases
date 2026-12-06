@@ -35,6 +35,43 @@ async function setup(fetchImpl: typeof fetch = async (input) => {
 }
 
 describe("private Today aggregates", () => {
+  it("restores the original 30-day chart window", async () => {
+    const { request } = await setup();
+    const result = await (await request())!.json() as Today;
+    expect(result.days).toHaveLength(30);
+    expect(result.days[0]?.day).toBe("2026-11-07");
+    expect(result.days.at(-1)?.day).toBe("2026-12-06");
+  });
+
+  it("serves the historical figures behind login without returning buyer or order records", async () => {
+    const { db } = await setup();
+    db.exec(`INSERT INTO licenses VALUES ('stripe','cs_live_a','pi_a',${now / 1000 - 7200},'active')`);
+    const env = { DB: db.d1, DASH_PASSWORD: "fixture", LS_API_KEY: "lemon-fixture", DASH_STRIPE_READ_KEY: "rk_live_fixture" };
+    const external: typeof fetch = async (input) => {
+      const url = new URL(String(input));
+      if (url.hostname === "api.lemonsqueezy.com") return Response.json({ data: [lemon("1", { order_number: 1057 })] });
+      if (url.pathname === "/v1/checkout/sessions") return Response.json({ data: [stripe], has_more: false });
+      if (url.pathname === "/v1/balance") return Response.json({
+        livemode: true, available: [{ amount: 230, currency: "eur" }], pending: [{ amount: 70, currency: "eur" }],
+      });
+      return Response.json([]);
+    };
+    const url = "https://stats.example/dashboard/api/overview-history";
+    expect((await handleDashOnline(new Request(url), env, now, external))!.status).toBe(401);
+    const response = (await handleDashOnline(new Request(url, { headers: auth }), env, now, external))!;
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    const result = await response.text();
+    expect(JSON.parse(result)).toMatchObject({
+      sales: { paid: 2, byProvider: { stripe: 1, lemon: 1 }, money: {
+        combinedGross: [{ cents: 2298, currency: "EUR" }],
+        stripeBalance: { available: [{ cents: 230, currency: "EUR" }], pending: [{ cents: 70, currency: "EUR" }] },
+      } },
+      activeComputers7: 0, websiteDownloaders30: 0,
+    });
+    expect(result).not.toMatch(/buyer@example|cs_live_|pi_a|1057|fixture|"orders":\[|"list":/);
+  });
+
   it("uses Rome dates and reconstructs traffic after a cross-midnight visit", async () => {
     const { db, request } = await setup();
     const before = Date.parse("2026-12-05T23:57:00+01:00");

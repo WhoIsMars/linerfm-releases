@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 
 const css = readFileSync(new URL("./dashboard-presentation.css", import.meta.url), "utf8");
+const overviewChart = readFileSync(new URL("./dashboard-overview-chart.js", import.meta.url), "utf8");
 const todayView = readFileSync(new URL("./dashboard-today.js", import.meta.url), "utf8");
 const todayCss = readFileSync(new URL("./dashboard-today.css", import.meta.url), "utf8");
 const moneyView = readFileSync(new URL("./dashboard-money.js", import.meta.url), "utf8");
@@ -23,7 +24,15 @@ function replaceRegion(html, start, end, next) {
 export function redesign(html) {
   html = replaceOne(html, "</style>", css + "\n" + todayCss + "\n</style>");
   html = replaceOne(html, "\n// --- Overview", "\n" + moneyView + "\n// --- Overview");
-  html = replaceRegion(html, "let HERO_ROWS = []", "// provenienza delle visite", todayView + "\n\n");
+  html = replaceRegion(html, "let HERO_ROWS = []", "// provenienza delle visite", overviewChart + "\n" + todayView + "\n\n");
+  html = replaceOne(html, 'function areaChart(rows, series, { h = 260, tip, aria, sales = null, onLine = null })',
+    'function areaChart(rows, series, { h = 260, tip, aria, sales = null, onLine = null, omitUnavailable = false })');
+  html = replaceOne(html, '<polygon points="0,${h} ${pts(s0.k)} ${W},${h}" fill="url(#${gid})"/>',
+    '${(!omitUnavailable || rows.some((r) => r[s0.k] != null)) ? `<polygon points="0,${h} ${pts(s0.k)} ${W},${h}" fill="url(#${gid})"/>` : ""}');
+  html = replaceOne(html, 'series.map((s) => `<polyline class="ln" points="${pts(s.k)}" stroke="${s.c}"/>`)',
+    'series.filter((s) => !omitUnavailable || rows.some((r) => r[s.k] != null)).map((s) => `<polyline class="ln" points="${pts(s.k)}" stroke="${s.c}"/>`)');
+  html = replaceOne(html, 'data-sale data-tip="${esc(tip(r))}"',
+    'data-sale data-coverage="${r.orders?.state || ""}" data-tip="${esc(tip(r))}"');
   html = replaceOne(html, 'const onTab = (tab) => (decodeURIComponent(location.hash.slice(1)) || (narrow() ? "queue" : "overview")).startsWith(tab);',
     'const selectedTab = () => { const hash = decodeURIComponent(location.hash.slice(1)); return TABS.find((tab) => hash.startsWith(tab)) || "overview"; };\nconst onTab = (tab) => selectedTab() === tab;');
   html = replaceOne(html, '  const pick = TABS.find((t) => h.startsWith(t));\n  const tab = pick || (narrow() ? "queue" : "overview");',

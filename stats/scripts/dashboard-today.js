@@ -42,7 +42,6 @@ const todayTime = (at) => new Intl.DateTimeFormat("en-GB", {
 const todayMoney = (cents, currency = "EUR") => new Intl.NumberFormat("en-IE", {
   style: "currency", currency, minimumFractionDigits: 2, maximumFractionDigits: 2,
 }).format(cents / 100);
-const todayText = (value) => value == null ? "Unavailable" : N(value);
 
 function todayMetric(data, earlier, key, name, detail = "") {
   const metric = data[key], value = typeof metric === "object" ? metric?.value : metric;
@@ -53,7 +52,7 @@ function todayMetric(data, earlier, key, name, detail = "") {
   const delta = change == null ? "" : `<span class="today-delta${change > 0 ? " gain" : ""}"
       title="Change since your last visit" aria-label="${change === 0 ? "No change" : (change > 0 ? "Up " : "Down ") + esc(format(Math.abs(change)))} since your last visit">(${change > 0 ? "+" : change < 0 ? "−" : ""}${esc(format(Math.abs(change)))})</span>`;
   const status = value == null ? "Unavailable" : metric?.state === "partial" ? "Partial data" : "";
-  return `<div class="today-metric" data-metric="${key}">
+  return `<div class="today-metric" data-metric="${key}" data-state="${status ? "incomplete" : value > 0 ? "recorded" : "zero"}">
     <h2>${name}</h2><div class="today-number" ${refreshed ? 'data-updated="true"' : ""}>
       <strong${value == null ? ' class="today-missing" aria-hidden="true"' : ""}>${value == null ? "—" : esc(format(value))}</strong>${delta}
     </div>${status ? `<p class="today-status">${status}</p>` : ""}${detail}
@@ -83,98 +82,6 @@ function todayAttention(data) {
     `<li data-tone="${tone}"><span>${tone === "problem" ? "Problem" : "Attention"}</span>${link ? `<a href="${link}">${esc(text)}</a>` : esc(text)}</li>`).join("")}</ul></section>`;
 }
 
-function todayChart(rows) {
-  const peak = Math.max(1, ...rows.flatMap((row) => [row.visits ?? 0, row.downloads ?? 0]));
-  const ceiling = peak <= 4 ? peak : Math.ceil(niceMax(peak / 4)) * 4;
-  const y = (value) => 172 - (value / ceiling) * 164;
-  const x = (i) => 700 * (i + 0.5) / rows.length;
-  const ticks = intTicks(ceiling, 4);
-  const lines = ["visits", "downloads"].map((key) => {
-    // Each gap breaks the line, so an unavailable day cannot be read as a zero.
-    let drawing = false;
-    const points = rows.map((row, i) => {
-      const command = drawing ? "L" : "M";
-      drawing = row[key] != null;
-      return drawing ? `${command}${x(i)},${y(row[key])}` : "";
-    }).join(" ");
-    return `<path class="today-line ${key}" d="${points}"/>`;
-  }).join("");
-  const orderLabel = ({ value, state }) => value == null ? "Unavailable" : N(value) + (state === "partial" ? " (partial)" : "");
-  const tooltip = (row) => [
-    todayDate(row.day), "Site visits: " + todayText(row.visits), "Downloads: " + todayText(row.downloads),
-    "Paid orders: " + orderLabel(row.orders),
-  ].join("\n");
-  return `<section class="today-trend" aria-labelledby="today-trend-title">
-    <div class="today-trend-head"><div><h2 id="today-trend-title">Visits, downloads &amp; sales</h2>
-      <p>Last ${rows.length} days · Rome time</p></div>
-      <ul class="today-key" aria-label="Chart legend">
-        <li><i class="visits"></i>Site visits</li><li><i class="downloads"></i>Downloads</li>
-        <li><i class="orders"></i>Paid order count</li>
-      </ul></div>
-    <div class="today-chart">
-      <span class="today-orders-label">Orders</span>
-      <div class="today-order-track" aria-hidden="true">${rows.map((row) => `<span>${row.orders.value > 0
-        ? `<b class="${row.orders.state === "partial" ? "partial" : ""}">${N(row.orders.value)}</b>` : ""}</span>`).join("")}</div>
-      <div class="today-axis" aria-hidden="true">${ticks.map((tick) => `<span style="top:${y(tick) / 1.8}%">${N(tick)}</span>`).join("")}</div>
-      <div class="today-plot">
-        <svg viewBox="0 0 700 180" preserveAspectRatio="none" aria-hidden="true">
-          ${ticks.map((tick) => `<line x1="0" x2="700" y1="${y(tick)}" y2="${y(tick)}"/>`).join("")}${lines}
-        </svg>
-        <div class="today-plot-days" aria-label="Explore daily values">
-          ${rows.map((row, i) => `<button type="button" class="today-plot-day" data-day="${esc(row.day)}"
-            tabindex="${i === rows.length - 1 ? 0 : -1}" aria-label="${esc(tooltip(row))}"
-            data-reading="${esc(tooltip(row))}"></button>`).join("")}
-        </div>
-        <div class="today-tooltip" role="tooltip" hidden></div>
-      </div>
-      <div class="today-chart-dates" aria-hidden="true">${rows.map((row, i) =>
-        i === 0 || i === 4 || i === 8 || i === rows.length - 1
-          ? `<span style="grid-column:${i + 1}">${esc(todayDate(row.day))}</span>` : "").join("")}</div>
-    </div>
-    <p class="today-chart-note">Order markers show counts on a separate row.${rows.at(-1).orders.state !== "complete" ? ` Paid orders: ${rows.at(-1).orders.state} data.` : ""} Visits and downloads count each browser tab once per day.</p>
-  </section>`;
-}
-
-function bindTodayChart(root, focusDay) {
-  const buttons = [...root.querySelectorAll(".today-plot-day")], tip = $(".today-tooltip", root);
-  const plot = $(".today-plot", root);
-  function show(button) {
-    buttons.forEach((b) => b.classList.toggle("active", b === button));
-    const [day, ...values] = button.dataset.reading.split("\n");
-    const content = [document.createElement("strong"), ...values.map(() => document.createElement("span"))];
-    [day, ...values].forEach((value, i) => { content[i].textContent = value; });
-    tip.replaceChildren(...content);
-    tip.hidden = false;
-    const center = button.offsetLeft + button.offsetWidth / 2;
-    const offset = Math.min(Math.max(4, center - tip.offsetWidth / 2), plot.clientWidth - tip.offsetWidth - 4);
-    tip.style.left = Math.max(0, offset) + "px";
-  }
-  const hide = () => { tip.hidden = true; buttons.forEach((b) => b.classList.remove("active")); };
-  buttons.forEach((button, index) => {
-    button.onpointerenter = () => show(button);
-    button.onfocus = () => show(button);
-    button.onclick = () => show(button);
-    button.onkeydown = (event) => {
-      if (event.key === "Escape") { hide(); return; }
-      const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
-      const next = buttons[index + step];
-      if (!step || !next) return;
-      event.preventDefault();
-      button.tabIndex = -1;
-      next.tabIndex = 0;
-      next.focus();
-    };
-  });
-  plot.onpointerleave = () => buttons.includes(document.activeElement) ? show(document.activeElement) : hide();
-  plot.onfocusout = (event) => { if (!plot.contains(event.relatedTarget)) hide(); };
-  const focused = buttons.find((button) => button.dataset.day === focusDay);
-  if (focused) {
-    buttons.at(-1).tabIndex = -1;
-    focused.tabIndex = 0;
-    focused.focus({ preventScroll: true });
-  }
-}
-
 function todayHead(day, message, salesAt = null) {
   return `<header class="today-head"><div><h1>Today</h1>
     <p><time datetime="${esc(day)}">${esc(todayDate(day, true))}</time> <span>·</span> Rome time</p></div>
@@ -199,11 +106,29 @@ function todayRender(data, earlier, message) {
       ${todayMetric(data, earlier, "gross", "Gross revenue", todayProviders(data.providers))}
     </section>
     <p class="today-comparison">${esc(comparison)} History is saved in this browser.</p>
-    ${since}${todayAttention(data)}${todayChart(data.days)}
-    <p class="today-footnote">Gross is the amount customers paid, including tax, before fees and partial refunds. Fully refunded orders are excluded.${currencies ? " Other currencies appear in the provider breakdown at their original amounts." : ""}</p></div>`;
+    ${since}${todayAttention(data)}${heroHtml(data.days)}
+    <p class="today-footnote">Gross is the amount customers paid, including tax, before fees and partial refunds. Fully refunded orders are excluded.${currencies ? " Other currencies appear in the provider breakdown at their original amounts." : ""}</p>
+    <div class="today-history"></div></div>`;
 }
 
 let todayLast = null;
+let overviewHistory = null;
+
+async function renderOverviewHistory(view, refresh) {
+  function render() {
+    const target = $(".today-history", view);
+    if (!target) return;
+    if (overviewHistory) target.innerHTML = salesSummary(overviewHistory.sales, overviewHistory);
+    else target.innerHTML = '<p class="today-history-note">Historical metrics are unavailable.</p>';
+  }
+  if (overviewHistory) render();
+  try {
+    overviewHistory = await api("/api/overview-history" + (refresh ? "?refresh=1" : ""));
+    render();
+  } catch (error) {
+    if (error.message !== LEFT_VIEW) render();
+  }
+}
 const TODAY_POLL = 2 * 60 * 1000;
 
 async function overview(refresh = false) {
@@ -224,9 +149,9 @@ async function overview(refresh = false) {
     if (previous) query.set("since", String(previous.at));
     const data = await api("/api/today?" + query);
     if (!onTab("overview")) return;
-    const focusDay = document.activeElement?.dataset.day;
+    const focusIndex = document.activeElement?.dataset.chartIndex;
     view.innerHTML = todayRender(data, todayLast, "Updated " + todayTime(data.at));
-    bindTodayChart(view, focusDay);
+    bindOverviewChart(view, focusIndex == null ? null : Number(focusIndex));
     todayLast = data;
     const untilMidnight = data.nextMidnight - data.at;
     if (untilMidnight > 0) nextPoll = Math.min(nextPoll, untilMidnight);
@@ -235,11 +160,13 @@ async function overview(refresh = false) {
     if (error.message === LEFT_VIEW || !onTab("overview")) return;
     if (todayLast?.day === todayRome()) {
       view.innerHTML = todayRender(todayLast, null, "Refresh failed · last reading " + todayTime(todayLast.at));
-      bindTodayChart(view);
+      bindOverviewChart(view);
     } else {
-      view.innerHTML = `<div class="today-overview">${todayHead(todayRome(), "Today's data is unavailable")}</div>`;
+      view.innerHTML = `<div class="today-overview">${todayHead(todayRome(), "Today's data is unavailable")}
+        <div class="today-history"></div></div>`;
     }
   }
+  renderOverviewHistory(view, refresh);
   if (keepRefresh) $("#today-refresh", view).focus({ preventScroll: true });
   $("#today-refresh", view).onclick = () => overview(true);
   DASH_RETRY = setTimeout(() => { if (!document.hidden && onTab("overview")) overview(); }, nextPoll);

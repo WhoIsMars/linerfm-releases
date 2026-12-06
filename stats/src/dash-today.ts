@@ -6,7 +6,7 @@ const ZONE = "Europe/Rome";
 const DAY_FORMAT = new Intl.DateTimeFormat("en-CA", { timeZone: ZONE, year: "numeric", month: "2-digit", day: "2-digit" });
 const OFFSET_FORMAT = new Intl.DateTimeFormat("en", { timeZone: ZONE, timeZoneName: "longOffset" });
 const SALES_TTL = 2 * 60_000;
-const CHART_DAYS = 14;
+const CHART_DAYS = 30;
 const romeDay = (ts: number) => DAY_FORMAT.format(ts);
 
 function romeMidnight(day: string): number {
@@ -126,7 +126,7 @@ async function readSales(env: Env & { DASH_STRIPE_READ_KEY?: string }, fetchImpl
   // Review data, GitHub releases and balances have independent reads and do not gate Today.
   // At Rome midnight expire the previous day's cache even inside the normal TTL.
   const maxAge = force ? 0 : Math.min(SALES_TTL, now - midnight + 1);
-  const reading = await cachedJson(env.DB, "dashboard-today-sales-v1", now, maxAge, load).catch(() => null);
+  const reading = await cachedJson(env.DB, "dashboard-today-sales-v2", now, maxAge, load).catch(() => null);
   return reading?.day === day && now - reading.at < SALES_TTL ? reading : null;
 }
 
