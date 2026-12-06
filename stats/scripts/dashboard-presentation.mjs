@@ -2,6 +2,8 @@
 import { readFileSync } from "node:fs";
 
 const css = readFileSync(new URL("./dashboard-presentation.css", import.meta.url), "utf8");
+const todayView = readFileSync(new URL("./dashboard-today.js", import.meta.url), "utf8");
+const todayCss = readFileSync(new URL("./dashboard-today.css", import.meta.url), "utf8");
 const moneyView = readFileSync(new URL("./dashboard-money.js", import.meta.url), "utf8");
 
 const eventsView = readFileSync(new URL("./dashboard-events.js", import.meta.url), "utf8");
@@ -19,38 +21,17 @@ function replaceRegion(html, start, end, next) {
 }
 
 export function redesign(html) {
-  html = replaceOne(html, "</style>", css + "\n</style>");
+  html = replaceOne(html, "</style>", css + "\n" + todayCss + "\n</style>");
   html = replaceOne(html, "\n// --- Overview", "\n" + moneyView + "\n// --- Overview");
-  html = replaceRegion(html, "let HERO_ROWS = []", "// provenienza delle visite", `
-function heroHtml(rows, salesReadable) {
-  const series = [
-    { k: "visits", label: "Site visits", c: "var(--s1)" },
-    { k: "downloads", label: "Downloads", c: "var(--s2)" },
-  ];
-  const week = rows.slice(-7);
-  const totals = series.map(({k, label}) => '<span><b>' + N(sum(week.map((row) => row[k]))) +
-    '</b> ' + label.toLowerCase() + '</span>');
-  totals.push(salesReadable
-    ? '<span><b>' + N(sum(week.map((row) => row.sales))) + '</b> paid orders</span>'
-    : '<span>Paid orders unavailable</span>');
-  const heading = '<div class="signal-chart-head"><div><h2>Visits, downloads &amp; sales</h2>' +
-    '<p class="signal-chart-totals" aria-label="Last 7 days">' + totals.join("") +
-    '</p></div><p>Last 7 days above · Chart: last 30 days</p></div>';
-  const chart = areaChart(rows, series, {
-    h: 205,
-    aria: salesReadable ? "Daily visits, downloads and paid orders, last 30 days" : "Daily visits and downloads, last 30 days. Sales unavailable.",
-    sales: salesReadable ? "sales" : null,
-    tip: (row) => [dm(row.day), N(row.visits) + " site visits", N(row.downloads) + " downloads",
-      salesReadable ? N(row.sales) + " paid orders" : "Paid orders unavailable"].join(String.fromCharCode(10)),
-  });
-  return heading + chart + '<p class="signal-chart-note">Downloads count website activity, not installations.' +
-    (salesReadable ? ' Green markers show paid orders on that day.' : '') + '</p>';
-}
-async function overview(refresh = false) {
-  return dashView("overview", "Overview", signalOverview, refresh);
-}
-
-`);
+  html = replaceRegion(html, "let HERO_ROWS = []", "// provenienza delle visite", todayView + "\n\n");
+  html = replaceOne(html, 'const onTab = (tab) => (decodeURIComponent(location.hash.slice(1)) || (narrow() ? "queue" : "overview")).startsWith(tab);',
+    'const selectedTab = () => { const hash = decodeURIComponent(location.hash.slice(1)); return TABS.find((tab) => hash.startsWith(tab)) || "overview"; };\nconst onTab = (tab) => selectedTab() === tab;');
+  html = replaceOne(html, '  const pick = TABS.find((t) => h.startsWith(t));\n  const tab = pick || (narrow() ? "queue" : "overview");',
+    '  const tab = selectedTab();');
+  html = replaceOne(html, '  await loadFeedback();\n  document.body.classList.remove("reel-mode");',
+    '  if (tab !== "overview") await loadFeedback();\n  document.body.classList.remove("reel-mode");');
+  html = replaceOne(html, '  if (tab === "overview") return overview();',
+    '  if (tab === "overview") { api("/api/overview?lite=1").then((o) => badges(o.local)).catch(() => {}); return overview(); }');
   html = replaceOne(html, 'if (tab === "queue" && narrow() && !/^queue-(desktop|skipped|grid)/.test(h)) return reels();',
     'if (tab === "queue" && (h === "" || h === "queue" || h === "queue-reels")) return reels();');
   html = replaceOne(html, '<div class="narrowcol"><div class="pagehead"><h1 class="page">Decisions to make</h1><span class="muted">Your choice goes to feedback.jsonl for the marketing session. Nothing is done until it reads it.</span></div>',

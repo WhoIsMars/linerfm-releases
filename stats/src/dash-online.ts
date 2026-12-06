@@ -13,6 +13,7 @@ import { STRIPE_SALES_SQL, stripeSaleTimes, stripeCheckoutGross, stripeAccountBa
 import { dashData, type FirstRunRow, type SocialFiles } from "./dash-data";
 import { metricoolInstagram, recordInstagram, type IgReading } from "./social-snapshots";
 import { PAGE } from "./dash/page";
+import { todayData } from "./dash-today";
 
 export interface Env extends DashEnv { DASH_SYNC_SECRET?: string; MEDIA_KV?: KVNamespace; DASH_MEDIA_CAP?: string; DASH_TEST_WRITES?: string; DASH_STRIPE_READ_KEY?: string }
 
@@ -285,6 +286,7 @@ export async function handleDashOnline(req: Request, env: Env, now: number, fetc
     case "audio": { const m = await piece<Record<string, boolean | null>>(env, "audio", {});
       return json(Object.fromEntries(url.searchParams.getAll("f").slice(0, 200).map((f) => [f, m[f] ?? null]))); }
     case "decisions": return json(decisionsOf(await piece<J[]>(env, "decisions", []), await feedbackRows(env), env.DASH_TEST_WRITES === "1"));
+    case "today": return json(await todayData(env, fetchImpl, now, url.searchParams.has("refresh"), url.searchParams.get("since")));
     case "overview": {
       const rows = await feedbackRows(env), list = feedbackList(rows), withTest = env.DASH_TEST_WRITES === "1";
       const queue = await reviewQueue(env, Promise.resolve(rows));
