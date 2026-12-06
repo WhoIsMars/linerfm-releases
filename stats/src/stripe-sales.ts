@@ -64,7 +64,9 @@ export async function stripeCheckoutGross(fetchImpl: typeof fetch, readKey: stri
       try {
         const result = await fetchImpl("https://api.stripe.com/v1/checkout/sessions?" + query, {
           headers: { Authorization: "Bearer " + readKey, "Stripe-Version": "2025-03-31.basil" },
-          redirect: "error", signal: controller.signal,
+          // This Worker's compatibility date predates redirect: "error".
+          // Manual mode never forwards the key; redirects fail the status check.
+          redirect: "manual", signal: controller.signal,
         });
         if (!result.ok) return miss("stripe-http-" + result.status);
         try { body = await result.json() as typeof body; }
