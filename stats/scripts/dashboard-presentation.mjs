@@ -127,10 +127,14 @@ async function loadFeedback() {`);
     $("#refresh").onclick = () => dashView(tab, title, render, true); capRows(v); moreHints(v);
   };
 `);
-  const before = html.indexOf("    const p = s.byProvider || {};", html.indexOf('  sales: ["Sales", (d)'));
+  html = replaceOne(html, '  sales: ["Sales", (d) => { const s = d.sales;', '  sales: ["Sales", (d, ov) => { const s = d.sales;');
+  const before = html.indexOf("    const p = s.byProvider || {};", html.indexOf('  sales: ["Sales", (d, ov)'));
   const after = html.indexOf('      + (s.readable ? (()', before);
   if (before < 0 || after < 0) throw new Error("Dashboard Sales renderer changed");
-  html = html.slice(0, before) + '    return businessMetrics("Sales at a glance", [["Paid orders", s.week, "Last 7 days", "positive"], ["Paid orders", s.paid, "All time", "positive"], ["Stripe orders", s.byProvider?.stripe, "All time"], ["Lemon Squeezy orders", s.byProvider?.lemon, "All time"]]) + salesSummary(s)\n' + html.slice(after);
+  html = html.slice(0, before) + '    return salesSummary(s)\n' + html.slice(after);
+  const saleAnchor = html.indexOf('  sales: ["Sales",');
+  if (saleAnchor < 0) throw new Error("Missing Sales view");
+  html = html.slice(0, saleAnchor) + replaceOne(html.slice(saleAnchor), '</section>`; })() : "") + `', '</section>`; })() : "") + stripePayoutSchedule(s) + lemonPayoutSnapshot(ov?.numbers?.lemonPayout, s.money?.lemonGross) + `');
   return replaceOne(html, '<h2>Orders <small>Stripe and Lemon Squeezy, test orders excluded</small></h2>',
     '<h2>Orders <small>Gross amounts when reported. Test orders excluded.</small></h2>');
 }

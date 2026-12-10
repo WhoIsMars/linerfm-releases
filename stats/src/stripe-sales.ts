@@ -1,3 +1,4 @@
+import type { StripeSaleReceipt } from "./stripe-finance";
 // Paid live Stripe checkouts from the licensing ledger, with no customer data.
 export const STRIPE_SALES_SQL = `
 SELECT MIN(created_at) AS created_at,
@@ -36,6 +37,8 @@ interface Checkout {
   status?: string;
   payment_status?: string;
   mode?: string;
+  automatic_tax?: { enabled?: boolean; status?: string };
+  total_details?: { amount_tax?: number };
 }
 
 /** Reconcile each valid licensing-ledger sale against its live Checkout receipt.
@@ -43,17 +46,18 @@ interface Checkout {
  * Never publish a partial total, and never require or use a full-access API key.
  */
 export async function stripeCheckoutGross(fetchImpl: typeof fetch, readKey: string | undefined,
-  ledger: ReadonlyArray<{ sale_ref: string }> | null, diagnose: (reason: string) => void = () => {}): Promise<GrossAmount[] | null> {
+  ledger: ReadonlyArray<{ sale_ref: string }> | null, diagnose: (reason: string) => void = () => {},
+  matched?: (receipts: StripeSaleReceipt[]) => void): Promise<GrossAmount[] | null> {
   const miss = (reason: string) => { diagnose(reason); return null; };
   if (ledger === null) return miss("ledger-unavailable");
-  if (!ledger.length) return [];
+  if (!ledger.length) { matched?.([]); return []; }
   readKey = readKey?.trim();
   if (!readKey) return miss("not-configured");
   if (!/^rk_live_[A-Za-z0-9_]+$/.test(readKey)) return miss("invalid-key-format");
   const pending = new Set(ledger.map(({sale_ref}) => sale_ref));
   if (pending.size !== ledger.length || [...pending].some((id) => !/^(?:pi_|cs_live_)[a-zA-Z0-9_]+$/.test(id))) return miss("invalid-ledger-ref");
 
-  const amounts: GrossAmount[] = [];
+  const amounts: GrossAmount[] = [], receipts: StripeSaleReceipt[] = [];
   const query = new URLSearchParams({ status: "complete", limit: "100" });
   try {
     // Stay below the Worker subrequest budget even on a large Stripe account.
@@ -91,8 +95,19 @@ export async function stripeCheckoutGross(fetchImpl: typeof fetch, readKey: stri
           new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits !== 2) return miss("unsupported-amount");
         pending.delete(ref);
         amounts.push({ cents, currency });
+        if (matched && typeof checkout.payment_intent === "string") {
+          const tax = checkout.total_details?.amount_tax;
+          // Zero in Checkout without completed Stripe Tax is not evidence that no IVA is owed.
+          const observedTax = typeof tax === "number" && Number.isSafeInteger(tax) && tax >= 0 && tax <= cents &&
+            (tax > 0 || (checkout.automatic_tax?.enabled === true && checkout.automatic_tax.status === "complete")) ? tax : null;
+          receipts.push({ intent: checkout.payment_intent, total: cents, currency, collectedTax: observedTax });
+        }
       }
-      if (!pending.size) return grossByCurrency(amounts);
+      if (!pending.size) {
+        const gross = grossByCurrency(amounts);
+        if (gross && receipts.length === amounts.length) matched?.(receipts);
+        return gross;
+      }
       const cursor = body.data.at(-1)?.id;
       if (!body.has_more || !cursor?.startsWith("cs_live_") || query.get("starting_after") === cursor) return miss("unmatched-checkouts-" + pending.size);
       query.set("starting_after", cursor);
