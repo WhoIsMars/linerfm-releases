@@ -9,6 +9,7 @@
 // backup, come la pagina di casa) e intanto la pagina online la mostra già. Mandare su Discord resta sul Mac.
 import { dashAccess, passwordRequired, DAY, type Env as DashEnv, type AccessRow, type Row } from "./dashboard";
 import { cachedJson, loadGithub, readDevices, readLedger, readOrders, type GhRelease, type SocialRow } from "./admin";
+import { stripeCashFlow, stripeVerifiedSalesNet, type StripeSaleReceipt } from "./stripe-finance";
 import { STRIPE_SALES_SQL, stripeSaleTimes, stripeCheckoutGross, stripeAccountBalance, grossByCurrency, type GrossAmount } from "./stripe-sales";
 import { dashData, type FirstRunRow, type SocialFiles } from "./dash-data";
 import { metricoolInstagram, recordInstagram, type IgReading } from "./social-snapshots";
@@ -186,10 +187,16 @@ async function numbers(env: Env, now: number, force: boolean, fetchImpl: typeof 
     let stripeSales: number[] | null = null;
     try { if (stripeRows !== null) stripeSales = stripeSaleTimes(stripeRows); } catch { /* unreadable Stripe ledger */ }
     let stripeStatus = stripeSales === null ? "ledger-unavailable" : "ok";
+    const receipts: StripeSaleReceipt[] = [];
+    let matched = false;
     const [gross, stripeBalance] = await Promise.all([
       stripeSales === null ? null : stripeCheckoutGross(fetchImpl, env.DASH_STRIPE_READ_KEY, stripeRows,
-        (reason) => { stripeStatus = reason; }),
+        (reason) => { stripeStatus = reason; }, (rows) => { matched = true; receipts.push(...rows); }),
       stripeAccountBalance(fetchImpl, env.DASH_STRIPE_READ_KEY),
+    ]);
+    const [stripeNet, cashFlow] = await Promise.all([
+      matched ? stripeVerifiedSalesNet(fetchImpl, env.DASH_STRIPE_READ_KEY, receipts) : null,
+      stripeCashFlow(fetchImpl, env.DASH_STRIPE_READ_KEY, now, stripeBalance),
     ]);
     let stripeGross = gross;
     let stripeGrossAsOf: number | null = null;
@@ -204,7 +211,7 @@ async function numbers(env: Env, now: number, force: boolean, fetchImpl: typeof 
     }
     const socialFiles = await piece<SocialFiles | null>(env, "social", null);
     if (socialFiles) socialFiles.igHistory = await piece<IgReading[]>(env, "instagram-metricool-history", []);
-    return { readAt: new Date(now).toISOString(), stripeStatus, dash: dashData({ hits, access: access.map((r) => ({ ...r, os: r.os ?? "" })), devices, social, ledger, orders, stripeSales, stripeGross, stripeGrossAsOf, stripeBalance, gh, firstRun, socialFiles }, now) };
+    return { readAt: new Date(now).toISOString(), stripeStatus, dash: dashData({ hits, access: access.map((r) => ({ ...r, os: r.os ?? "" })), devices, social, ledger, orders, stripeSales, stripeGross, stripeGrossAsOf, stripeBalance, stripeNet, stripeCashFlow: cashFlow, gh, firstRun, socialFiles }, now) };
   };
   let data: Awaited<ReturnType<typeof load>> | null = null, error: string | null = null;
   try { data = await cachedJson(env.DB, "dash-numbers-v10", now, force ? 0 : 5 * 60_000, load); } catch (e) { error = String(e); }
@@ -292,7 +299,8 @@ export async function handleDashOnline(req: Request, env: Env, now: number, fetc
       const dash = reading.data?.dash;
       if (!dash) return err("Historical metrics are unavailable", 503);
       const { paid, money, byProvider } = dash.overview.sales;
-      return json({ sales: { paid, money, byProvider }, activeComputers7: dash.users.active7,
+      const { stripeCashFlow: _salesOnly, ...overviewMoney } = money;
+      return json({ sales: { paid, money: overviewMoney, byProvider }, activeComputers7: dash.users.active7,
         websiteDownloaders30: dash.overview.downloaders30 });
     }
     case "overview": {

@@ -130,7 +130,7 @@ async function loadFeedback() {`);
   const before = html.indexOf("    const p = s.byProvider || {};", html.indexOf('  sales: ["Sales", (d)'));
   const after = html.indexOf('      + (s.readable ? (()', before);
   if (before < 0 || after < 0) throw new Error("Dashboard Sales renderer changed");
-  html = html.slice(0, before) + '    return businessMetrics("Sales at a glance", [["Paid orders", s.week, "Last 7 days", "positive"], ["Paid orders", s.paid, "All time", "positive"], ["Stripe orders", s.byProvider?.stripe, "All time"], ["Lemon Squeezy orders", s.byProvider?.lemon, "All time"]]) + salesSummary(s)\n' + html.slice(after);
+  html = html.slice(0, before) + '    return businessMetrics("Sales at a glance", [["Paid orders", s.week, "Last 7 days", "positive"], ["Paid orders", s.paid, "All time", "positive"], ["Stripe orders", s.byProvider?.stripe, "All time"], ["Lemon Squeezy orders", s.byProvider?.lemon, "All time"]]) + salesSummary(s) + stripePayoutSchedule(s)\n' + html.slice(after);
   return replaceOne(html, '<h2>Orders <small>Stripe and Lemon Squeezy, test orders excluded</small></h2>',
     '<h2>Orders <small>Gross amounts when reported. Test orders excluded.</small></h2>');
 }
