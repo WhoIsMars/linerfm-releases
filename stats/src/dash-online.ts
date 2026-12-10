@@ -218,7 +218,14 @@ async function numbers(env: Env, now: number, force: boolean, fetchImpl: typeof 
   if (!data) error ??= "numbers not read";
   const discord = await piece<unknown>(env, "discord", { err: "not pushed from the Mac yet" });
   const at = data ? romeStamp(Date.parse(String(data.readAt)), "").ts : null;
-  return { data: data && { ...data, discord }, at, err: error, loading: false };
+  const payout = await piece<{ at?: number; day?: string; cents?: number; currency?: string; status?: string; usdPerEur?: number; fxDay?: string } | null>(env, "lemon-payout-reading", null);
+  const recent = payout && typeof payout.at === "number" && payout.at <= now && now - payout.at < 7 * DAY &&
+    typeof payout.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(payout.day) && !Number.isNaN(Date.parse(payout.day)) &&
+    typeof payout.cents === "number" && Number.isSafeInteger(payout.cents) && payout.cents > 0 &&
+    payout.currency === "USD" && payout.status === "pending" && typeof payout.usdPerEur === "number" &&
+    Number.isFinite(payout.usdPerEur) && payout.usdPerEur > 0.1 && payout.usdPerEur < 10 &&
+    typeof payout.fxDay === "string" && /^\d{4}-\d{2}-\d{2}$/.test(payout.fxDay) && !Number.isNaN(Date.parse(payout.fxDay)) ? payout : null;
+  return { data: data && { ...data, discord }, at, err: error, loading: false, lemonPayout: recent };
 }
 
 // ── video nel KV ─────────────────────────────────────────────────────────────

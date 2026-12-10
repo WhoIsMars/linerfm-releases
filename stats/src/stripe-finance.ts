@@ -155,12 +155,18 @@ export async function stripeVerifiedSalesNet(fetchImpl: typeof fetch, readKey: s
         !integer(txn.fee) || txn.fee < 0 || !integer(txn.net) || txn.net !== total - txn.fee || txn.net < 0 ||
         !Array.isArray(txn.fee_details) || txn.fee_details.some((x: unknown) => {
           const fee = object(x);
-          return !fee || (fee.type !== "stripe_fee" && fee.type !== "payment_method_passthrough_fee") ||
+          return !fee || (fee.type !== "stripe_fee" && fee.type !== "payment_method_passthrough_fee" && fee.type !== "withheld_tax") ||
             !integer(fee.amount) || fee.amount < 0 || currency(fee.currency) !== code;
         }) || txn.fee_details.reduce((sum: number, x: Row) => sum + (x.amount as number), 0) !== txn.fee) return null;
+    // Managed or tax-withheld checkouts already deduct withheld_tax from txn.net.
+    const withheld = txn.fee_details.reduce((sum: number, x: Row) =>
+      sum + (x.type === "withheld_tax" ? x.amount as number : 0), 0);
+    const afterFees = txn.net + withheld;
+    const afterTax = collectedTax != null && collectedTax >= withheld && collectedTax <= afterFees
+      ? afterFees - collectedTax : null;
     return {
-      fees: { currency: code, cents: txn.net },
-      tax: collectedTax != null && collectedTax <= txn.net ? { currency: code, cents: txn.net - collectedTax } : null,
+      fees: { currency: code, cents: afterFees },
+      tax: afterTax === null ? null : { currency: code, cents: afterTax },
     };
   });
   if (checked.some((x) => x === null)) return null;

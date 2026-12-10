@@ -8,14 +8,15 @@ function salesSummary(s, history = null) {
   const stripeNet = m.stripeNet || {};
   const period = m.stripeGrossAsOf == null ? "" : " Stripe gross is a dated snapshot (" +
     new Intl.DateTimeFormat("en-GB", {day: "numeric", month: "short", timeZone: "Europe/Rome"}).format(m.stripeGrossAsOf) + ").";
-  const headline = '<dl class="overview-ledger-kpis"><div class="ledger-main"' + (m.combinedGross == null ? ' data-missing' : "") + '><dt>Gross total</dt><dd>' +
-    esc(figures(m.combinedGross)) + '</dd><small>All time · amount paid by customers</small></div>' +
-    '<div><dt>Stripe net sales</dt><dd>' + esc(money(stripeNet.afterFeesAndCollectedTax)) + '</dd><small>All time · after Stripe fees and observed sales tax</small></div>' +
+  const headline = '<dl class="overview-ledger-kpis"><div class="ledger-main" data-missing><dt>Net total · EUR</dt><dd>Not verified yet</dd>' +
+    '<small>Stripe and Lemon Squeezy · missing full Lemon sales net</small></div>' +
+    '<div' + (m.combinedGross == null ? ' data-missing' : "") + '><dt>Gross total</dt><dd>' +
+    esc(figures(m.combinedGross)) + '</dd><small>All time · Stripe and Lemon Squeezy</small></div>' +
     '<div><dt>Paid orders</dt><dd' + (s.paid > 0 ? ' class="ledger-positive"' : "") + '>' + esc(count(s.paid)) + '</dd><small>All time · both providers</small></div></dl>';
   const breakdown = '<table class="overview-ledger-table"><caption>Gross sales by provider</caption><thead><tr>' +
-    '<th scope="col">Provider</th><th scope="col">Orders</th><th scope="col">Gross</th></tr></thead><tbody>' +
-    [["Stripe", counts.stripe, m.stripeGross], ["Lemon Squeezy", counts.lemon, m.lemonGross]].map(([label, qty, amount]) =>
-      '<tr><th scope="row">' + esc(label) + '</th><td>' + esc(count(qty)) + '</td><td>' + esc(figures(amount)) + '</td></tr>').join("") +
+    '<th scope="col">Provider</th><th scope="col">Orders</th><th scope="col">Gross</th><th scope="col">Sales net</th></tr></thead><tbody>' +
+    [["Stripe", counts.stripe, m.stripeGross, stripeNet.afterFeesAndCollectedTax], ["Lemon Squeezy", counts.lemon, m.lemonGross, null]].map(([label, qty, amount, net]) =>
+      '<tr><th scope="row">' + esc(label) + '</th><td>' + esc(count(qty)) + '</td><td>' + esc(figures(amount)) + '</td><td>' + esc(money(net)) + '</td></tr>').join("") +
     '</tbody></table><p class="signal-coverage">' + esc(m.combinedGross == null ?
       "Gross total requires verified amounts from both providers." :
       "Gross includes taxes charged to customers and is before fees and partial refunds. Fully refunded orders are excluded." + period) + '</p>';
@@ -37,6 +38,25 @@ function salesSummary(s, history = null) {
     '<p class="signal-period">Business snapshot</p><h2>Sales &amp; revenue</h2></div>' +
     (history ? '<a class="signal-link" href="#sales">Sales details <span aria-hidden="true">↗</span></a>' : '') +
     '</div>' + headline + breakdown + balances + audience + '</section>';
+}
+
+function lemonPayoutSnapshot(reading, amounts) {
+  if (!reading) return "";
+  const money = new Intl.NumberFormat("en-US", { style: "currency", currency: reading.currency }).format(reading.cents / 100);
+  const format = new Intl.DateTimeFormat("en-GB", {day:"numeric",month:"short",year:"numeric",timeZone:"Europe/Rome"});
+  const euros = new Intl.NumberFormat("it-IT", {style:"currency",currency:"EUR"});
+  const euro = euros.format(reading.cents / 100 / reading.usdPerEur);
+  const gross = Array.isArray(amounts) && amounts.length === 1 && amounts[0].currency === "EUR"
+    ? euros.format(amounts[0].cents / 100) : "Unavailable";
+  return '<section class="signal-hero overview-ledger" aria-label="Lemon Squeezy gross and payout">' +
+    '<h2>Lemon Squeezy · sales &amp; payout</h2><dl class="overview-ledger-kpis"><div><dt>Gross sales · all time</dt><dd>' +
+    esc(gross) + '</dd></div><div class="ledger-main"><dt>Net scheduled payout · pending</dt><dd>≈ ' +
+    esc(euro) + '</dd><small>' + esc(money) + ' USD · Expected ' +
+    esc(format.format(new Date(reading.day + "T12:00:00Z"))) + '</small></div></dl>' +
+    '<p class="signal-coverage">Verified in Lemon Squeezy on ' + esc(format.format(reading.at)) +
+    '. Equivalent ≈ ' + esc(euro) + ' at the <a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/eurofxref-graph-usd.en.html" target="_blank" rel="noopener noreferrer">ECB rate</a> of ' +
+    esc(format.format(new Date(reading.fxDay + "T12:00:00Z"))) + '. Indicative only, not the amount credited. This payout does not cover all store sales and does not enter the combined sales net.</p>' +
+    '<p class="ledger-links"><a href="https://app.lemonsqueezy.com/settings/payouts" target="_blank" rel="noopener noreferrer">Open Lemon Squeezy payouts ↗</a></p></section>';
 }
 
 function stripePayoutSchedule(s) {
