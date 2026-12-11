@@ -1,26 +1,32 @@
 ---
+import { localizedPath, messages, type Locale } from "../i18n";
 import { SOCIAL_LINKS, REPO_URL } from "../config/links";
 const year = new Date().getFullYear();
 const base = (import.meta.env.BASE_URL as string).replace(/\/?$/, "/");
+interface Props { locale?: Locale }
+const { locale = "en" } = Astro.props;
+const copy = messages(locale);
+const english = locale === "en" ? "" : ` (${copy.nav.english})`;
+
 ---
 <footer class="border-t border-hairline mt-10">
   <div class="max-w-6xl mx-auto px-5 py-12 text-sm text-fg-3">
-    <p class="max-w-2xl">LinerFM is not affiliated with, endorsed or sponsored by Spotify, Apple, Google or SoundCloud. Spotify is a trademark of Spotify AB, Apple Music of Apple Inc., YouTube Music of Google LLC; SoundCloud and the other product names belong to their owners.</p>
+    <p class="max-w-2xl">{copy.footer.trademarks}</p>
     <div class="mt-6 flex flex-wrap gap-x-6 gap-y-2">
-      <a href={`${base}privacy/`} class="hover:text-fg">Privacy</a>
-      <a href={`${base}eula/`} class="hover:text-fg">License (EULA)</a>
+      <a href={`${base}privacy/`} hreflang="en" class="hover:text-fg">{copy.footer.privacy}{english}</a>
+      <a href={`${base}eula/`} hreflang="en" class="hover:text-fg">{copy.footer.eula}{english}</a>
       {SOCIAL_LINKS.map((s) => <a href={s.href} data-discord={s.name === "Discord" ? "footer" : undefined} class="hover:text-fg" rel="me">{s.name}</a>)}
       <a href={REPO_URL} class="hover:text-fg">GitHub</a>
-      <a href={`${base}changelog/`} class="hover:text-fg">What's new</a>
-      <a href={`${base}windows/`} class="hover:text-fg">LinerFM for Windows</a>
-      <a href={`${base}lyrics/`} class="hover:text-fg">Lyrics on your desktop</a>
-      <a href={`${base}notch/`} class="hover:text-fg">Notch player</a>
-      <a href={`${base}live-wallpaper/`} class="hover:text-fg">Live wallpaper</a>
-      <a href={`${base}now-playing-widget/`} class="hover:text-fg">Now playing widget</a>
-      <a href={`${base}aesthetic-desktop-setup/`} class="hover:text-fg">Aesthetic desktop setup</a>
-      <a href={`${base}vs/boring-notch/`} class="hover:text-fg">vs Boring Notch</a>
-      <a href={`${base}vs/notchnook/`} class="hover:text-fg">NotchNook alternative</a>
-      <a href={`${base}vs/rainmeter/`} class="hover:text-fg">vs Rainmeter</a>
+      <a href={`${base}changelog/`} hreflang="en" class="hover:text-fg">{copy.nav.news}{english}</a>
+      <a href={localizedPath(base, locale, "windows/")} class="hover:text-fg">{copy.footer.windows}</a>
+      <a href={`${base}lyrics/`} hreflang="en" class="hover:text-fg">{copy.footer.lyrics}{english}</a>
+      <a href={`${base}notch/`} hreflang="en" class="hover:text-fg">{copy.footer.notch}{english}</a>
+      <a href={`${base}live-wallpaper/`} hreflang="en" class="hover:text-fg">{copy.footer.wallpaper}{english}</a>
+      <a href={`${base}now-playing-widget/`} hreflang="en" class="hover:text-fg">{copy.footer.widget}{english}</a>
+      <a href={`${base}aesthetic-desktop-setup/`} hreflang="en" class="hover:text-fg">{copy.footer.desktop}{english}</a>
+      <a href={`${base}vs/boring-notch/`} hreflang="en" class="hover:text-fg">{copy.footer.boring}{english}</a>
+      <a href={`${base}vs/notchnook/`} hreflang="en" class="hover:text-fg">{copy.footer.notchnook}{english}</a>
+      <a href={`${base}vs/rainmeter/`} hreflang="en" class="hover:text-fg">{copy.footer.rainmeter}{english}</a>
     </div>
     <p class="mt-6 text-fg-3">© {year} LinerFM</p>
   </div>

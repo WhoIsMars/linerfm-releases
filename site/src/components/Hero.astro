@@ -1,4 +1,5 @@
 ---
+import { messages, type Locale } from "../i18n";
 // Il primo schermo (24/10/2026, sul modello di iBaila): la promessa, una riga, il pulsante che
 // scarica la build di questo computer, la riga "No account. 10€ once, no subscription." e i profili;
 // accanto, la ripresa vera del desktop che diventa la canzone (telefono dell'owner, ph8700).
@@ -7,6 +8,9 @@ import { CHECKOUT_URL, SOCIAL_LINKS } from "../config/links";
 import AmbientVideo from "./AmbientVideo.astro";
 import LitFrame from "./LitFrame.astro";
 import DownloadButton from "./DownloadButton.tsx";
+interface Props { locale?: Locale }
+const { locale = "en" } = Astro.props;
+const copy = messages(locale);
 
 ---
 {/* Seconda passata (24/10): dietro, i solchi di un vinile che respirano e due aloni nei colori della
@@ -20,23 +24,19 @@ import DownloadButton from "./DownloadButton.tsx";
   </div>
   <div class="relative max-w-[1240px] w-full mx-auto px-5 sm:px-6 grid lg:grid-cols-[1.15fr_1fr] gap-14 lg:gap-16 items-center">
     <div class="text-center lg:text-left" data-hero-copy>
-      <h1 id="hero-title" class="t-display mx-auto lg:mx-0 max-w-[12ch]" data-words data-words-now>Your desktop plays <span class="text-halo">the song you're on.</span></h1>
-      <p class="t-lead mt-7 mx-auto lg:mx-0 max-w-[40ch]" data-reveal style="--i:3">
-        The artwork, the Spotify Canvas or the YouTube video becomes your wallpaper, with a light around the screen.
-      </p>
+      <h1 id="hero-title" class="t-display mx-auto lg:mx-0 max-w-[12ch]" data-words data-words-now>{copy.hero.title} <span class="text-halo">{copy.hero.halo}</span></h1>
+      <p class="t-lead mt-7 mx-auto lg:mx-0 max-w-[40ch]" data-reveal style="--i:3">{copy.hero.lead}</p>
       {/* Solo su telefono: l'app non si installa li', il pulsante porta ai download. */}
-      <p class="phone-only mt-4 mx-auto max-w-sm text-fg-2 text-sm leading-snug text-pretty">
-        LinerFM runs on Mac and Windows. Open this page on your computer to install it.
-      </p>
+      <p class="phone-only mt-4 mx-auto max-w-sm text-fg-2 text-sm leading-snug text-pretty">{copy.hero.phone}</p>
       <div class="mt-9 flex flex-col items-center lg:items-start gap-3" data-reveal style="--i:4">
-        <div class="desktop-only hero-dl"><DownloadButton compact client:load /></div>
-        <a href="#download" class="phone-only btn-primary font-semibold text-base px-7 py-3.5 rounded-full">Download</a>
-        <p class="text-[0.9375rem] font-medium text-fg">No account. 10€ once, no subscription.</p>
+        <div class="desktop-only hero-dl"><DownloadButton labels={locale === "en" ? undefined : copy.installer} downloadLabel={copy.nav.download} compact client:load /></div>
+        <a href="#download" class="phone-only btn-primary font-semibold text-base px-7 py-3.5 rounded-full">{copy.nav.download}</a>
+        <p class="text-[0.9375rem] font-medium text-fg">{copy.hero.offer}</p>
         <p class="text-sm text-fg-3">
-          Sure already? <a href={CHECKOUT_URL} class="lemonsqueezy-button text-fg-2 underline underline-offset-4 hover:text-fg">Buy · 10€</a>
+          {copy.hero.ready} <a href={CHECKOUT_URL} class="lemonsqueezy-button text-fg-2 underline underline-offset-4 hover:text-fg">{copy.nav.buy}</a>
         </p>
       </div>
-      <p class="mt-8 text-xs text-fg-3" data-reveal style="--i:5">Spotify, Apple Music, YouTube Music and SoundCloud · Mac and Windows</p>
+      <p class="mt-8 text-xs text-fg-3" data-reveal style="--i:5">{copy.hero.platforms}</p>
       {/* I profili: chi arriva da un reel cerca la community e il resto dei video (23/10). */}
       <p class="mt-2 text-xs text-fg-3 flex flex-wrap justify-center lg:justify-start gap-x-4 gap-y-1" data-reveal style="--i:5">
         {SOCIAL_LINKS.map((s) => <a href={s.href} data-discord={s.name === "Discord" ? "hero" : undefined} class="underline underline-offset-4 hover:text-fg" rel="me">{s.name}</a>)}
@@ -48,10 +48,11 @@ import DownloadButton from "./DownloadButton.tsx";
       <AmbientVideo
         src="media/hero.mp4"
         poster="media/hero.jpg"
-        description="Filmed with a phone: a MacBook and a monitor playing HIGHEST IN THE ROOM by Travis Scott. The Spotify Canvas plays as the wallpaper of both screens, the albums slide under the clock, and a blue light runs around the laptop screen."
+        description={copy.hero.alt}
+        labels={copy.video}
       />
       </LitFrame>
-      <figcaption class="take-caption">Real footage on a Mac. The live wallpaper runs on Windows too.</figcaption>
+      <figcaption class="take-caption">{copy.hero.caption}</figcaption>
     </figure>
   </div>
 </section>

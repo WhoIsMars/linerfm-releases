@@ -1,4 +1,5 @@
 ---
+import { messages, type Locale } from "../i18n";
 // Con cosa funziona. Seconda passata (24/10/2026, sul modello di iBaila): una card per sorgente col
 // logo vero del marchio (SVG inline da `simple-icons`, versione fissata in package.json, via src/lib/brand-icons.ts), nel colore
 // del marchio, con il suo alone in alto a sinistra che si accende al passaggio del mouse; sotto, Mac
@@ -8,30 +9,35 @@
 // SoundCloud suonano in Chrome. Sotto, la prova gratuita detta una seconda volta.
 import { BRAND } from "../lib/brand-icons";
 
+interface Props { locale?: Locale }
+const { locale = "en" } = Astro.props;
+const copy = messages(locale);
+
 const sources = [
-  { name: "Spotify", where: "The app", icon: BRAND.spotify },
-  { name: "Apple Music", where: "The Music app, on a Mac", icon: BRAND.applemusic },
-  { name: "YouTube Music", where: "In Chrome", icon: BRAND.youtubemusic },
-  { name: "SoundCloud", where: "In Chrome", icon: BRAND.soundcloud },
+  { name: "Spotify", where: copy.works.spotify, icon: BRAND.spotify },
+  { name: "Apple Music", where: copy.works.apple, icon: BRAND.applemusic },
+  { name: "YouTube Music", where: copy.works.chrome, icon: BRAND.youtubemusic },
+  { name: "SoundCloud", where: copy.works.chrome, icon: BRAND.soundcloud },
 ];
 const WINDOWS = "M3 5.2 10.4 4.2v7.1H3V5.2Zm8.3-1.1L21 2.8v8.5h-9.7V4.1ZM3 12.7h7.4v7.1L3 18.8v-6.1Zm8.3 0H21v8.5l-9.7-1.3v-7.2Z";
 const systems = [
-  { name: "Mac", where: "macOS 11 or later, Apple Silicon and Intel", path: BRAND.apple.path },
-  { name: "Windows", where: "Windows 10 and 11, 64-bit", path: WINDOWS },
+  { name: "Mac", where: copy.works.mac, path: BRAND.apple.path },
+  { name: "Windows", where: copy.works.windows, path: WINDOWS },
 ];
+
 ---
 <section id="works-with" class="section" aria-labelledby="works-title">
   <div class="max-w-[1240px] w-full mx-auto px-5 sm:px-6">
-    <p class="eyebrow" data-reveal>Works with</p>
-    <h2 id="works-title" class="t-section mt-5 max-w-[16ch]" data-words>Works with the app <span class="text-halo">you already use.</span></h2>
-    <p class="t-lead mt-6 max-w-[46ch]" data-reveal style="--i:1">Pick your source once and the whole app follows it.</p>
+    <p class="eyebrow" data-reveal>{copy.works.label}</p>
+    <h2 id="works-title" class="t-section mt-5 max-w-[16ch]" data-words>{copy.works.title} <span class="text-halo">{copy.works.halo}</span></h2>
+    <p class="t-lead mt-6 max-w-[46ch]" data-reveal style="--i:1">{copy.works.lead}</p>
 
     <ul class="mt-14 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
       {sources.map((s, i) => (
         <li class="brand-card" style={`--brand:#${s.icon.hex};--i:${i}`} data-reveal>
           <span class="brand-card__glow" aria-hidden="true"></span>
           <span class="brand-card__logo">
-            <svg viewBox="0 0 24 24" width="28" height="28" role="img" aria-label={`${s.name} logo`} fill="currentColor"><path d={s.icon.path} /></svg>
+            <svg viewBox="0 0 24 24" width="28" height="28" role="img" aria-label={copy.works.logo.replace("{brand}", s.name)} fill="currentColor"><path d={s.icon.path} /></svg>
           </span>
           <h3 class="mt-6 text-lg sm:text-xl font-semibold tracking-[-0.02em]">{s.name}</h3>
           <p class="mt-1.5 text-[0.8125rem] text-fg-3">{s.where}</p>
@@ -42,7 +48,7 @@ const systems = [
       {systems.map((o, i) => (
         <li class="brand-card brand-card--row" style={`--brand:#e8eaf0;--i:${i + 4}`} data-reveal>
           <span class="brand-card__logo">
-            <svg viewBox="0 0 24 24" width="26" height="26" role="img" aria-label={`${o.name} logo`} fill="currentColor"><path d={o.path} /></svg>
+            <svg viewBox="0 0 24 24" width="26" height="26" role="img" aria-label={copy.works.logo.replace("{brand}", o.name)} fill="currentColor"><path d={o.path} /></svg>
           </span>
           <div>
             <h3 class="text-lg sm:text-xl font-semibold tracking-[-0.02em]">{o.name}</h3>
@@ -53,8 +59,8 @@ const systems = [
     </ul>
 
     <p class="mt-10 text-fg-2" data-reveal>
-      Got one of these? <span class="text-fg font-medium">10€ once, no subscription.</span>
-      <a href="#download" class="ml-1 underline underline-offset-4 hover:text-fg">Get the download</a>
+      {copy.works.question} <span class="text-fg font-medium">{copy.works.offer}</span>
+      <a href="#download" class="ml-1 underline underline-offset-4 hover:text-fg">{copy.works.get}</a>
     </p>
   </div>
 </section>

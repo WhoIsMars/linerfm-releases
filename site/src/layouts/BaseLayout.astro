@@ -3,15 +3,30 @@ import "../styles/global.css";
 import ConsentBanner from "../components/ConsentBanner.astro";
 import { isMobileUA } from "../lib/device";
 import { SITE_VERIFICATION } from "../config/links";
+import { localizedPath, locales, messages, type Locale, type LocalizedPage } from "../i18n";
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  noindex?: boolean;
+  locale?: Locale;
+  localizedPage?: LocalizedPage;
+}
+const { locale = "en", localizedPage } = Astro.props;
+const copy = messages(locale);
 const {
-  title = "LinerFM, the Liner music app: Spotify widget and live lyrics for Mac and Windows",
-  description = "A notch player, live lyrics, a live desktop, a widget that matches every album and AI playlists for Spotify, Apple Music and YouTube Music. Live desktop on Mac and Windows. 10€ once, no subscription, no free trial.",
+  title = copy.meta.title,
+  description = copy.meta.description,
   ogImage = "/og.jpg",
   noindex = false,
 } = Astro.props;
 // Normalize base so it always ends with "/"
 const base = (import.meta.env.BASE_URL as string).replace(/\/?$/, "/");
-const canonical = new URL(Astro.url.pathname, Astro.site ?? "http://localhost").href;
+const site = Astro.site ?? Astro.url.origin;
+const home = localizedPath(base, locale);
+const hasAlternates = localizedPage !== undefined;
+const canonical = new URL(hasAlternates ? localizedPath(base, locale, localizedPage) : Astro.url.pathname, site).href;
 // Structured data so a search for "LinerFM" can show it as an app, with system and price.
 const appLd = JSON.stringify({
   "@context": "https://schema.org",
@@ -20,7 +35,8 @@ const appLd = JSON.stringify({
   operatingSystem: "macOS, Windows",
   applicationCategory: "MultimediaApplication",
   description,
-  url: new URL(base, Astro.site ?? "http://localhost").href,
+  url: new URL(home, site).href,
+  inLanguage: locale,
   offers: { "@type": "Offer", price: "10.00", priceCurrency: "EUR" },
 });
 // Before the first paint, so an iPad in landscape gets the phone line without a jump:
@@ -29,7 +45,7 @@ const uaScript = `document.documentElement.classList.toggle("ua-mobile",(${isMob
 const og = new URL(`${base}${ogImage.replace(/^\//, "")}`, Astro.site ?? "http://localhost").href;
 ---
 <!doctype html>
-<html lang="en">
+<html lang={locale}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -42,6 +58,10 @@ const og = new URL(`${base}${ogImage.replace(/^\//, "")}`, Astro.site ?? "http:/
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonical} />
+    {hasAlternates && locales.map((code) => (
+      <link rel="alternate" hreflang={code} href={new URL(localizedPath(base, code, localizedPage), site).href} />
+    ))}
+    {hasAlternates && <link rel="alternate" hreflang="x-default" href={new URL(localizedPath(base, "en", localizedPage), site).href} />}
     {SITE_VERIFICATION.bing && <meta name="msvalidate.01" content={SITE_VERIFICATION.bing} />}
     {SITE_VERIFICATION.yandex && <meta name="yandex-verification" content={SITE_VERIFICATION.yandex} />}
     <meta property="og:type" content="website" />
@@ -59,7 +79,7 @@ const og = new URL(`${base}${ogImage.replace(/^\//, "")}`, Astro.site ?? "http:/
     <script is:inline>function loadScript(a){var b=document.getElementsByTagName("head")[0],c=document.createElement("script");c.type="text/javascript",c.src="https://tracker.metricool.com/resources/be.js",c.onreadystatechange=a,c.onload=a,b.appendChild(c)}loadScript(function(){beTracker.t({hash:"a870b2b3705cba7bc947b520ecc38ca9"})});</script>
   </head>
   <body>
-    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <a class="skip-link" href="#main-content">{copy.nav.skip}</a>
     <slot />
     <script>
       import { track, rememberedSrc, rememberedSid, checkoutAttribution } from "../lib/stats";
@@ -96,6 +116,6 @@ const og = new URL(`${base}${ogImage.replace(/^\//, "")}`, Astro.site ?? "http:/
         if (a) track("discord", a.dataset.discord);
       }, true);
     </script>
-    <ConsentBanner />
+    <ConsentBanner locale={locale} />
   </body>
 </html>

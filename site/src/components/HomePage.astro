@@ -1,0 +1,53 @@
+---
+// La home (24/10/2026, sul modello di aestheticmac.com/ibaila, richiesta dell'owner). Seconda passata:
+// sezioni a ritmo regolare invece dello scatto a schermo intero, scorrimento morbido (Lenis), titoli
+// parola per parola, ogni media nella cornice con la luce ai bordi. Le sezioni delle feature vengono da
+// src/data/home.ts; il movimento sta in src/scripts/motion.ts.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Nav from "./Nav.astro";
+import Hero from "./Hero.astro";
+import WorksWith from "./WorksWith.astro";
+import FeatureScreen from "./FeatureScreen.astro";
+import Pricing from "./Pricing.astro";
+import Community from "./Community.astro";
+import Faq from "./Faq.astro";
+import Download from "./Download.astro";
+import Footer from "./Footer.astro";
+import { localizedFeatureScreens, ALSO, listJoin } from "../data/home";
+import { messages, type Locale } from "../i18n";
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const copy = messages(locale);
+
+const shown = localizedFeatureScreens(copy).filter((s) => s.media);
+// Le riprese verticali si alternano a destra e a sinistra fra loro; le catture larghe stanno sotto il testo.
+const phones = shown.filter((s) => s.media?.kind !== "screen").map((s) => s.id);
+---
+<BaseLayout locale={locale} localizedPage="">
+  <div id="torch" aria-hidden="true"></div>
+  <Nav locale={locale} languagePage="" />
+  <main id="main-content">
+    <Hero locale={locale} />
+    <WorksWith locale={locale} />
+    {shown.map((screen, i) => (
+      <FeatureScreen locale={locale} screen={screen} flip={phones.indexOf(screen.id) % 2 === 1}>
+        {i === shown.length - 1 && (
+          <p class="mt-8 text-sm text-fg-3 leading-relaxed max-w-[44ch]" data-reveal style="--i:7">
+            <span class="text-fg-2 font-medium">{copy.feature.also}</span> {locale === "en" ? listJoin(ALSO) : new Intl.ListFormat(locale).format(Object.values(copy.also))}.
+          </p>
+        )}
+      </FeatureScreen>
+    ))}
+    <Pricing locale={locale} />
+    <Community locale={locale} />
+
+    <Faq locale={locale} />
+    <Download locale={locale} />
+  </main>
+  <Footer locale={locale} />
+</BaseLayout>
+
+<script>
+  import "../scripts/motion";
+</script>
