@@ -1,4 +1,5 @@
 ---
+import { messages, type Locale } from "../i18n";
 import { CHECKOUT_URL, DISCORD_URL } from "../config/links";
 // "No account. Pay once." (24/10/2026, owner: iBaila lo dice e noi no). A sinistra le due promesse
 // in grande, a destra la scheda del prezzo con le quattro righe di sempre, la prima riga dice che non c'e' prova.
@@ -7,24 +8,27 @@ import { CHECKOUT_URL, DISCORD_URL } from "../config/links";
 // la cronologia d'ascolto resta sul computer, salvo le clip per i testi mancanti; "no telemetry" tolto con la 1.2.8, che manda i dati d'uso), FAQ "free" (nessun livello gratuito), EULA (un computer alla volta).
 // Le due righe sotto il pulsante sono fg-2: sulla luce della copertina fg-3 scendeva a ~4,5:1.
 // Stripe (Managed Payments) e' il Merchant of Record (privacy.astro), quindi le tasse le gestisce lui.
-const perks = [
-  "No free trial: buy it, download it, and every feature works from the first day. Want a look first? Watch it on TikTok and Instagram, or ask in Discord.",
-  "10€ once, no subscription. Minor updates included forever.",
-  "One computer at a time, Mac or Windows. Move your license anytime.",
-  "Runs on your computer: no account, and your listening history stays there.",
-];
 const base = (import.meta.env.BASE_URL as string).replace(/\/?$/, "/");
+interface Props { locale?: Locale }
+const { locale = "en" } = Astro.props;
+const copy = messages(locale);
+const { lead, maker, refunds, perkTrial, perkUpdates, perkLicense, perkHistory } = copy.pricing;
+const [leadStart, leadEnd] = lead.split("{link}");
+const [makerStart, makerEnd] = maker.split("{link}");
+const [refundsStart, refundsEnd] = refunds.split("{link}");
+const perks = [perkTrial, perkUpdates, perkLicense, perkHistory];
+
 ---
 <section id="pricing" class="section" aria-labelledby="pricing-title">
   <div class="max-w-[1240px] w-full mx-auto px-5 sm:px-6 grid lg:grid-cols-2 gap-14 lg:gap-20 items-center">
     <div class="text-center lg:text-left">
-      <p class="eyebrow" data-reveal>Pricing</p>
-      <h2 id="pricing-title" class="t-section mt-5 mx-auto lg:mx-0 max-w-[11ch]" data-words>No account. <span class="text-halo">Pay once.</span></h2>
+      <p class="eyebrow" data-reveal>{copy.pricing.label}</p>
+      <h2 id="pricing-title" class="t-section mt-5 mx-auto lg:mx-0 max-w-[11ch]" data-words>{copy.pricing.title} <span class="text-halo">{copy.pricing.halo}</span></h2>
       <p class="t-lead mt-6 mx-auto lg:mx-0 max-w-[38ch]" data-reveal style="--i:1">
-        No LinerFM account, no subscription, and your listening history stays on your computer, apart from <a href={`${base}privacy/#lyrics-from-audio`} class="underline underline-offset-4 hover:text-fg">audio clips for missing lyrics</a>, which you can turn off. You pay 10€ once and LinerFM is yours, on Mac or Windows.
+        {leadStart}<a href={`${base}privacy/#lyrics-from-audio`} hreflang="en" class="underline underline-offset-4 hover:text-fg">{copy.pricing.clips}{locale !== "en" && ` (${copy.nav.english})`}</a>{leadEnd}
       </p>
       <p class="mt-6 text-sm text-fg-3 max-w-[40ch] mx-auto lg:mx-0" data-reveal style="--i:2">
-        Made by one person. Questions go to <a href={DISCORD_URL} data-discord="pricing" class="underline underline-offset-4 hover:text-fg">Discord</a>, and I answer them.
+        {makerStart}<a href={DISCORD_URL} data-discord="pricing" class="underline underline-offset-4 hover:text-fg">Discord</a>{makerEnd}
       </p>
     </div>
 
@@ -38,12 +42,12 @@ const base = (import.meta.env.BASE_URL as string).replace(/\/?$/, "/");
         <img src={`${base}icon-512.png`} alt="" width="44" height="44" class="w-11 h-11" loading="lazy" />
         <div>
           <p class="font-semibold">LinerFM</p>
-          <p class="text-xs text-fg-3">for Mac and Windows</p>
+          <p class="text-xs text-fg-3">{copy.pricing.platforms}</p>
         </div>
       </div>
       <div class="mt-7 flex items-baseline gap-2">
-        <span class="text-7xl font-extrabold tracking-[-0.05em] tabular-nums">10€</span>
-        <span class="text-fg-3 leading-tight">once.<br />No subscription.</span>
+        <span class="text-7xl font-extrabold tracking-[-0.05em] tabular-nums">{copy.pricing.price}</span>
+        <span class="text-fg-3 leading-tight">{copy.pricing.once}<br />{copy.pricing.subscription}</span>
       </div>
       <ul class="mt-7 space-y-3">
         {perks.map((p) => (
@@ -53,10 +57,10 @@ const base = (import.meta.env.BASE_URL as string).replace(/\/?$/, "/");
           </li>
         ))}
       </ul>
-      <a href={CHECKOUT_URL} class="lemonsqueezy-button btn-primary mt-8 block text-center font-semibold px-6 py-3.5 rounded-full">Buy LinerFM · 10€</a>
-      <p class="mt-4 text-center text-xs text-fg-2">Secure checkout by Stripe, taxes handled for you.</p>
-      <p class="mt-1 text-center text-xs text-fg-2">A license is required: there is no free tier.</p>
-      <p class="mt-1 text-center text-xs text-fg-2">All purchases are final, no refunds. <a href={`${base}eula/`} class="underline underline-offset-4 hover:text-fg">Full terms (EULA)</a>.</p>
+      <a href={CHECKOUT_URL} class="lemonsqueezy-button btn-primary mt-8 block text-center font-semibold px-6 py-3.5 rounded-full">{copy.pricing.buy}</a>
+      <p class="mt-4 text-center text-xs text-fg-2">{copy.pricing.checkout}</p>
+      <p class="mt-1 text-center text-xs text-fg-2">{copy.pricing.paid}</p>
+      <p class="mt-1 text-center text-xs text-fg-2">{refundsStart}<a href={`${base}eula/`} hreflang="en" class="underline underline-offset-4 hover:text-fg">{copy.pricing.terms}{locale !== "en" && ` (${copy.nav.english})`}</a>{refundsEnd}</p>
       </div>
     </div>
   </div>

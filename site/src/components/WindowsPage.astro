@@ -1,0 +1,84 @@
+---
+// Pagina per chi cerca "spotify widget windows" o "lyrics on desktop windows": ogni frase
+// viene dalla card "windows" di linerfm/docs/product-surface.json (1.1.0). Dalla 1.1.0
+// Windows ha anche screensaver, HUD del volume, desktop dal vivo e la striscia in alto.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Nav from "./Nav.astro";
+import AmbientVideo from "./AmbientVideo.astro";
+import DownloadButton from "./DownloadButton.tsx";
+import Footer from "./Footer.astro";
+import { CHECKOUT_URL } from "../config/links";
+import { localizedPath, messages, type Locale } from "../i18n";
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const copy = messages(locale);
+
+const base = (import.meta.env.BASE_URL as string).replace(/\/?$/, "/");
+const home = localizedPath(base, locale);
+const features = (["widget", "lyrics", "search", "stats", "ai", "bar", "desktop", "screensaver", "updates"] as const)
+  .map((id) => ({ t: copy.windows[`${id}Title`], d: copy.windows[id] }));
+const faq = (["compat", "warning", "sources", "mac", "deps", "price"] as const)
+  .map((id) => ({ q: copy.windows[`${id}Q`], a: copy.windows[`${id}A`] }));
+const faqLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+});
+---
+<BaseLayout
+  locale={locale}
+  localizedPage="windows/"
+  title={copy.windows.title}
+  description={copy.windows.description}
+>
+  <script type="application/ld+json" set:html={faqLd} />
+  <Nav locale={locale} languagePage="windows/" />
+  <main id="main-content">
+    <section class="max-w-5xl mx-auto px-5 pt-16 pb-10 grid md:grid-cols-2 gap-10 items-center">
+      <div>
+        <p class="text-sm text-fg-3">{copy.footer.windows}</p>
+        <h1 class="mt-2 text-4xl md:text-5xl font-semibold tracking-[-0.03em]">{copy.windows.heading}</h1>
+        <p class="mt-5 text-lg text-fg-2">{copy.windows.lead}</p>
+        <div class="mt-8">
+          <DownloadButton labels={locale === "en" ? undefined : copy.installer} downloadLabel={copy.nav.download} client:load preferWindows />
+        </div>
+        <p class="mt-3 text-xs text-fg-3">{copy.windows.offer} <a href={CHECKOUT_URL} class="lemonsqueezy-button underline hover:text-fg">{copy.windows.buy}</a>.</p>
+      </div>
+      <AmbientVideo
+        src="video/clip-windows.mp4"
+        webm="video/clip-windows.webm"
+        poster="video/clip-windows.jpg"
+        description={copy.windows.alt}
+        labels={copy.video}
+        maxWidth="460px"
+      />
+    </section>
+
+    <section class="max-w-5xl mx-auto px-5 py-12">
+      <h2 class="text-2xl font-semibold tracking-[-0.02em]">{copy.windows.featuresTitle}</h2>
+      <ul class="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {features.map((f) => (
+          <li class="panel p-5">
+            <h3 class="font-semibold">{f.t}</h3>
+            <p class="mt-2 text-sm text-fg-3">{f.d}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-6 text-sm text-fg-3">{copy.windows.summary} <a href={home} class="underline hover:text-fg">{copy.windows.seeAll}</a>.</p>
+    </section>
+
+    <section class="max-w-3xl mx-auto px-5 py-12">
+      <h2 class="text-2xl font-semibold tracking-[-0.02em]">{copy.windows.questions}</h2>
+      <dl class="mt-6 space-y-5">
+        {faq.map((f) => (
+          <div class="panel p-5">
+            <dt class="font-semibold">{f.q}</dt>
+            <dd class="mt-2 text-sm text-fg-3">{f.a}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  </main>
+  <Footer locale={locale} />
+</BaseLayout>

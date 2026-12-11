@@ -1,4 +1,5 @@
 ---
+import { messages, type Locale } from "../i18n";
 import { DISCORD_URL } from "../config/links";
 // Prima le obiezioni che fermano un download (sicurezza, avvisi, prova, rimborsi), poi il resto.
 // 23/10 (confronto con iBaila): le paure che fermano un download (microfono, permessi, consumo) hanno
@@ -16,36 +17,28 @@ import { DISCORD_URL } from "../config/links";
 // 24/10/2026: la home a schermi tiene le sei domande che fermano un download; il resto (prova, rimborsi,
 // computer, sorgenti, dati) sta gia' in pagina o nelle pagine di appoggio.
 // L'id va nell'evento faq_open (BaseLayout): dice quale domanda apre chi non scarica. Max 20 caratteri.
-const faqs = [
-  { id: "safe", q: "Is this safe and legal?", a: "LinerFM runs on your computer and uses your own keys and your own sessions. It is not affiliated with Spotify, Apple, Google or SoundCloud. Our server checks your license (or a trial started before 19 November 2026) and writes lyrics no archive has, and the privacy policy lists what it receives and keeps." },
-  { id: "warning-mac", q: "Why does macOS show a security warning?", a: "The app isn't notarized by Apple yet (it's a solo project). It's signed with my own self-signed certificate, not an Apple one; the install steps are right below. Notarization is planned." },
-  { id: "warning-windows", q: "Why does Windows show a SmartScreen warning?", a: "Only the .exe installer shows it: it isn't code signed yet (it's a solo project). Click \"More info\", then \"Run anyway\". The Microsoft Store version is signed by Microsoft and installs with no warning." },
-  { id: "microphone", q: "Does it use my microphone or record anything?", a: "No. LinerFM never asks for the microphone. The only sound it can listen to is the output of Spotify (or Music, on a Mac), and only while the glow around your screen edge is on with Reacts to music switched on. It turns that sound into two numbers, bass and mids, kept in memory. Nothing is recorded, saved or sent." },
-  { id: "permissions", q: "Which permissions does it ask for?", a: "On a Mac you may see three. Automation, so it can read the current track and control Spotify or Music. Audio, only if you turn on Reacts to music for the screen-edge glow (macOS 14.2 or later): it lets LinerFM listen to the player and nothing else. Accessibility, only if you turn on the Volume HUD, which is off by default, so it can replace the macOS volume overlay." },
-  // numeri da docs/product/CONSUMI-2026-11-22.md nel repo dell'app, tabella "Dopo i due interventi
-  // del 26/11" (build 0ba35eb, solo widget con musica, 605 s). Windows: sezione 3, solo app bloccata dalla licenza.
-  { id: "power", q: "Will it slow my computer down or use my battery?", a: "Measured on a MacBook Pro M4 with 16 GB on 26 November 2026, 10 minutes of music with only the widget open: 5.86% of one CPU core and 467 to 535 MB of memory, counting the app, its web views and its helper. The notch and the live desktop use more. Battery life and Windows are not measured yet. With Low Power Mode on a Mac, or Energy saver on Windows, the live desktop shows the still cover instead of video. The listening for the glow stops when you pause. The live desktop is one switch in Settings, Desktop background, and the rest of LinerFM keeps working without it." },
-  // Dal 19/11/2026 niente prova per i computer nuovi (1.7.2): la prova a gradini 3+2+2 (1.5.0) e' tolta.
-  // L'id "trial" resta stabile per eventuali link esterni.
-  { id: "trial", q: "Is there a free trial?", a: "No. LinerFM is 10€ once: you buy it, download it and it works, on Mac and Windows. Not sure? Watch it running on our TikTok and Instagram, or ask in Discord." },
-  { id: "refunds", q: "Can I get a refund?", a: "No. All purchases are final and there are no refunds. If the app gives you trouble, write to us in Discord or at hello@linerfm.xyz and we help you get it working. Full terms on the License (EULA) page." },
-];
+interface Props { locale?: Locale }
+const { locale = "en" } = Astro.props;
+const copy = messages(locale);
+const [contactStart, contactEnd] = copy.faq.contact.split("{link}");
+const faqIds = ["safe", "warning-mac", "warning-windows", "microphone", "permissions", "power", "trial", "refunds"] as const;
+
 ---
 <section id="faq" class="section" aria-labelledby="faq-title">
   <div class="max-w-[1240px] w-full mx-auto px-5 sm:px-6 grid md:grid-cols-[1fr_1.5fr] gap-12 md:gap-20">
     <div class="md:sticky md:top-28 self-start">
-      <p class="eyebrow" data-reveal>FAQ</p>
-      <h2 id="faq-title" class="t-section mt-5" data-words>Questions, <span class="text-halo">answered.</span></h2>
-      <p class="mt-5 text-sm text-fg-3 leading-relaxed max-w-[34ch]" data-reveal style="--i:1">Something else on your mind? Ask on <a href={DISCORD_URL} data-discord="faq" class="underline underline-offset-2 hover:text-fg">Discord</a>. LinerFM is a solo project, so a real person answers.</p>
+      <p class="eyebrow" data-reveal>{copy.faq.label}</p>
+      <h2 id="faq-title" class="t-section mt-5" data-words>{copy.faq.title} <span class="text-halo">{copy.faq.halo}</span></h2>
+      <p class="mt-5 text-sm text-fg-3 leading-relaxed max-w-[34ch]" data-reveal style="--i:1">{contactStart}<a href={DISCORD_URL} data-discord="faq" class="underline underline-offset-2 hover:text-fg">Discord</a>{contactEnd}</p>
     </div>
     <div class="space-y-3">
-      {faqs.map((f, i) => (
-        <details id={`faq-${f.id}`} class="group faq-item" data-faq={f.id} data-reveal style={`--i:${i}`}>
+      {faqIds.map((id, i) => (
+        <details id={`faq-${id}`} class="group faq-item" data-faq={id} data-reveal style={`--i:${i}`}>
           <summary class="flex items-center justify-between gap-6 cursor-pointer list-none font-medium text-[1.0625rem] tracking-[-0.01em]">
-            {f.q}
+            {copy.faq[`${id}Q`]}
             <span class="faq-item__plus" aria-hidden="true">+</span>
           </summary>
-          <p class="mt-3 text-[0.9375rem] text-fg-3 leading-relaxed max-w-[60ch]">{f.a}</p>
+          <p class="mt-3 text-[0.9375rem] text-fg-3 leading-relaxed max-w-[60ch]">{copy.faq[`${id}A`]}</p>
         </details>
       ))}
     </div>

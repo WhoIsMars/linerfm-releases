@@ -1,9 +1,14 @@
 ---
+import { messages, type Locale } from "../i18n";
 // Banner di consenso al pixel TikTok. Il pixel NON è nell'HTML: lo inietta lo
 // script solo dopo "Accept" (holdConsent di TikTok non basterebbe, events.js
 // verrebbe scaricato comunque). Accept e Decline hanno lo stesso peso visivo.
 // Qualsiasi elemento con [data-cookie-settings] riapre il banner (privacy page).
 const base = (import.meta.env.BASE_URL as string).replace(/\/?$/, "/");
+interface Props { locale?: Locale }
+const { locale = "en" } = Astro.props;
+const copy = messages(locale);
+
 ---
 <!-- Sotto i 640 px il banner è compatto (testo breve, padding stretti) per lasciare libero
      la riga e i pulsanti sotto il titolo. Da sm in su (22/10) è una scheda nell'angolo in basso
@@ -11,26 +16,23 @@ const base = (import.meta.env.BASE_URL as string).replace(/\/?$/, "/");
 <div
   id="tt-consent"
   role="region"
-  aria-label="Cookie consent"
+  aria-label={copy.consent.label}
   hidden
   class="fixed inset-x-0 bottom-0 z-50 px-2 pb-2 sm:inset-x-auto sm:right-4 sm:bottom-4 sm:p-0 sm:max-w-[20rem]"
 >
   <div class="glass mx-auto max-w-2xl rounded-[20px] p-3 sm:p-4">
     <p class="text-xs leading-relaxed text-white/80">
       <span class="sm:hidden">
-        Can we use the TikTok pixel? It sets a cookie to measure our ads and, if you buy,
-        shares a hashed email and the total with TikTok. Your choice here doesn't change what the app sends.
+        {copy.consent.short}
       </span>
       <span class="hidden sm:inline">
-        We'd like to use the TikTok pixel to measure which ads bring people here and whether they buy.
-        It sets a cookie and, if you buy, shares a hashed email and the order total with TikTok.
-        Your choice here doesn't change what the app sends.
+        {copy.consent.long}
       </span>
-      <a href={`${base}privacy/`} class="underline underline-offset-2 text-white">Details</a>
+      <a href={`${base}privacy/`} hreflang="en" class="underline underline-offset-2 text-white">{copy.consent.details}{locale !== "en" && ` (${copy.nav.english})`}</a>
     </p>
     <div class="mt-2 sm:mt-3 flex gap-2">
-      <button type="button" data-consent="denied" class="btn-ghost flex-1 rounded-xl px-4 py-2 text-sm font-semibold">Decline</button>
-      <button type="button" data-consent="granted" class="btn-ghost flex-1 rounded-xl px-4 py-2 text-sm font-semibold">Accept</button>
+      <button type="button" data-consent="denied" class="btn-ghost flex-1 rounded-xl px-4 py-2 text-sm font-semibold">{copy.consent.decline}</button>
+      <button type="button" data-consent="granted" class="btn-ghost flex-1 rounded-xl px-4 py-2 text-sm font-semibold">{copy.consent.accept}</button>
     </div>
   </div>
 </div>

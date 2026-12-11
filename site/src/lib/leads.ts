@@ -2,6 +2,7 @@
 // They can't install a desktop app there, so they leave an email and the owner sends the
 // download link later. The address goes in a POST body to the stats worker (stats/src/lead.ts),
 // never in a URL. Same rule as the worker, so a typo is caught before the round trip.
+import { lead as english } from "../i18n/en.json";
 import { LEAD_URL } from "../config/links";
 import { clean, rememberedSrc } from "./stats";
 
@@ -17,19 +18,25 @@ export function leadPayload(o: { email: string; search: string; sessionSrc: stri
   return { e: o.email.trim().toLowerCase(), s: clean(q.get("src") ?? q.get("utm_source")) || clean(o.sessionSrc) };
 }
 
-export function leadMessage(status: number): { ok: boolean; text: string } {
-  if (status >= 200 && status < 300) return { ok: true, text: "Got it. We'll email you the download link soon. Open it on your Mac or PC." };
-  if (status === 400) return { ok: false, text: "That email doesn't look right. Check it and try again." };
-  if (status === 429) return { ok: false, text: "Too many tries. Wait a minute and send it again." };
-  return { ok: false, text: "Couldn't send it. Check your connection and try again." };
+export type LeadFeedback = Pick<typeof english, "ok" | "invalid" | "limit" | "failed">;
+
+export function leadMessage(status: number) {
+  return localizedLeadMessage(status, english);
 }
 
-export async function sendLead(email: string): Promise<{ ok: boolean; text: string }> {
+function localizedLeadMessage(status: number, labels: LeadFeedback): { ok: boolean; text: string } {
+  if (status >= 200 && status < 300) return { ok: true, text: labels.ok };
+  if (status === 400) return { ok: false, text: labels.invalid };
+  if (status === 429) return { ok: false, text: labels.limit };
+  return { ok: false, text: labels.failed };
+}
+
+export async function sendLead(email: string, labels: LeadFeedback = english): Promise<{ ok: boolean; text: string }> {
   const body = new Blob([JSON.stringify(leadPayload({ email, search: location.search, sessionSrc: rememberedSrc() }))], { type: "text/plain" });
   try {
     const res = await fetch(LEAD_URL, { method: "POST", body, credentials: "omit" });
-    return leadMessage(res.status);
+    return localizedLeadMessage(res.status, labels);
   } catch {
-    return leadMessage(0);
+    return localizedLeadMessage(0, labels);
   }
 }

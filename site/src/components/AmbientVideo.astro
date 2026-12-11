@@ -9,7 +9,10 @@
 //  - nessun avvio automatico per chi ha chiesto meno movimento al sistema.
 import { mediaSize } from "../lib/media-dimensions";
 
+import { video as english } from "../i18n/en.json";
+
 interface Props {
+  labels?: typeof english;
   src: string;
   /** Versione webm, più leggera: se c'è, il browser la sceglie prima dell'mp4. */
   webm?: string;
@@ -22,7 +25,7 @@ interface Props {
   videoClass?: string;
 }
 
-const { src, webm, poster, description, maxWidth, lazy = false, class: cls = "", videoClass = "" } = Astro.props;
+const { src, webm, poster, description, labels = english, maxWidth, lazy = false, class: cls = "", videoClass = "" } = Astro.props;
 const base = (import.meta.env.BASE_URL as string).replace(/\/?$/, "/");
 const size = mediaSize(src);
 const style = maxWidth ? `max-width:${maxWidth}` : undefined;
@@ -47,7 +50,7 @@ const url = (path: string) => `${base}${path.replace(/^\//, "")}`;
     {webm && <source src={url(webm)} type="video/webm" />}
     {webm && <source src={url(src)} type="video/mp4" />}
   </video>
-  <button type="button" class="ambient-video__toggle" data-video-toggle aria-label="Pause video">
+  <button type="button" class="ambient-video__toggle" data-video-toggle data-play={labels.play} data-pause={labels.pause} aria-label={labels.pause}>
     <span data-icon="pause">
       <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
         <rect x="3" y="2" width="4" height="12" rx="1"></rect>
@@ -76,7 +79,7 @@ const url = (path: string) => `${base}${path.replace(/^\//, "")}`;
 
     const sync = () => {
       const paused = video.paused;
-      toggle.setAttribute("aria-label", paused ? "Play video" : "Pause video");
+      toggle.setAttribute("aria-label", paused ? toggle.dataset.play! : toggle.dataset.pause!);
       pauseIcon?.toggleAttribute("hidden", paused);
       playIcon?.toggleAttribute("hidden", !paused);
     };
