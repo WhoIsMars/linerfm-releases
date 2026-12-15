@@ -1,6 +1,6 @@
 {
   "_generated": "da docs/product-surface.json nel repo linerfm — non modificare a mano, gira scripts/sync-product-surface.mjs",
-  "updated": "2026-11-26",
+  "updated": "2026-12-07",
   "cards": [
     {
       "id": "widget",
@@ -773,6 +773,175 @@
       "t": "Covers size",
       "d": "Make the covers on your desktop smaller or larger with a slider, separately for each display, including the cover in front with the Focus layout. Reset to default brings back the usual size.",
       "since": "1.9.1",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "desktop-lyrics-cascade",
+      "t": "Cascade lyrics",
+      "d": "A new look for the lyrics on your desktop: the word being sung, huge and glowing in the middle, with the words before it stacked above, smaller and fading, over the cover's colors.",
+      "since": "2.0.0",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "desktop-up-next-side",
+      "t": "Up next on either side",
+      "d": "Put the Up next list on the left or on the right of your desktop, with the covers facing the middle. With the Spine title it moves to the right by itself, so the two never overlap.",
+      "since": "2.0.0",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "desktop-lyrics-under",
+      "t": "Lyrics under the record",
+      "d": "With the Dial and Vinyl looks the record moves up and the lyrics run right under it, like the label of a turntable.",
+      "since": "2.0.0",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "desktop-punch",
+      "t": "Punch",
+      "d": "On every kick your desktop background jumps and flashes in the color of the cover.",
+      "since": "2.0.0",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "desktop-slam",
+      "t": "Slam lyrics",
+      "d": "The words of the line stack into a huge block that fills your screen, one in time with the song.",
+      "since": "2.0.0",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "desktop-warp",
+      "t": "Warp",
+      "d": "Stars fly toward you behind your music and speed up on the beat.",
+      "since": "2.0.0",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "desktop-vhs",
+      "t": "VHS",
+      "d": "A tape look over your desktop: grain, scan lines, the date in the corner and a glitch on the beat.",
+      "since": "2.0.0",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "widget-clickwheel",
+      "t": "Click wheel widget",
+      "d": "A pocket player widget: cover and track on the little screen, a round wheel to skip and pause.",
+      "since": "2.0.0",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "desktop-horizon",
+      "t": "Horizon",
+      "d": "A neon grid in the colors of the cover runs toward the horizon in time with the music.",
+      "since": "2.0.0",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "screensaver-flip",
+      "t": "Flip screen saver",
+      "d": "A giant flip clock in the colors of the cover, with the track below.",
+      "since": "2.0.0",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "desktop-orbit",
+      "t": "Orbit",
+      "d": "Light bars circle the middle of your desktop and move with the bass and the mids.",
+      "since": "2.0.0",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "widget-tv",
+      "t": "Mini TV widget",
+      "d": "A tiny tube TV on your desktop: the Canvas video or the cover on screen, scan lines and all.",
+      "since": "2.0.0",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "desktop-dust",
+      "t": "Dust lyrics",
+      "d": "When the next line comes in, the old one crumbles into dust.",
+      "since": "2.0.0",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "sound-effects",
+      "t": "Sound effects",
+      "d": "Bass boost, 8D, echo, next room and reverb on the song your player is playing. Pick one, switch it off any time.",
+      "since": "2.0.0",
+      "platforms": [
+        "mac"
+      ]
+    },
+    {
+      "id": "assistants",
+      "t": "Assistants",
+      "d": "Connect Claude or ChatGPT to LinerFM. Ask for a playlist or a look, and it shows up in LinerFM as a draft: nothing changes until you choose to save it.",
+      "since": "2.0.0",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "scenes",
+      "t": "Scenes",
+      "d": "Save the look of each screen together with a playlist, and bring the whole setup back in one click. Changed a look by mistake? Undo it.",
+      "since": "2.0.0",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "new-design-2-0",
+      "t": "A new design",
+      "d": "LinerFM 2.0 is redesigned from top to bottom: clearer Settings, a top bar to move around, and smoother movement between pages.",
+      "since": "2.0.0",
       "platforms": [
         "mac",
         "windows"
