@@ -1,10 +1,10 @@
 ---
+import DiscordMark from "./DiscordMark.astro";
 import { CHECKOUT_URL, DISCORD_URL } from "../config/links";
 import LanguageSwitcher from "./LanguageSwitcher.astro";
 import { localizedPath, messages, type Locale, type LocalizedPage } from "../i18n";
-import { FEATURE_SCREENS } from "../data/home";
-// La prima schermata pubblicata: cambia da sola quando una ripresa entra o esce da home.ts.
-const firstFeature = FEATURE_SCREENS.find((s) => s.media)?.id ?? "works-with";
+
+
 const base = (import.meta.env.BASE_URL as string).replace(/\/?$/, "/");
 interface Props { locale?: Locale; languagePage?: LocalizedPage }
 const { locale = "en", languagePage } = Astro.props;
@@ -12,23 +12,26 @@ const copy = messages(locale);
 const home = localizedPath(base, locale);
 ---
 <!-- Barra in vetro staccata dai bordi, come una toolbar: sfocatura, un filo, nessun colore
-     proprio. Una sola azione piena (la prova); Buy resta, come testo. Discord sta anche qui, a destra (23/10: "nel sito mancano i social, specialmente discord"). -->
+     proprio. Acquisto in evidenza anche sul telefono. Discord sta anche qui, a destra (23/10: "nel sito mancano i social, specialmente discord"). -->
 <header class="site-nav sticky top-3 z-40 px-3" data-nav>
-  <nav class="glass max-w-[880px] mx-auto flex items-center justify-between gap-3 pl-5 pr-1.5 h-[52px] rounded-full" aria-label={copy.nav.main}>
-    <a href={home} class="flex items-center gap-2 font-bold text-[1.0625rem] tracking-[-0.03em]" aria-label={copy.nav.home}><img src={`${base}favicon-32.png`} alt="" width="20" height="20" class="w-5 h-5" /><span class={locale !== "en" ? "hidden min-[400px]:inline" : undefined}>Liner<span class="text-green-500">FM</span></span></a>
-    <div class:list={["hidden items-center text-sm text-fg-2 nav-links", locale === "en" ? "md:flex" : "lg:flex"]}>
+  <nav class="glass max-w-[1060px] mx-auto flex items-center justify-between gap-3 pl-5 pr-1.5 h-[52px] rounded-full" aria-label={copy.nav.main}>
+    <a href={home} class="flex items-center gap-2 font-bold text-[1.0625rem] tracking-[-0.03em]" aria-label={copy.nav.home}><img src={`${base}favicon-32.png`} alt="" width="20" height="20" class="w-5 h-5" /><span class="hidden min-[450px]:inline">Liner<span class="text-green-500">FM</span></span></a>
+    <div class="hidden xl:flex items-center text-sm text-fg-2 nav-links">
       <a href={`${home}#works-with`} class="hover:text-fg">{copy.works.label}</a>
-      <a href={`${home}#${firstFeature}`} class="hover:text-fg">{copy.nav.features}</a>
+      <a href={`${home}#explore`} class="hover:text-fg">{copy.nav.features}</a>
       <a href={`${home}#pricing`} class="hover:text-fg">{copy.pricing.label}</a>
       <a href={`${home}#faq`} class="hover:text-fg">{copy.faq.label}</a>
       <a href={`${base}changelog/`} class="hover:text-fg" hreflang="en">{copy.nav.news}{locale !== "en" && ` (${copy.nav.english})`}</a>
     </div>
-    <div class="flex items-center gap-3">
+    <div class="flex items-center gap-2 sm:gap-3">
       {/* 25/10: anche da telefono ("nel Discord non entra nessuno") */}
-      <a href={DISCORD_URL} data-discord="nav" class="text-sm text-fg-2 hover:text-fg">Discord</a>
-      <a href={CHECKOUT_URL} class="lemonsqueezy-button hidden sm:inline text-sm font-semibold text-fg-2 hover:text-fg">{copy.nav.buy}</a>
+      <a href={DISCORD_URL} data-discord="nav" aria-label="Discord" class="flex items-center text-sm text-fg-2 hover:text-fg"><span class="md:hidden inline-flex"><DiscordMark /></span><span class="hidden md:inline">Discord</span></a>
+      <a href={CHECKOUT_URL} class="lemonsqueezy-button btn-primary text-sm whitespace-nowrap rounded-full px-4 py-2.5 font-semibold order-last">{copy.nav.buy}</a>
       {languagePage !== undefined && <LanguageSwitcher locale={locale} page={languagePage} />}
-      <a href={`${home}#download`} class="btn-primary text-sm font-semibold whitespace-nowrap px-4 py-2.5 rounded-full">{copy.nav.download}</a>
+      <a href={`${home}#download`} aria-label={copy.nav.download} class="flex items-center text-sm text-fg-2 hover:text-fg">
+        <svg class="sm:hidden" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+        <span class="hidden sm:inline">{copy.nav.download}</span>
+      </a>
     </div>
   </nav>
 </header>

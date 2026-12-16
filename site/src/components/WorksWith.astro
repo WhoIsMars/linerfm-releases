@@ -1,4 +1,5 @@
 ---
+import { CHECKOUT_URL } from "../config/links";
 import { messages, type Locale } from "../i18n";
 // Con cosa funziona. Seconda passata (24/10/2026, sul modello di iBaila): una card per sorgente col
 // logo vero del marchio (SVG inline da `simple-icons`, versione fissata in package.json, via src/lib/brand-icons.ts), nel colore
@@ -60,7 +61,7 @@ const systems = [
 
     <p class="mt-10 text-fg-2" data-reveal>
       {copy.works.question} <span class="text-fg font-medium">{copy.works.offer}</span>
-      <a href="#download" class="ml-1 underline underline-offset-4 hover:text-fg">{copy.works.get}</a>
+      <a href={CHECKOUT_URL} class="lemonsqueezy-button ml-1 underline underline-offset-4 hover:text-fg">{copy.nav.buy}</a>
     </p>
   </div>
 </section>

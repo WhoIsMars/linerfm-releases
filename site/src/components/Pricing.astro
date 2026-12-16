@@ -30,6 +30,11 @@ const perks = [perkTrial, perkUpdates, perkLicense, perkHistory];
       <p class="mt-6 text-sm text-fg-3 max-w-[40ch] mx-auto lg:mx-0" data-reveal style="--i:2">
         {makerStart}<a href={DISCORD_URL} data-discord="pricing" class="underline underline-offset-4 hover:text-fg">Discord</a>{makerEnd}
       </p>
+      <div class="mt-7 flex flex-wrap gap-2 justify-center lg:justify-start max-w-md mx-auto lg:mx-0">
+        {Object.entries(copy.explore.labels).map(([id,label]) => (
+          <a class="text-sm text-fg-2 border border-white/15 hover:border-white/50 hover:text-fg px-3 py-1.5 rounded-full" href={`#${id}`}>{label}</a>
+        ))}
+      </div>
     </div>
 
     {/* Il bordo che gira e l'alone dietro (price-card di iBaila): i colori delle copertine della

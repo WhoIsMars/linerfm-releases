@@ -100,13 +100,13 @@ export const FEATURE_SCREENS: FeatureScreenData[] = [
     title: english.styles.title,
     halo: english.styles.halo,
     line: english.styles.line,
-    chips: ["Drift", "Bokeh", "Halo", "Silk", "Ticker", "Spine", "Credits", "Collage"],
+    chips: ["Drift", "Bokeh", "Halo", "Silk", "Ticker", "Spine", "Credits", "Collage", "Warp", "Horizon", "Orbit", "VHS", "Punch"],
     // styles.mp4 (28/11/2026, 1.9.0): il desktop vero dell'app (desktop-harness.cjs) a schermo intero,
     // 1440x900 con scala 2, ridotto a 1728x1080. Uno stile ogni 2,5 s, da Blinding Lights a SICKO MODE a 1 s
     // di ognuno, brani e copertine veri.
     // Le copertine (Polaroid, Jewel case, Wall, Tilt, Slices) sono in covers.mp4, sezione "looks".
     cues: [{ label: "Drift", at: 0 }, { label: "Bokeh", at: 2.5 }, { label: "Halo", at: 5 }, { label: "Silk", at: 7.5 },
-      { label: "Ticker", at: 10 }, { label: "Spine", at: 12.5 }, { label: "Credits", at: 15 }, { label: "Collage", at: 17.5 }],
+      { label: "Ticker", at: 10 }, { label: "Spine", at: 12.5 }, { label: "Credits", at: 15 }, { label: "Collage", at: 17.5 }, { label: "Warp", at: 20 }, { label: "Horizon", at: 23.5 }, { label: "Orbit", at: 27 }, { label: "VHS", at: 30.5 }, { label: "Punch", at: 34.5 }],
     from: ["desktop-ambient-light", "desktop-big-title", "screensaver-desktop"],
     glow: ["#e06f4f", "#e8c25a"],
     media: {
@@ -122,7 +122,7 @@ export const FEATURE_SCREENS: FeatureScreenData[] = [
     title: english.widget.title,
     halo: english.widget.halo,
     line: english.widget.line,
-    chips: ["Glass", "Cinematic", "Minimal", "Compact", "Pill", "Receipt", "Tape", "Terminal"],
+    chips: ["Glass", "Cinematic", "Minimal", "Compact", "Pill", "Receipt", "Tape", "Terminal", "Click wheel", "Mini TV"],
     // widget.mp4 (28/11/2026, 1.9.0): gli otto temi di THEME_CHOICES (src/widget.jsx:933) che suonano
     // brani veri, resi da site-takes.cjs (take wanim) a scala 4 su sfondo trasparente e posati al centro
     // dello stesso fondale 1888x1440. Scala uniforme chiesta dall'owner: ogni look ridotto o ingrandito
@@ -132,7 +132,7 @@ export const FEATURE_SCREENS: FeatureScreenData[] = [
     // (url da /api/canvas della dev app il 28/11, video dal CDN canvaz.scdn.co).
     cues: [{ label: "Glass", at: 0 }, { label: "Cinematic", at: 3 }, { label: "Minimal", at: 6 },
       { label: "Compact", at: 9 }, { label: "Pill", at: 12 }, { label: "Receipt", at: 15 },
-      { label: "Tape", at: 18 }, { label: "Terminal", at: 21 }],
+      { label: "Tape", at: 18 }, { label: "Terminal", at: 21 }, { label: "Click wheel", at: 24 }, { label: "Mini TV", at: 28 }],
     from: ["widget", "terminal-theme", "ai-playlists", "widget-themes-1-9"],
     glow: ["#69c1ea", "#ff6b8b"],
     media: {
@@ -186,12 +186,12 @@ export const FEATURE_SCREENS: FeatureScreenData[] = [
     title: english.screensaver.title,
     halo: english.screensaver.halo,
     line: english.screensaver.line,
-    chips: ["Artwork", "Onyx", "Glass", "Vinyl", "Midnight"],
+    chips: ["Artwork", "Onyx", "Glass", "Vinyl", "Midnight", "Flip"],
     // screensaver.mp4 (24/10, sera): controlli visibili, i cinque stili cliccati sul selettore vero
     // ai tempi qui sotto, poi SICKO MODE a 7,1 s. Senza controlli gli stili differivano quasi solo
     // nella forma della copertina e l'owner non li vedeva.
     cues: [{ label: "Artwork", at: 0 }, { label: "Onyx", at: 1.6 }, { label: "Glass", at: 3.2 },
-      { label: "Vinyl", at: 4.8 }, { label: "Midnight", at: 6.4 }],
+      { label: "Vinyl", at: 4.8 }, { label: "Midnight", at: 6.4 }, { label: "Flip", at: 8.5 }],
     from: ["screensaver", "vinyl-midnight-themes", "screensaver-desktop"],
     glow: ["#ff8a3d", "#ff4f6d"],
     media: {
@@ -207,16 +207,11 @@ export const FEATURE_SCREENS: FeatureScreenData[] = [
     title: english["ai-playlists"].title,
     halo: english["ai-playlists"].halo,
     line: english["ai-playlists"].line,
-    chips: ["Create playlist", "Find playlist", "Add tracks", "Optimize", "Copy to…", "Align playlists"],
-    // ai.mp4 (25/10): le quattro funzioni dalla UI vera, una dopo l'altra. Create con una frase;
-    // Add tracks con tre titoli incollati; Find con due playlist pubbliche vere di Spotify (nome,
-    // autore, copertina e brani dall'anteprima pubblica, follower non mostrati); Optimize su
-    // "Late night drive" con brani veri e numeri d'ascolto di esempio.
-    cues: [{ label: "Create playlist", at: 0 }, { label: "Add tracks", at: 5.45 },
-      { label: "Find playlist", at: 10.35 }, { label: "Optimize", at: 15.65 },
-      // da 20,9 s (28/11/2026, 1.9.0): Align playlists e Copy to… dalla UI vera (site-takes.cjs, take sync)
-      // con playlist d'esempio e le risposte di /api/playlist-sync simulate; ridotta a 1140 di larghezza
-      { label: "Align playlists", at: 20.9 }, { label: "Copy to…", at: 29.9 }],
+    chips: ["ChatGPT", "Claude", "Create playlist", "Find playlist", "Add tracks", "Optimize", "Copy to…", "Align playlists"],
+    cues: [{ label: "ChatGPT", at: 0 }, { label: "Claude", at: 8 },
+      { label: "Create playlist", at: 16 }, { label: "Add tracks", at: 21.45 },
+      { label: "Find playlist", at: 26.35 }, { label: "Optimize", at: 31.65 },
+      { label: "Align playlists", at: 36.9 }, { label: "Copy to…", at: 45.9 }],
     from: ["ai-playlists", "discover", "curator", "track-stats", "skip-based-removals", "copy-playlists", "apple-music-library"],
     glow: ["#ff8a5c", "#b38cff"],
     media: {
@@ -243,14 +238,14 @@ export const FEATURE_SCREENS: FeatureScreenData[] = [
       caption: english.search.caption,
     },
   },
-  // ── Pronte, senza media: non vanno in pagina ──
   {
     id: "lyrics",
-    title: "The lyrics, on your desktop.",
-    line: "Synced lyrics follow whatever you play: Spotify, Apple Music, a YouTube video in your browser or a SoundCloud track.",
+    title: english.lyrics.title, line: english.lyrics.line,
+    chips: ["Cascade", "Slam", "Dust"],
+    cues: [{ label: "Cascade", at: 0 }, { label: "Slam", at: 5 }, { label: "Dust", at: 10 }],
+    glow: ["#e6bb78", "#81b2cd"],
     from: ["lyrics-every-source", "karaoke"],
-    media: null,
-    wanted: "QuickTime, 6 s: i testi sincronizzati sul desktop e sotto la notch su una canzone famosa (dal telefono: i testi veri non si rendono dalla UI per i diritti).",
+    media: { kind: "screen", video: "media/lyrics.mp4", alt: english.lyrics.alt, caption: english.lyrics.caption },
   },
   {
     id: "source",
@@ -268,7 +263,7 @@ export const ALSO = Object.values(english.also);
 /** "a, b and c" */
 export const listJoin = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
 
-const localizedIds = ["colors", "looks", "styles", "widget", "edge-light", "notch", "screensaver", "ai-playlists", "search"] as const;
+const localizedIds = ["lyrics", "colors", "looks", "styles", "widget", "edge-light", "notch", "screensaver", "ai-playlists", "search"] as const;
 
 export function localizedFeatureScreens(copy: Messages): FeatureScreenData[] {
   return FEATURE_SCREENS.map((screen) => {

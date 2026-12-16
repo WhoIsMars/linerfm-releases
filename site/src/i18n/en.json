@@ -1,22 +1,4 @@
 {
-  "gallery": {
-    "launch": "Your music, screen by screen.",
-    "intro": "Ask Claude or ChatGPT for a playlist or a look. Review the draft in LinerFM before you save it.",
-    "widget": "Two new players",
-    "colors": "16 lyric colors",
-    "lyrics": "Seven ways to follow the words",
-    "styles": "Light, motion and tape grain",
-    "screensaver": "A flip clock for your music",
-    "demo": "App previews with sample artwork and data.",
-    "notes": [
-      "Jump between pages from the new top bar.",
-      "Connect Claude in Settings.",
-      "Connect ChatGPT in Settings.",
-      "Review the tracks before saving.",
-      "A Scene recalls a playlist and the look of each display in one click.",
-      "On Mac, try Bass boost, 8D, Echo, Next room or Reverb."
-    ]
-  },
   "meta": {
     "title": "LinerFM, the Liner music app: Spotify widget and live lyrics for Mac and Windows",
     "description": "A notch player, live lyrics, a live desktop, a widget that matches every album and AI playlists for Spotify, Apple Music and YouTube Music. Live desktop on Mac and Windows. 10€ once, no subscription, no free trial."
@@ -28,7 +10,7 @@
     "language": "Language",
     "features": "Features",
     "news": "What's new",
-    "buy": "Buy · 10€",
+    "buy": "Buy · €10",
     "download": "Download",
     "english": "English"
   },
@@ -37,7 +19,7 @@
     "halo": "the song you're on.",
     "lead": "The artwork, the Spotify Canvas or the YouTube video becomes your wallpaper, with a light around the screen.",
     "phone": "LinerFM runs on Mac and Windows. Open this page on your computer to install it.",
-    "offer": "No account. 10€ once, no subscription.",
+    "offer": "No account. No subscription. All 2.x updates included.",
     "ready": "Sure already?",
     "platforms": "Spotify, Apple Music, YouTube Music and SoundCloud · Mac and Windows",
     "alt": "Filmed with a phone: a MacBook and a monitor playing HIGHEST IN THE ROOM by Travis Scott. The Spotify Canvas plays as the wallpaper of both screens, the albums slide under the clock, and a blue light runs around the laptop screen.",
@@ -66,14 +48,14 @@
     "clips": "audio clips for missing lyrics",
     "maker": "Made by one person. Questions go to {link}, and I answer them.",
     "platforms": "for Mac and Windows",
-    "price": "10€",
+    "price": "€10",
     "once": "once.",
     "subscription": "No subscription.",
-    "perkTrial": "No free trial: buy it, download it, and every feature works from the first day. Want a look first? Watch it on TikTok and Instagram, or ask in Discord.",
-    "perkUpdates": "10€ once, no subscription. Minor updates included forever.",
+    "perkTrial": "Every feature in one license, from synced lyrics to AI scenes.",
+    "perkUpdates": "All 2.x updates included.",
     "perkLicense": "One computer at a time, Mac or Windows. Move your license anytime.",
     "perkHistory": "Runs on your computer: no account, and your listening history stays there.",
-    "buy": "Buy LinerFM · 10€",
+    "buy": "Buy LinerFM · €10",
     "checkout": "Secure checkout by Stripe, taxes handled for you.",
     "paid": "A license is required: there is no free tier.",
     "refunds": "All purchases are final, no refunds. {link}.",
@@ -111,7 +93,9 @@
     "trialQ": "Is there a free trial?",
     "trialA": "No. LinerFM is 10€ once: you buy it, download it and it works, on Mac and Windows. Not sure? Watch it running on our TikTok and Instagram, or ask in Discord.",
     "refundsQ": "Can I get a refund?",
-    "refundsA": "No. All purchases are final and there are no refunds. If the app gives you trouble, write to us in Discord or at hello@linerfm.xyz and we help you get it working. Full terms on the License (EULA) page."
+    "refundsA": "No. All purchases are final and there are no refunds. If the app gives you trouble, write to us in Discord or at hello@linerfm.xyz and we help you get it working. Full terms on the License (EULA) page.",
+    "includedQ": "What does my license include?",
+    "includedA": "Every feature in one license, from synced lyrics to AI scenes. One computer at a time, Mac or Windows. Move your license anytime. All 2.x updates included."
   },
   "video": {
     "play": "Play video",
@@ -141,7 +125,8 @@
     "terminal": "Prefer the terminal? Run:",
     "windowsTitle": "First launch on Windows",
     "windowsLead": "From the Microsoft Store it installs like any other app, with no warning. With the .exe installer, SmartScreen may say it protected your PC: click “More info”, then “Run anyway”.",
-    "windowsUpdates": "It installs for your user only, no admin rights needed, and updates install on their own after that."
+    "windowsUpdates": "It installs for your user only, no admin rights needed, and updates install on their own after that.",
+    "guide": "How to install on Mac and Windows"
   },
   "installer": {
     "mac": "Download for Mac",
@@ -218,8 +203,8 @@
     "eyebrow": "Desktop and screensaver",
     "title": "Dress your screen",
     "halo": "in the song's colors.",
-    "line": "A soft light behind the cover in four styles, or the song's title large across the screen in four more. Set the screensaver to Desktop and it looks like your desktop.",
-    "alt": "The live desktop on a Mac, recorded from the app: a soft light behind the cover in four styles (Drift, Bokeh, Halo, Silk), then the song title large in four styles (Ticker, Spine, Credits, Collage), while Blinding Lights by The Weeknd changes to SICKO MODE by Travis Scott.",
+    "line": "Choose a light that moves with the beat, a wash of color or the grain of an old tape. Punch includes flashes.",
+    "alt": "Drift · Bokeh · Halo · Silk · Ticker · Spine · Credits · Collage · Warp · Horizon · Orbit · VHS · Punch",
     "caption": "Recorded from the app's own desktop pages, playing real songs."
   },
   "widget": {
@@ -227,7 +212,7 @@
     "title": "One widget,",
     "halo": "ten looks.",
     "line": "It plays the song's video on your desktop. Its menu switches the Source, picks where it plays, opens Search and the AI playlist tools.",
-    "alt": "The LinerFM widget in eight looks, playing Lucid Dreams by Juice WRLD and then SICKO MODE by Travis Scott: Glass, Cinematic, Minimal, Compact, Pill, Receipt, Tape and Terminal. Cinematic plays the Spotify Canvas video of Righteous by Juice WRLD, then Good Morning by Kanye West.",
+    "alt": "Glass · Cinematic · Minimal · Compact · Pill · Receipt · Tape · Terminal · Click wheel · Mini TV",
     "caption": "Captured from the app itself, playing real songs."
   },
   "edge-light": {
@@ -251,15 +236,15 @@
     "title": "Step away.",
     "halo": "The song stays.",
     "line": "Full screen artwork and lyrics on every display when you leave the computer, or right away with ⇧⌘S on a Mac. It changes with every song, or set it to Desktop and it looks like your desktop.",
-    "alt": "The music screensaver playing Blinding Lights by The Weeknd while its style changes from Artwork to Onyx, Glass, Vinyl and Midnight, then SICKO MODE by Travis Scott.",
+    "alt": "The music screensaver playing Blinding Lights by The Weeknd while its style changes from Artwork to Onyx, Glass, Vinyl and Midnight, then SICKO MODE by Travis Scott. Flip · Linkin Park.",
     "caption": "Captured from the app itself, playing real songs."
   },
   "ai-playlists": {
-    "eyebrow": "Playlists",
-    "title": "Playlists",
-    "halo": "from a sentence.",
-    "line": "Describe a mood and the AI picks real tracks, or optimize a playlist with the numbers of every song. Copy a playlist from Spotify to Apple Music or YouTube Music and back, or align them so they hold the same songs.",
-    "alt": "Four AI tools in the app. Create: a sentence becomes eleven real tracks. Add tracks: three pasted titles are found on Spotify and added. Find: RapCaviar and Most Necessary come up for new rap. Optimize: two often skipped songs go out and two from your history come in. Then Align playlists creates the missing playlists on Apple Music, YouTube Music and Spotify, and Copy to sends one playlist to YouTube Music.",
+    "eyebrow": "AI & scenes",
+    "title": "Built-in AI,",
+    "halo": "Claude and ChatGPT.",
+    "line": "Create a playlist in LinerFM or connect Claude or ChatGPT via MCP. Describe the music and the look of each screen. Preview the result before saving.",
+    "alt": "ChatGPT · Midnight Tide / Claude · Velvet Sky / Four AI tools in the app. Create: a sentence becomes eleven real tracks. Add tracks: three pasted titles are found on Spotify and added. Find: RapCaviar and Most Necessary come up for new rap. Optimize: two often skipped songs go out and two from your history come in. Then Align playlists creates the missing playlists on Apple Music, YouTube Music and Spotify, and Copy to sends one playlist to YouTube Music.",
     "caption": "Captured from the app itself, with sample playlists. The AI runs on your own free Groq key. Apple Music playlists on Mac."
   },
   "search": {
@@ -322,5 +307,31 @@
     "depsA": "No. LinerFM is its own app: install it, connect Spotify, and the widget is on your desktop.",
     "priceQ": "How much is it?",
     "priceA": "10 € once, no subscription, with every feature. There is no free trial: you buy it, download it and it works."
+  },
+  "explore": {
+    "labels": {
+      "looks": "Covers",
+      "styles": "Desktop effects",
+      "lyrics": "Lyrics",
+      "widget": "Widget",
+      "edge-light": "Edge light",
+      "notch": "Notch",
+      "screensaver": "Screen saver",
+      "ai-playlists": "AI & scenes",
+      "search": "Search"
+    },
+    "title": "Explore LinerFM",
+    "more": "What else is included?",
+    "sound": "Sound effects on Mac",
+    "stats": "Listening stats",
+    "colors": "Colors"
+  },
+  "lyrics": {
+    "eyebrow": "Lyrics",
+    "title": "Follow the song",
+    "halo": "word by word.",
+    "line": "Watch the words light up, stack into lines or dissolve as Adele sings.",
+    "alt": "Adele · Cascade, Slam, Dust",
+    "caption": "Captured from the app itself, playing real songs."
   }
 }

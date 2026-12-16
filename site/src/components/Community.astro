@@ -1,4 +1,5 @@
 ---
+import DiscordMark from "./DiscordMark.astro";
 import { messages, type Locale } from "../i18n";
 import { DISCORD_URL } from "../config/links";
 // 25/10, richiesta dell'owner: un motivo per entrare nel Discord, anche da telefono (nella barra il
@@ -25,6 +26,7 @@ const reasons = [
         </li>
       ))}
     </ul>
-    <a href={DISCORD_URL} data-discord="section" class="btn-primary mt-10 inline-flex items-center font-semibold px-7 py-3.5 rounded-full" data-reveal style="--i:3">{copy.community.join}</a>
+    <a href={DISCORD_URL} data-discord="section" class="btn-primary gap-3 mt-10 inline-flex items-center font-semibold px-7 py-3.5 rounded-full" data-reveal style="--i:3">
+      <DiscordMark />{copy.community.join}</a>
   </div>
 </section>

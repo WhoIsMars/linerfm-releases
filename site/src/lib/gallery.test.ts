@@ -1,12 +1,15 @@
 import { expect, it } from "vitest";
 import { existsSync } from "node:fs";
-import { galleries } from "../data/gallery";
+import { lyricColors, lyricStyles } from "../data/gallery";
+import { FEATURE_SCREENS } from "../data/home";
 
-it("ships the 2.0 previews alongside existing video cues", () => {
-  expect(galleries.widget.map(item => item.label)).toEqual(["Click wheel", "Mini TV"]);
-  expect(galleries.colors).toHaveLength(16);
-  expect(galleries.lyrics).toHaveLength(7);
-  for (const { image } of Object.values(galleries).flat()) {
-    expect(existsSync("public/media/v2/" + image + ".webp"), image).toBe(true);
+it("lists all colors and lyric styles and ships video for every demo", () => {
+  expect(new Set(lyricColors).size).toBe(16);
+  expect(new Set(lyricStyles).size).toBe(7);
+  for (const {media} of FEATURE_SCREENS) {
+    if (!media) continue;
+    expect(media.video).toMatch(/\.mp4$/);
+    expect(existsSync("public/" + media.video), media.video).toBe(true);
+    expect(existsSync("public/" + media.video!.replace(".mp4", ".jpg"))).toBe(true);
   }
 });

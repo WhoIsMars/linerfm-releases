@@ -1,22 +1,4 @@
 {
-  "gallery": {
-    "launch": "Deine Musik auf jedem Bildschirm.",
-    "intro": "Bitte Claude oder ChatGPT um eine Playlist oder einen Look. Prüfe den Entwurf vor dem Speichern in LinerFM.",
-    "widget": "Zwei neue Player",
-    "colors": "16 Textfarben",
-    "lyrics": "Sieben Ansichten für Songtexte",
-    "styles": "Licht, Bewegung und VHS",
-    "screensaver": "Eine Klappuhr zur Musik",
-    "demo": "Vorschau mit Beispielcovern und Beispieldaten.",
-    "notes": [
-      "Wechsle die Seite über die neue obere Leiste.",
-      "Verbinde Claude in den Einstellungen.",
-      "Verbinde ChatGPT in den Einstellungen.",
-      "Prüfe die Titel vor dem Speichern.",
-      "Eine Szene lädt die Playlist und den Look jedes Bildschirms mit einem Klick.",
-      "Auf dem Mac gibt es Bass boost, 8D, Echo, Next room und Reverb."
-    ]
-  },
   "meta": {
     "title": "LinerFM: Spotify-Widget und synchrone Songtexte für Mac und Windows",
     "description": "Ein Player in der Notch, synchrone Songtexte, ein animierter Desktop, ein Widget passend zum Cover und KI-Playlists für Spotify, Apple Music und YouTube Music. Für Mac und Windows. Einmalig 10 €, ohne Abo."
@@ -37,7 +19,7 @@
     "halo": "deinen aktuellen Song.",
     "lead": "Das Cover, Spotify Canvas oder YouTube-Video wird zum Hintergrund, mit einem Lichtschein am Bildschirmrand.",
     "phone": "LinerFM läuft auf Mac und Windows. Öffne diese Seite auf deinem Computer, um es zu installieren.",
-    "offer": "Kein Konto. Einmalig 10 €, ohne Abo.",
+    "offer": "Kein Konto oder Abo. Alle 2.x-Updates inklusive.",
     "ready": "Schon entschieden?",
     "platforms": "Spotify, Apple Music, YouTube Music und SoundCloud · Mac und Windows",
     "alt": "Ein MacBook und ein Monitor spielen HIGHEST IN THE ROOM von Travis Scott. Spotify Canvas füllt beide Hintergründe, die Cover gleiten unter der Uhr vorbei und der Laptop-Bildschirm leuchtet am Rand blau.",
@@ -69,8 +51,8 @@
     "price": "10 €",
     "once": "einmalig.",
     "subscription": "Ohne Abo.",
-    "perkTrial": "Kaufen, herunterladen und sofort alle Funktionen nutzen. Es gibt keine Testphase. Schau es dir auf TikTok und Instagram an oder frag auf Discord.",
-    "perkUpdates": "Einmalig 10 €, ohne Abo. Kleinere Updates sind dauerhaft enthalten.",
+    "perkTrial": "Eine Lizenz für alles, von synchronen Songtexten bis zu KI-Szenen.",
+    "perkUpdates": "Alle 2.x-Updates inklusive.",
     "perkLicense": "Ein Computer zur selben Zeit, Mac oder Windows. Du kannst die Lizenz jederzeit übertragen.",
     "perkHistory": "Läuft auf deinem Computer, ohne Konto. Dein Hörverlauf bleibt dort.",
     "buy": "LinerFM kaufen · 10 €",
@@ -111,7 +93,9 @@
     "trialQ": "Gibt es eine Testphase?",
     "trialA": "Es gibt keine Testphase. Kaufe LinerFM einmalig für 10 € und lade es für Mac oder Windows herunter. Schau es dir auf TikTok und Instagram an oder frag auf Discord.",
     "refundsQ": "Kann ich eine Erstattung bekommen?",
-    "refundsA": "Käufe sind endgültig. Erstattungen sind ausgeschlossen. Bei Problemen helfen wir auf Discord oder unter hello@linerfm.xyz. Die vollständigen Bedingungen stehen auf der Lizenzseite (EULA)."
+    "refundsA": "Käufe sind endgültig. Erstattungen sind ausgeschlossen. Bei Problemen helfen wir auf Discord oder unter hello@linerfm.xyz. Die vollständigen Bedingungen stehen auf der Lizenzseite (EULA).",
+    "includedQ": "Was enthält die Lizenz?",
+    "includedA": "Eine Lizenz für alles, von synchronen Songtexten bis zu KI-Szenen. Ein Computer zur selben Zeit, Mac oder Windows. Du kannst die Lizenz jederzeit übertragen. Alle 2.x-Updates inklusive."
   },
   "video": {
     "play": "Video abspielen",
@@ -141,7 +125,8 @@
     "terminal": "Lieber im Terminal? Führe diesen Befehl aus:",
     "windowsTitle": "Erster Start unter Windows",
     "windowsLead": "Aus dem Microsoft Store wird die App ohne Warnung installiert. Beim EXE-Installer kann SmartScreen warnen. Klicke auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“.",
-    "windowsUpdates": "Die App wird nur für dein Benutzerkonto installiert, ohne Administratorrechte. Spätere Updates werden automatisch installiert."
+    "windowsUpdates": "Die App wird nur für dein Benutzerkonto installiert, ohne Administratorrechte. Spätere Updates werden automatisch installiert.",
+    "guide": "Installation auf Mac und Windows"
   },
   "installer": {
     "mac": "Für Mac herunterladen",
@@ -218,8 +203,8 @@
     "eyebrow": "Desktop und Bildschirmschoner",
     "title": "Kleide deinen Bildschirm",
     "halo": "in die Farben des Songs.",
-    "line": "Vier Stile mit sanftem Licht hinter dem Cover und vier weitere mit großem Songtitel. Wähle „Desktop“, damit der Bildschirmschoner wie dein Desktop aussieht.",
-    "alt": "Auf dem Mac: vier Lichtstile hinter dem Cover (Drift, Bokeh, Halo, Silk) und vier Titelstile (Ticker, Spine, Credits, Collage). Blinding Lights wechselt zu SICKO MODE.",
+    "line": "Wähle Licht im Takt, Farbverläufe oder VHS-Körnung. Punch enthält Blitze.",
+    "alt": "Drift · Bokeh · Halo · Silk · Ticker · Spine · Credits · Collage · Warp · Horizon · Orbit · VHS · Punch",
     "caption": "Direkt in der Desktop-Ansicht der App mit echten Songs aufgenommen."
   },
   "widget": {
@@ -227,7 +212,7 @@
     "title": "Ein Widget,",
     "halo": "zehn Looks.",
     "line": "Es spielt das Songvideo auf deinem Desktop. Im Menü wechselst du die Quelle, wählst das Wiedergabeziel und öffnest Suche oder KI-Playlist-Tools.",
-    "alt": "Die acht Looks des LinerFM-Widgets mit Lucid Dreams und SICKO MODE. Cinematic zeigt Spotify Canvas von Righteous und Good Morning.",
+    "alt": "Glass · Cinematic · Minimal · Compact · Pill · Receipt · Tape · Terminal · Click wheel · Mini TV",
     "caption": "In der App mit echten Songs aufgenommen."
   },
   "edge-light": {
@@ -251,15 +236,15 @@
     "title": "Geh kurz weg.",
     "halo": "Die Musik bleibt.",
     "line": "Cover und Songtexte im Vollbild auf jedem Monitor, wenn du den Rechner verlässt, oder sofort mit ⇧⌘S auf dem Mac. Die Ansicht wechselt mit jedem Song. „Desktop“ übernimmt das Aussehen deines Desktops.",
-    "alt": "Der Bildschirmschoner wechselt von Blinding Lights zu SICKO MODE und zeigt Artwork, Onyx, Glass, Vinyl und Midnight.",
+    "alt": "Der Bildschirmschoner wechselt von Blinding Lights zu SICKO MODE und zeigt Artwork, Onyx, Glass, Vinyl und Midnight. Flip · Linkin Park.",
     "caption": "In der App mit echten Songs aufgenommen."
   },
   "ai-playlists": {
-    "eyebrow": "Playlists",
-    "title": "Playlists",
-    "halo": "aus einem Satz.",
-    "line": "Beschreibe eine Stimmung und die KI wählt echte Songs. Optimiere eine Playlist anhand der Titeldaten, kopiere sie zwischen Spotify, Apple Music und YouTube Music oder gleiche Playlists ab, damit sie dieselben Songs enthalten.",
-    "alt": "In der App wird aus einem Satz eine Liste mit elf Songs. Drei eingefügte Titel werden aus Spotify hinzugefügt, eine Suche findet RapCaviar und Most Necessary und die Optimierung tauscht zwei oft übersprungene Songs aus. Danach werden Playlists abgeglichen und eine wird zu YouTube Music kopiert.",
+    "eyebrow": "KI und Szenen",
+    "title": "Integrierte KI,",
+    "halo": "Claude und ChatGPT.",
+    "line": "Erstelle eine Playlist in LinerFM oder verbinde Claude oder ChatGPT über MCP. Beschreibe die Musik und den Stil für jeden Bildschirm. Probiere das Ergebnis vor dem Speichern aus.",
+    "alt": "ChatGPT · Midnight Tide / Claude · Velvet Sky / In der App wird aus einem Satz eine Liste mit elf Songs. Drei eingefügte Titel werden aus Spotify hinzugefügt, eine Suche findet RapCaviar und Most Necessary und die Optimierung tauscht zwei oft übersprungene Songs aus. Danach werden Playlists abgeglichen und eine wird zu YouTube Music kopiert.",
     "caption": "In der App mit Beispiel-Playlists aufgenommen. Die KI nutzt deinen kostenlosen Groq-Schlüssel. Apple-Music-Playlists gibt es auf dem Mac."
   },
   "search": {
@@ -322,5 +307,31 @@
     "depsA": "Nein. LinerFM ist eine eigenständige App. Installiere sie, verbinde Spotify und das Widget erscheint auf deinem Desktop.",
     "priceQ": "Wie viel kostet es?",
     "priceA": "Einmalig 10 €, ohne Abo, mit allen Funktionen. Es gibt keine Testphase. Einfach kaufen, herunterladen und nutzen."
+  },
+  "explore": {
+    "labels": {
+      "looks": "Cover",
+      "styles": "Desktop-Effekte",
+      "lyrics": "Songtexte",
+      "widget": "Widget",
+      "edge-light": "Randlicht",
+      "notch": "Notch",
+      "screensaver": "Bildschirmschoner",
+      "ai-playlists": "KI und Szenen",
+      "search": "Suche"
+    },
+    "title": "LinerFM entdecken",
+    "more": "Was ist noch enthalten?",
+    "sound": "Audioeffekte auf dem Mac",
+    "stats": "Hörstatistiken",
+    "colors": "Farben"
+  },
+  "lyrics": {
+    "eyebrow": "Songtexte",
+    "title": "Folge dem Song",
+    "halo": "Wort für Wort.",
+    "line": "Die Wörter leuchten auf, stapeln sich oder lösen sich auf, während Adele singt.",
+    "alt": "Adele · Cascade, Slam, Dust",
+    "caption": "In der App mit echten Songs aufgenommen."
   }
 }

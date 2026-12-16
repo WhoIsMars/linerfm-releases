@@ -29,12 +29,12 @@ const copy = messages(locale);
       {/* Solo su telefono: l'app non si installa li', il pulsante porta ai download. */}
       <p class="phone-only mt-4 mx-auto max-w-sm text-fg-2 text-sm leading-snug text-pretty">{copy.hero.phone}</p>
       <div class="mt-9 flex flex-col items-center lg:items-start gap-3" data-reveal style="--i:4">
-        <div class="desktop-only hero-dl"><DownloadButton labels={locale === "en" ? undefined : copy.installer} downloadLabel={copy.nav.download} compact client:load /></div>
-        <a href="#download" class="phone-only btn-primary font-semibold text-base px-7 py-3.5 rounded-full">{copy.nav.download}</a>
+        <div class="flex flex-wrap justify-center lg:justify-start items-start gap-3">
+          <a href={CHECKOUT_URL} class="lemonsqueezy-button btn-primary inline-flex items-center justify-center min-h-[70px] rounded-full font-semibold text-lg px-8">{copy.pricing.buy}</a>
+          <div class="desktop-only hero-dl"><DownloadButton labels={locale === "en" ? undefined : copy.installer} downloadLabel={copy.nav.download} compact client:load /></div>
+          <a href="#download" class="phone-only btn-ghost font-semibold px-6 py-3.5 rounded-full">{copy.nav.download}</a>
+        </div>
         <p class="text-[0.9375rem] font-medium text-fg">{copy.hero.offer}</p>
-        <p class="text-sm text-fg-3">
-          {copy.hero.ready} <a href={CHECKOUT_URL} class="lemonsqueezy-button text-fg-2 underline underline-offset-4 hover:text-fg">{copy.nav.buy}</a>
-        </p>
       </div>
       <p class="mt-8 text-xs text-fg-3" data-reveal style="--i:5">{copy.hero.platforms}</p>
       {/* I profili: chi arriva da un reel cerca la community e il resto dei video (23/10). */}
