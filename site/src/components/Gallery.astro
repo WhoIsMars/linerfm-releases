@@ -1,0 +1,49 @@
+---
+import { galleries } from "../data/gallery";
+import { messages, type Locale } from "../i18n";
+interface Props { group: keyof typeof galleries; locale: Locale }
+const { group, locale } = Astro.props;
+const copy = messages(locale).gallery;
+const items = galleries[group];
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+---
+<section class="gallery" id={`gallery-${group}`} aria-labelledby={`title-${group}`}>
+  <p class="eyebrow">LinerFM 2.0</p>
+  <h2 class="t-section mt-4" id={`title-${group}`}>{copy[group]}</h2>
+  {group === "launch" && <p class="t-lead mt-6 mx-auto max-w-[42rem]">{copy.intro}</p>}
+  <fieldset>
+    <legend class="sr-only">{copy[group]}</legend>
+    {items.map(({label, image}, i) => (
+      <div class="choice">
+        <input class="sr-only" type="radio" name={group} id={`shot-${image}`} checked={i === 0}/>
+        <label for={`shot-${image}`}>{label}</label>
+        <figure>
+          <a href={`${base}media/v2/${image}.webp`}>
+            <img src={`${base}media/v2/${image}.webp`} loading="lazy" decoding="async" alt={`${copy[group]} · ${label}`}/>
+          </a>
+          {group === "launch" && <figcaption>{copy.notes[i]}</figcaption>}
+        </figure>
+      </div>
+    ))}
+  </fieldset>
+  <small>{copy.demo}</small>
+</section>
+<style>
+  .gallery { margin: clamp(3rem,7vw,7rem) auto; padding: 0 1.25rem; max-width: 64rem; text-align:center; }
+  fieldset { display:flex; flex-wrap:wrap; justify-content:center; gap:.5rem; margin:2rem auto 1rem; min-width:0; }
+  .choice { display:contents; }
+  label { padding:.65rem 1rem; border-radius:2rem; background:#ffffff0d; border:1px solid #ffffff24; cursor:pointer; font-size:.95rem; }
+  label:hover { background:#ffffff20; }
+  input:checked + label { background:#fafafa; color:#15151a; }
+  input:focus-visible + label { outline:3px solid #80dfff; outline-offset:3px; }
+  figure { display:none; order:1; width:100%; margin-top:1rem; }
+  input:checked ~ figure { display:block; }
+  a { display:grid; grid-template: minmax(0,1fr) / minmax(0,1fr); place-items:center; width:100%; aspect-ratio:1.6; overflow:hidden; border-radius:1rem; background:radial-gradient(ellipse,#383042,#141318); }
+  img { width:100%; height:100%; object-fit:contain; min-height:0; }
+  #gallery-widget img { width:100%; height:100%; object-fit:scale-down; }
+  #gallery-widget a { aspect-ratio:2; min-height:18rem; }
+  #gallery-colors img { transform:scale(2.6); }
+  #gallery-launch a:has(img[src*="both"]), #gallery-launch a:has(img[src*="saved"]), #gallery-launch a:has(img[src*="drafts"]) { aspect-ratio:auto; padding: 2rem 1rem; }
+  figcaption { margin-top:1rem; }
+  small { color:var(--color-fg-2); }
+</style>

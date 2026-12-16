@@ -1,4 +1,22 @@
 {
+  "gallery": {
+    "launch": "Your music, screen by screen.",
+    "intro": "Ask Claude or ChatGPT for a playlist or a look. Review the draft in LinerFM before you save it.",
+    "widget": "Two new players",
+    "colors": "16 lyric colors",
+    "lyrics": "Seven ways to follow the words",
+    "styles": "Light, motion and tape grain",
+    "screensaver": "A flip clock for your music",
+    "demo": "App previews with sample artwork and data.",
+    "notes": [
+      "Jump between pages from the new top bar.",
+      "Connect Claude in Settings.",
+      "Connect ChatGPT in Settings.",
+      "Review the tracks before saving.",
+      "A Scene recalls a playlist and the look of each display in one click.",
+      "On Mac, try Bass boost, 8D, Echo, Next room or Reverb."
+    ]
+  },
   "meta": {
     "title": "LinerFM, the Liner music app: Spotify widget and live lyrics for Mac and Windows",
     "description": "A notch player, live lyrics, a live desktop, a widget that matches every album and AI playlists for Spotify, Apple Music and YouTube Music. Live desktop on Mac and Windows. 10€ once, no subscription, no free trial."
@@ -207,9 +225,9 @@
   "widget": {
     "eyebrow": "Widget",
     "title": "One widget,",
-    "halo": "eight looks.",
+    "halo": "ten looks.",
     "line": "It plays the song's video on your desktop. Its menu switches the Source, picks where it plays, opens Search and the AI playlist tools.",
-    "alt": "The LinerFM widget in its eight looks, playing Lucid Dreams by Juice WRLD and then SICKO MODE by Travis Scott: Glass, Cinematic, Minimal, Compact, Pill, Receipt, Tape and Terminal. Cinematic plays the Spotify Canvas video of Righteous by Juice WRLD, then Good Morning by Kanye West.",
+    "alt": "The LinerFM widget in eight looks, playing Lucid Dreams by Juice WRLD and then SICKO MODE by Travis Scott: Glass, Cinematic, Minimal, Compact, Pill, Receipt, Tape and Terminal. Cinematic plays the Spotify Canvas video of Righteous by Juice WRLD, then Good Morning by Kanye West.",
     "caption": "Captured from the app itself, playing real songs."
   },
   "edge-light": {

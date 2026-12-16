@@ -1,4 +1,22 @@
 {
+  "gallery": {
+    "launch": "Tu música en cada pantalla.",
+    "intro": "Pide una playlist o un estilo a Claude o ChatGPT. Revisa el borrador en LinerFM antes de guardarlo.",
+    "widget": "Dos nuevos reproductores",
+    "colors": "16 colores para las letras",
+    "lyrics": "Siete maneras de seguir la letra",
+    "styles": "Luz, movimiento y textura VHS",
+    "screensaver": "Un reloj de hojas para tu música",
+    "demo": "Vistas con portadas y datos de ejemplo.",
+    "notes": [
+      "Cambia de página desde la nueva barra superior.",
+      "Conecta Claude en Ajustes.",
+      "Conecta ChatGPT en Ajustes.",
+      "Revisa los temas antes de guardar.",
+      "Una escena recupera la playlist y el estilo de cada pantalla con un clic.",
+      "En Mac prueba Bass boost, 8D, Echo, Next room o Reverb."
+    ]
+  },
   "meta": {
     "title": "LinerFM: widget de Spotify y letras sincronizadas para Mac y Windows",
     "description": "Un reproductor en el notch, letras sincronizadas, fondos animados, un widget que sigue las portadas y listas con IA para Spotify, Apple Music y YouTube Music. Para Mac y Windows. 10 € en un solo pago."
@@ -207,7 +225,7 @@
   "widget": {
     "eyebrow": "Widget",
     "title": "Un widget,",
-    "halo": "ocho estilos.",
+    "halo": "diez estilos.",
     "line": "Reproduce el vídeo de la canción en el escritorio. Desde su menú, cambia la fuente, elige dónde reproducir, abre la búsqueda o usa las herramientas de IA para listas.",
     "alt": "Los ocho estilos del widget LinerFM con Lucid Dreams y SICKO MODE. Cinematic muestra el Canvas de Spotify de Righteous y Good Morning.",
     "caption": "Grabado en la app con canciones reales."
