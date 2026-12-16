@@ -148,8 +148,8 @@ export const FEATURE_SCREENS: FeatureScreenData[] = [
     title: english["edge-light"].title,
     halo: english["edge-light"].halo,
     line: english["edge-light"].line,
-    chips: ["Drake", "Daft Punk + Adele"],
-    cues: [{label: "Drake", at: 0}, {label: "Daft Punk + Adele", at: 5.5}],
+    chips: ["Fireflies", "Waves"],
+    cues: [{label: "Fireflies", at: 0}, {label: "Waves", at: 5.5}],
     from: ["edge-light-custom", "live-desktop"],
     // la luce gialla della ripresa
     glow: ["#ffd54a", "#ff8a5c"],

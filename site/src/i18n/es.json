@@ -19,7 +19,7 @@
     "halo": "con cada canción.",
     "lead": "La portada, el Canvas de Spotify o el vídeo de YouTube se convierte en tu fondo, con luz alrededor de la pantalla.",
     "phone": "LinerFM funciona en Mac y Windows. Abre esta página en tu ordenador para instalarlo.",
-    "offer": "Sin cuenta ni suscripción. Actualizaciones 2.x incluidas.",
+    "offer": "Sin cuenta ni suscripción. Todas las actualizaciones futuras incluidas.",
     "ready": "¿Ya lo tienes claro?",
     "platforms": "Spotify, Apple Music, YouTube Music y SoundCloud · Mac y Windows",
     "alt": "Grabación de un MacBook y un monitor mientras suena HIGHEST IN THE ROOM de Travis Scott. El Canvas de Spotify ocupa ambos fondos, las portadas se deslizan bajo el reloj y una luz azul rodea la pantalla del portátil.",
@@ -52,7 +52,7 @@
     "once": "pago único.",
     "subscription": "Sin suscripción.",
     "perkTrial": "Una licencia para todo, desde letras sincronizadas hasta escenas con IA.",
-    "perkUpdates": "Todas las actualizaciones 2.x incluidas.",
+    "perkUpdates": "Todas las actualizaciones futuras incluidas.",
     "perkLicense": "Un ordenador a la vez, Mac o Windows. Puedes transferir la licencia cuando quieras.",
     "perkHistory": "Funciona en tu ordenador, sin cuenta, y tu historial se queda allí.",
     "buy": "Comprar LinerFM · 10 €",
@@ -95,7 +95,7 @@
     "refundsQ": "¿Puedo pedir un reembolso?",
     "refundsA": "Las compras son definitivas y no se ofrecen reembolsos. Si tienes problemas con la app, escríbenos en Discord o a hello@linerfm.xyz y te ayudaremos. Las condiciones completas están en la página de la licencia (EULA).",
     "includedQ": "¿Qué incluye la licencia?",
-    "includedA": "Una licencia para todo, desde letras sincronizadas hasta escenas con IA. Un ordenador a la vez, Mac o Windows. Puedes transferir la licencia cuando quieras. Todas las actualizaciones 2.x incluidas."
+    "includedA": "Una licencia para todo, desde letras sincronizadas hasta escenas con IA. Un ordenador a la vez, Mac o Windows. Puedes transferir la licencia cuando quieras. Todas las actualizaciones futuras incluidas."
   },
   "video": {
     "play": "Reproducir vídeo",
@@ -220,7 +220,7 @@
     "title": "Una luz alrededor",
     "halo": "de tu pantalla.",
     "line": "Usa los colores de la portada o elige el tuyo. Haz que la luz siga el ritmo o se mueva como luciérnagas.",
-    "alt": "Mientras suena Fair Trade de Drake, una luz amarilla rodea la pantalla del MacBook y la portada ocupa el fondo. Dos grabaciones muestran luces doradas con Daft Punk y barras bajo la letra de Adele.",
+    "alt": "La misma canción en dos pantallas. Fireflies ilumina la pantalla superior y Waves recorre los bordes del portátil.",
     "caption": "Grabación real. Elige el color y el ancho para cada pantalla."
   },
   "notch": {
@@ -325,7 +325,7 @@
     "sound": "Efectos de sonido en Mac",
     "stats": "Estadísticas de escucha",
     "colors": "Colores",
-    "lyricOptions": "7 estilos · 16 colores y efectos",
+    "lyricOptions": "7 estilos, 16 colores y efectos, más de 100 combinaciones",
     "animations": "16 animaciones · 3 grosores · 3 intensidades"
   },
   "lyrics": {

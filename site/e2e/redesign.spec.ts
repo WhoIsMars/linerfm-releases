@@ -129,7 +129,7 @@ test.describe("at 1440x900", () => {
     await page.goto("/");
     const p = page.locator("#pricing");
     await expect(p.getByRole("heading", { level: 2 })).toHaveText("No account. Pay once.");
-    await expect(p).toContainText("Minor updates included");
+    await expect(p).toContainText("Every future update included");
     await expect(p).toContainText("Move your license");
   });
 

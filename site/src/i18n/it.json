@@ -19,7 +19,7 @@
     "halo": "la musica che ascolti.",
     "lead": "La copertina, il Canvas di Spotify o il video di YouTube diventa lo sfondo, con una luce lungo il bordo dello schermo.",
     "phone": "LinerFM funziona su Mac e Windows. Apri questa pagina sul computer per installarlo.",
-    "offer": "Nessun account o abbonamento. Aggiornamenti 2.x inclusi.",
+    "offer": "Nessun account o abbonamento. Tutti gli aggiornamenti futuri inclusi.",
     "ready": "Hai già deciso?",
     "platforms": "Spotify, Apple Music, YouTube Music e SoundCloud · Mac e Windows",
     "alt": "Ripresa di un MacBook e un monitor mentre suona HIGHEST IN THE ROOM di Travis Scott. Il Canvas di Spotify fa da sfondo su entrambi gli schermi, le copertine scorrono sotto l’orologio e una luce blu circonda lo schermo del portatile.",
@@ -52,7 +52,7 @@
     "once": "una tantum.",
     "subscription": "Senza abbonamento.",
     "perkTrial": "Una licenza per tutto, dai testi sincronizzati alle scene create con l’IA.",
-    "perkUpdates": "Tutti gli aggiornamenti 2.x inclusi.",
+    "perkUpdates": "Tutti gli aggiornamenti futuri inclusi.",
     "perkLicense": "Un computer alla volta, Mac o Windows. Puoi trasferire la licenza in qualsiasi momento.",
     "perkHistory": "Funziona sul tuo computer, senza account, e la cronologia resta lì.",
     "buy": "Acquista LinerFM · 10 €",
@@ -95,7 +95,7 @@
     "refundsQ": "Posso chiedere un rimborso?",
     "refundsA": "Gli acquisti sono definitivi e non sono previsti rimborsi. Per problemi con l’app, scrivici su Discord o a hello@linerfm.xyz e ti aiuteremo. Le condizioni complete sono nella pagina della licenza (EULA).",
     "includedQ": "Cosa include la licenza?",
-    "includedA": "Una licenza per tutto, dai testi sincronizzati alle scene create con l’IA. Un computer alla volta, Mac o Windows. Puoi trasferire la licenza in qualsiasi momento. Tutti gli aggiornamenti 2.x inclusi."
+    "includedA": "Una licenza per tutto, dai testi sincronizzati alle scene create con l’IA. Un computer alla volta, Mac o Windows. Puoi trasferire la licenza in qualsiasi momento. Tutti gli aggiornamenti futuri inclusi."
   },
   "video": {
     "play": "Riproduci video",
@@ -220,7 +220,7 @@
     "title": "Una luce intorno",
     "halo": "allo schermo.",
     "line": "Usa i colori della copertina o scegli il tuo. Fai pulsare la luce a ritmo di musica o guardala muoversi come uno sciame di lucciole.",
-    "alt": "Mentre suona Fair Trade di Drake, una luce gialla segue il bordo dello schermo del MacBook e la copertina fa da sfondo. Poi due schermi affiancati in verticale, con luci dorate su Daft Punk e barre sotto il testo di Adele.",
+    "alt": "Lo stesso brano su due schermi. Fireflies illumina il monitor in alto e Waves disegna onde sui bordi del portatile.",
     "caption": "Ripresa dal vivo. Scegli colore e larghezza per ogni schermo."
   },
   "notch": {
@@ -325,7 +325,7 @@
     "sound": "Effetti audio su Mac",
     "stats": "Statistiche di ascolto",
     "colors": "Colori",
-    "lyricOptions": "7 stili · 16 colori ed effetti",
+    "lyricOptions": "7 stili, 16 colori ed effetti, oltre 100 combinazioni",
     "animations": "16 animazioni · 3 spessori · 3 intensità"
   },
   "lyrics": {

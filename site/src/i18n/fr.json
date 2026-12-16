@@ -19,7 +19,7 @@
     "halo": "au rythme de votre musique.",
     "lead": "La pochette, le Canvas Spotify ou la vidéo YouTube devient votre fond d’écran, avec un halo autour de l’écran.",
     "phone": "LinerFM fonctionne sur Mac et Windows. Ouvrez cette page sur votre ordinateur pour l’installer.",
-    "offer": "Sans compte ni abonnement. Mises à jour 2.x incluses.",
+    "offer": "Sans compte ni abonnement. Toutes les futures mises à jour incluses.",
     "ready": "Vous avez fait votre choix ?",
     "platforms": "Spotify, Apple Music, YouTube Music et SoundCloud · Mac et Windows",
     "alt": "Un MacBook et un moniteur pendant la lecture de HIGHEST IN THE ROOM de Travis Scott. Le Canvas Spotify occupe les deux fonds d’écran, les pochettes défilent sous l’horloge et un halo bleu entoure l’écran du portable.",
@@ -52,7 +52,7 @@
     "once": "en une fois.",
     "subscription": "Sans abonnement.",
     "perkTrial": "Une licence pour tout, des paroles synchronisées aux scènes créées par IA.",
-    "perkUpdates": "Toutes les mises à jour 2.x incluses.",
+    "perkUpdates": "Toutes les futures mises à jour incluses.",
     "perkLicense": "Un ordinateur à la fois, Mac ou Windows. Transférez votre licence à tout moment.",
     "perkHistory": "Fonctionne sur votre ordinateur, sans compte, et votre historique d’écoute y reste.",
     "buy": "Acheter LinerFM · 10 €",
@@ -95,7 +95,7 @@
     "refundsQ": "Puis-je demander un remboursement ?",
     "refundsA": "Les achats sont définitifs, sans remboursement. En cas de problème avec l’app, contactez-nous sur Discord ou à hello@linerfm.xyz. Les conditions complètes figurent sur la page de licence (CLUF).",
     "includedQ": "Que comprend la licence ?",
-    "includedA": "Une licence pour tout, des paroles synchronisées aux scènes créées par IA. Un ordinateur à la fois, Mac ou Windows. Transférez votre licence à tout moment. Toutes les mises à jour 2.x incluses."
+    "includedA": "Une licence pour tout, des paroles synchronisées aux scènes créées par IA. Un ordinateur à la fois, Mac ou Windows. Transférez votre licence à tout moment. Toutes les futures mises à jour incluses."
   },
   "video": {
     "play": "Lire la vidéo",
@@ -220,7 +220,7 @@
     "title": "Un halo autour",
     "halo": "de votre écran.",
     "line": "Reprenez les couleurs de la pochette ou choisissez la vôtre. Faites pulser la lumière en rythme ou laissez-la danser comme des lucioles.",
-    "alt": "Pendant Fair Trade de Drake, un halo jaune borde l’écran du MacBook et la pochette sert de fond. Deux captures montrent des lumières dorées avec Daft Punk et des barres sous les paroles d’Adele.",
+    "alt": "Un morceau sur deux écrans. Fireflies illumine l’écran du haut et Waves dessine des vagues sur les bords du portable.",
     "caption": "Filmé en conditions réelles. Réglez la couleur et la largeur pour chaque écran."
   },
   "notch": {
@@ -325,7 +325,7 @@
     "sound": "Effets audio sur Mac",
     "stats": "Statistiques d’écoute",
     "colors": "Couleurs",
-    "lyricOptions": "7 styles · 16 couleurs et effets",
+    "lyricOptions": "7 styles, 16 couleurs et effets, plus de 100 combinaisons",
     "animations": "16 animations · 3 épaisseurs · 3 intensités"
   },
   "lyrics": {

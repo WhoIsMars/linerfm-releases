@@ -13,3 +13,9 @@ it("lists all colors and lyric styles and ships video for every demo", () => {
     expect(existsSync("public/" + media.video!.replace(".mp4", ".jpg"))).toBe(true);
   }
 });
+
+it("offers more than 100 lyric combinations and names the actual edge styles", () => {
+  expect(new Set(lyricColors).size * new Set(lyricStyles).size).toBeGreaterThan(100);
+  const lights = FEATURE_SCREENS.find(s => s.id === "edge-light");
+  expect(lights?.cues).toEqual([{label:"Fireflies",at:0},{label:"Waves",at:5.5}]);
+});

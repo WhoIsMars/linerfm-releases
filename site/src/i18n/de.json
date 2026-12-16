@@ -19,7 +19,7 @@
     "halo": "deinen aktuellen Song.",
     "lead": "Das Cover, Spotify Canvas oder YouTube-Video wird zum Hintergrund, mit einem Lichtschein am Bildschirmrand.",
     "phone": "LinerFM läuft auf Mac und Windows. Öffne diese Seite auf deinem Computer, um es zu installieren.",
-    "offer": "Kein Konto oder Abo. Alle 2.x-Updates inklusive.",
+    "offer": "Kein Konto oder Abo. Alle zukünftigen Updates inklusive.",
     "ready": "Schon entschieden?",
     "platforms": "Spotify, Apple Music, YouTube Music und SoundCloud · Mac und Windows",
     "alt": "Ein MacBook und ein Monitor spielen HIGHEST IN THE ROOM von Travis Scott. Spotify Canvas füllt beide Hintergründe, die Cover gleiten unter der Uhr vorbei und der Laptop-Bildschirm leuchtet am Rand blau.",
@@ -52,7 +52,7 @@
     "once": "einmalig.",
     "subscription": "Ohne Abo.",
     "perkTrial": "Eine Lizenz für alles, von synchronen Songtexten bis zu KI-Szenen.",
-    "perkUpdates": "Alle 2.x-Updates inklusive.",
+    "perkUpdates": "Alle zukünftigen Updates inklusive.",
     "perkLicense": "Ein Computer zur selben Zeit, Mac oder Windows. Du kannst die Lizenz jederzeit übertragen.",
     "perkHistory": "Läuft auf deinem Computer, ohne Konto. Dein Hörverlauf bleibt dort.",
     "buy": "LinerFM kaufen · 10 €",
@@ -95,7 +95,7 @@
     "refundsQ": "Kann ich eine Erstattung bekommen?",
     "refundsA": "Käufe sind endgültig. Erstattungen sind ausgeschlossen. Bei Problemen helfen wir auf Discord oder unter hello@linerfm.xyz. Die vollständigen Bedingungen stehen auf der Lizenzseite (EULA).",
     "includedQ": "Was enthält die Lizenz?",
-    "includedA": "Eine Lizenz für alles, von synchronen Songtexten bis zu KI-Szenen. Ein Computer zur selben Zeit, Mac oder Windows. Du kannst die Lizenz jederzeit übertragen. Alle 2.x-Updates inklusive."
+    "includedA": "Eine Lizenz für alles, von synchronen Songtexten bis zu KI-Szenen. Ein Computer zur selben Zeit, Mac oder Windows. Du kannst die Lizenz jederzeit übertragen. Alle zukünftigen Updates inklusive."
   },
   "video": {
     "play": "Video abspielen",
@@ -220,7 +220,7 @@
     "title": "Ein Licht um",
     "halo": "deinen Bildschirm.",
     "line": "Wähle die Coverfarben oder deine eigene Farbe. Lass das Licht im Takt pulsieren oder wie Glühwürmchen tanzen.",
-    "alt": "Während Fair Trade von Drake läuft, leuchtet der MacBook-Rand gelb und das Cover dient als Hintergrund. Zwei Aufnahmen zeigen goldene Lichter bei Daft Punk und Balken unter Adeles Songtext.",
+    "alt": "Zwei Bildschirme, ein Song. Fireflies leuchtet auf dem oberen Bildschirm und Waves bewegt sich am Rand des Laptops.",
     "caption": "Live-Aufnahme. Farbe und Breite sind pro Bildschirm einstellbar."
   },
   "notch": {
@@ -325,7 +325,7 @@
     "sound": "Audioeffekte auf dem Mac",
     "stats": "Hörstatistiken",
     "colors": "Farben",
-    "lyricOptions": "7 Stile · 16 Farben und Effekte",
+    "lyricOptions": "7 Stile, 16 Farben und Effekte, über 100 Kombinationen",
     "animations": "16 Animationen · 3 Breiten · 3 Leuchtstärken"
   },
   "lyrics": {

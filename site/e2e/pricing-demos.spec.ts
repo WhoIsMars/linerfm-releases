@@ -29,5 +29,19 @@ test("lights and search are always available and the catalog counts are real",as
   await expect(page.locator("#edge-light")).toContainText("16 animations");
   await page.locator("#pricing a[href='#edge-light']").click();
   await page.locator("#edge-light button[data-cue='5.5']").click({timeout:3000});
-  await expect(page.locator("#edge-light [aria-current=true]")).toHaveText("Daft Punk + Adele");
+  await expect(page.locator("#edge-light [aria-current=true]")).toHaveText("Waves");
+  await expect(page.locator("#edge-light button[data-cue]")).toHaveText(["Fireflies", "Waves"]);
+  await expect(page.locator("#lyrics")).toContainText("over 100 combinations");
+});
+
+test("every future update is included in all storefronts and the license", async ({page}) => {
+  await page.route("https://**/*",route=>route.abort());
+  for(const [locale, text] of Object.entries({"":"Every future update included","it/":"Tutti gli aggiornamenti futuri inclusi","fr/":"Toutes les futures mises à jour incluses","es/":"Todas las actualizaciones futuras incluidas","de/":"Alle zukünftigen Updates inklusive"})) {
+    await page.goto("/"+locale);
+    for(const id of ["#top","#pricing","#faq"]) await expect(page.locator(id)).toContainText(text);
+    await expect(page.locator("body")).not.toContainText("2.x");
+  }
+  await page.goto("/eula/");
+  await expect(page.locator("body")).toContainText("including future major versions");
+  await expect(page.locator("body")).not.toContainText("may be a separate purchase");
 });
