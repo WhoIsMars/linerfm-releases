@@ -219,8 +219,8 @@
     "eyebrow": "Luce ai bordi",
     "title": "Una luce intorno",
     "halo": "allo schermo.",
-    "line": "Nei colori della copertina o in uno a tua scelta, sottile o larga, tenue o intensa. Può seguire il ritmo.",
-    "alt": "Mentre suona Fair Trade di Drake, una luce gialla segue il bordo dello schermo del MacBook e la copertina fa da sfondo.",
+    "line": "Usa i colori della copertina o scegli il tuo. Fai pulsare la luce a ritmo di musica o guardala muoversi come uno sciame di lucciole.",
+    "alt": "Mentre suona Fair Trade di Drake, una luce gialla segue il bordo dello schermo del MacBook e la copertina fa da sfondo. Poi due schermi affiancati in verticale, con luci dorate su Daft Punk e barre sotto il testo di Adele.",
     "caption": "Ripresa dal vivo. Scegli colore e larghezza per ogni schermo."
   },
   "notch": {
@@ -324,13 +324,15 @@
     "more": "Cos’altro è incluso?",
     "sound": "Effetti audio su Mac",
     "stats": "Statistiche di ascolto",
-    "colors": "Colori"
+    "colors": "Colori",
+    "lyricOptions": "7 stili · 16 colori ed effetti",
+    "animations": "16 animazioni · 3 spessori · 3 intensità"
   },
   "lyrics": {
     "eyebrow": "Testi",
     "title": "Segui la canzone",
     "halo": "parola per parola.",
-    "line": "Guarda le parole illuminarsi, impilarsi o dissolversi mentre canta Adele.",
+    "line": "Segui una parola, colora una riga o lascia che la strofa si dissolva. Scegli fra quattro posizioni in base al layout.",
     "alt": "Adele · Cascade, Slam, Dust",
     "caption": "Ripreso nell’app con brani reali."
   }

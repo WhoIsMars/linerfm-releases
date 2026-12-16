@@ -219,8 +219,8 @@
     "eyebrow": "Edge light",
     "title": "A light around",
     "halo": "your screen.",
-    "line": "In the cover's colors or one you pick, thin or wide, soft or strong. It can follow the beat.",
-    "alt": "Fair Trade by Drake plays and a yellow light runs around the edge of the MacBook screen, under a wallpaper made from the album artwork.",
+    "line": "Match the album cover or choose your own color. Let the light breathe, chase the beat or drift like fireflies.",
+    "alt": "Fair Trade by Drake plays and a yellow light runs around the edge of the MacBook screen, under a wallpaper made from the album artwork. Two stacked recordings show gold lights around Daft Punk and bars below Adele’s lyrics.",
     "caption": "Real footage. The color and width are yours to set, per display."
   },
   "notch": {
@@ -324,13 +324,15 @@
     "more": "What else is included?",
     "sound": "Sound effects on Mac",
     "stats": "Listening stats",
-    "colors": "Colors"
+    "colors": "Colors",
+    "lyricOptions": "7 styles · 16 colors and effects",
+    "animations": "16 animations · 3 widths · 3 glow levels"
   },
   "lyrics": {
     "eyebrow": "Lyrics",
     "title": "Follow the song",
     "halo": "word by word.",
-    "line": "Watch the words light up, stack into lines or dissolve as Adele sings.",
+    "line": "Follow a single word, fill a line or let the verse fall away. Choose from up to four positions, depending on the layout.",
     "alt": "Adele · Cascade, Slam, Dust",
     "caption": "Captured from the app itself, playing real songs."
   }
