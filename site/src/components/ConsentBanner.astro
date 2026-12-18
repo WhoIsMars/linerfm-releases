@@ -87,7 +87,7 @@ const copy = messages(locale);
       const a = (ev.target as Element | null)?.closest?.("a.lemonsqueezy-button") as HTMLAnchorElement | null;
       if (!a) return;
       a.href = checkoutUrl(a.href, { ttclid: readStoredTtclid(kv), ttp: readCookie(document.cookie, "_ttp") });
-      w.ttq.track("InitiateCheckout", { currency: "EUR", value: 10, content_type: "product" });
+      w.ttq.track("InitiateCheckout", { currency: "EUR", value: 13.49, content_type: "product" });
     }, true);
     // Purchase lato browser, deduplicato con quello del worker tramite event_id = id ordine.
     w.LemonSqueezy?.Setup?.({

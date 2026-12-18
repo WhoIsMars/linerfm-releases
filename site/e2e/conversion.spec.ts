@@ -50,7 +50,7 @@ test.describe("on a phone (375 px, iPhone)", () => {
     const box = (await line.boundingBox())!;
     expect(box.y + box.height).toBeLessThanOrEqual(667);
     await expect(hero.getByRole("link", { name: "Download", exact: true })).toBeVisible();
-    await expect(hero.getByRole("link", { name: "Buy · 10€" })).toBeVisible();
+    await expect(hero.getByRole("link", { name: "Buy · €13.49" })).toBeVisible();
   });
 
   test("#download shows the installers and the first launch steps, as on a computer", async ({ page }) => {
@@ -98,7 +98,7 @@ test.describe("on a desktop (1280 px, Mac)", () => {
     await expect(hero.getByRole("link", { name: "Intel Mac" })).toHaveAttribute("href", /x64\.dmg$/);
     await expect(hero.getByRole("link", { name: "Windows", exact: true })).toHaveAttribute("href", "https://apps.microsoft.com/detail/9NZ88VX8KH51");
     await expect(hero.getByRole("link", { name: "Windows .exe installer" })).toHaveAttribute("href", /setup\.exe$/);
-    await expect(hero.getByRole("link", { name: "Buy · 10€" })).toBeVisible();
+    await expect(hero.getByRole("link", { name: "Buy · €13.49" })).toBeVisible();
     await expect(hero.getByRole("link", { name: "Download", exact: true })).toBeHidden();
     await expect(hero.getByText(PHONE_LINE)).toBeHidden();
   });

@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "LinerFM: Spotify-Widget und synchrone Songtexte für Mac und Windows",
-    "description": "Ein Player in der Notch, synchrone Songtexte, ein animierter Desktop, ein Widget passend zum Cover und KI-Playlists für Spotify, Apple Music und YouTube Music. Für Mac und Windows. Einmalig 10 €, ohne Abo."
+    "description": "Ein Player in der Notch, synchrone Songtexte, ein animierter Desktop, ein Widget passend zum Cover und KI-Playlists für Spotify, Apple Music und YouTube Music. Für Mac und Windows. Einmalig 13,49 €, ohne Abo."
   },
   "nav": {
     "skip": "Zum Hauptinhalt springen",
@@ -10,7 +10,7 @@
     "language": "Sprache",
     "features": "Funktionen",
     "news": "Neuigkeiten",
-    "buy": "Kaufen · 10 €",
+    "buy": "Kaufen · 13,49 €",
     "download": "Herunterladen",
     "english": "auf Englisch"
   },
@@ -36,7 +36,7 @@
     "mac": "macOS 11 oder neuer, Apple Silicon und Intel",
     "windows": "Windows 10 und 11, 64 Bit",
     "question": "Nutzt du eine dieser Apps?",
-    "offer": "Einmalig 10 €, ohne Abo.",
+    "offer": "Einmalig 13,49 €, ohne Abo.",
     "get": "LinerFM herunterladen",
     "logo": "{brand}-Logo"
   },
@@ -44,19 +44,19 @@
     "label": "Preis",
     "title": "Kein Konto.",
     "halo": "Einmal zahlen.",
-    "lead": "Kein LinerFM-Konto, kein Abo. Dein Hörverlauf bleibt auf deinem Computer. Das Senden von {link} kannst du ausschalten. Für einmalig 10 € gehört LinerFM dir, auf Mac oder Windows.",
+    "lead": "Kein LinerFM-Konto, kein Abo. Dein Hörverlauf bleibt auf deinem Computer. Das Senden von {link} kannst du ausschalten. Für einmalig 13,49 € gehört LinerFM dir, auf Mac oder Windows.",
     "clips": "Audioausschnitten für fehlende Songtexte",
     "maker": "LinerFM wird von einer Person entwickelt. Stell deine Fragen auf {link}, ich antworte dir.",
     "platforms": "für Mac und Windows",
-    "price": "10 €",
+    "price": "13,49 €",
     "once": "einmalig.",
     "subscription": "Ohne Abo.",
     "perkTrial": "Eine Lizenz für alles, von synchronen Songtexten bis zu KI-Szenen.",
     "perkUpdates": "Alle zukünftigen Updates inklusive.",
     "perkLicense": "Ein Computer zur selben Zeit, Mac oder Windows. Du kannst die Lizenz jederzeit übertragen.",
     "perkHistory": "Läuft auf deinem Computer, ohne Konto. Dein Hörverlauf bleibt dort.",
-    "buy": "LinerFM kaufen · 10 €",
-    "checkout": "Sichere Zahlung über Stripe, das die Steuern abwickelt.",
+    "buy": "LinerFM kaufen · 13,49 €",
+    "checkout": "Sicher bezahlen. Prüfe den Gesamtbetrag vor der Zahlung.",
     "paid": "Eine Lizenz ist erforderlich. Es gibt keine kostenlose Version.",
     "refunds": "Käufe sind endgültig. Erstattungen sind ausgeschlossen. {link}.",
     "terms": "Vollständige Bedingungen (EULA)"
@@ -91,7 +91,7 @@
     "powerQ": "Wird mein Computer langsamer oder der Akku schneller leer?",
     "powerA": "Am 26. November 2026 auf einem MacBook Pro M4 mit 16 GB gemessen: Zehn Minuten Musik nur mit dem Widget belegten 5,86 % eines Kerns und 467 bis 535 MB Speicher einschließlich App, Webansichten und Hilfsprozess. Notch und animierter Desktop brauchen mehr. Akkulaufzeit und Windows wurden noch nicht gemessen. Im Energiesparmodus zeigt der Desktop das Standbild des Covers. Beim Pausieren endet die Audioanalyse fürs Randlicht. Den animierten Hintergrund kannst du in den Einstellungen ausschalten und den Rest weiter nutzen.",
     "trialQ": "Gibt es eine Testphase?",
-    "trialA": "Es gibt keine Testphase. Kaufe LinerFM einmalig für 10 € und lade es für Mac oder Windows herunter. Schau es dir auf TikTok und Instagram an oder frag auf Discord.",
+    "trialA": "Es gibt keine Testphase. Kaufe LinerFM einmalig für 13,49 € und lade es für Mac oder Windows herunter. Schau es dir auf TikTok und Instagram an oder frag auf Discord.",
     "refundsQ": "Kann ich eine Erstattung bekommen?",
     "refundsA": "Käufe sind endgültig. Erstattungen sind ausgeschlossen. Bei Problemen helfen wir auf Discord oder unter hello@linerfm.xyz. Die vollständigen Bedingungen stehen auf der Lizenzseite (EULA).",
     "includedQ": "Was enthält die Lizenz?",
@@ -108,7 +108,7 @@
   "download": {
     "title": "Drück auf Play.",
     "halo": "Dein Desktop folgt.",
-    "lead": "Native Versionen für macOS 11 oder neuer, passend zum Chip deines Macs, und für Windows 10 und 11. Alle Funktionen für einmalig 10 €, ohne Abo.",
+    "lead": "Native Versionen für macOS 11 oder neuer, passend zum Chip deines Macs, und für Windows 10 und 11. Alle Funktionen für einmalig 13,49 €, ohne Abo.",
     "chip": "Unsicher? Wähle im Apple-Menü „Über diesen Mac“. „Apple M1/M2/M3…“ steht für Apple Silicon, „Intel“ für Intel.",
     "setupBuild": "Wähle die DMG für den Chip deines Macs oder das Installationsprogramm für Windows 10 und 11.",
     "openTitle": "App öffnen",
@@ -267,10 +267,10 @@
   },
   "windows": {
     "title": "Spotify-Widget für Windows 10 und 11 mit Songtexten auf dem Desktop | LinerFM",
-    "description": "LinerFM bringt ein Spotify-Widget, synchrone Songtexte am oberen Bildschirmrand, die Suche per Strg+Alt+K und Hörstatistiken auf deinen Desktop unter Windows 10 oder 11. Einmalig 10 €, ohne Abo.",
+    "description": "LinerFM bringt ein Spotify-Widget, synchrone Songtexte am oberen Bildschirmrand, die Suche per Strg+Alt+K und Hörstatistiken auf deinen Desktop unter Windows 10 oder 11. Einmalig 13,49 €, ohne Abo.",
     "heading": "Ein Spotify-Widget für deinen Windows-Desktop",
     "lead": "Der aktuelle Song, sein Text am oberen Bildschirmrand und die Suche aus jeder App per Strg+Alt+K. Für Windows 10 und 11.",
-    "offer": "Einmalig 10 €, ohne Abo.",
+    "offer": "Einmalig 13,49 €, ohne Abo.",
     "buy": "Jetzt kaufen",
     "alt": "LinerFM auf dem Windows-Desktop. Das Widget folgt dem gerade in Spotify gespielten Song.",
     "featuresTitle": "Das bietet LinerFM unter Windows",
@@ -306,7 +306,7 @@
     "depsQ": "Brauche ich Rainmeter oder Wallpaper Engine?",
     "depsA": "Nein. LinerFM ist eine eigenständige App. Installiere sie, verbinde Spotify und das Widget erscheint auf deinem Desktop.",
     "priceQ": "Wie viel kostet es?",
-    "priceA": "Einmalig 10 €, ohne Abo, mit allen Funktionen. Es gibt keine Testphase. Einfach kaufen, herunterladen und nutzen."
+    "priceA": "Einmalig 13,49 €, ohne Abo, mit allen Funktionen. Es gibt keine Testphase. Einfach kaufen, herunterladen und nutzen."
   },
   "explore": {
     "labels": {
