@@ -57,7 +57,7 @@ test.describe("pricing is four clear rows, no trial first", () => {
     const rows = page.locator("#pricing ul > li");
     await expect(rows).toHaveCount(4);
     await expect(rows.nth(0)).toContainText("No free trial");
-    await expect(rows.nth(1)).toContainText("10€ once, no subscription");
+    await expect(rows.nth(1)).toContainText("€13.49 once, no subscription");
     await expect(rows.nth(2)).toContainText("Mac or Windows");
     await expect(rows.nth(3)).toContainText("no account, and your listening history stays there");
   });

@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "LinerFM, the Liner music app: Spotify widget and live lyrics for Mac and Windows",
-    "description": "A notch player, live lyrics, a live desktop, a widget that matches every album and AI playlists for Spotify, Apple Music and YouTube Music. Live desktop on Mac and Windows. 10€ once, no subscription, no free trial."
+    "description": "A notch player, live lyrics, a live desktop, a widget that matches every album and AI playlists for Spotify, Apple Music and YouTube Music. Live desktop on Mac and Windows. €13.49 once, no subscription, no free trial."
   },
   "nav": {
     "skip": "Skip to main content",
@@ -10,7 +10,7 @@
     "language": "Language",
     "features": "Features",
     "news": "What's new",
-    "buy": "Buy · €10",
+    "buy": "Buy · €13.49",
     "download": "Download",
     "english": "English"
   },
@@ -36,7 +36,7 @@
     "mac": "macOS 11 or later, Apple Silicon and Intel",
     "windows": "Windows 10 and 11, 64-bit",
     "question": "Got one of these?",
-    "offer": "10€ once, no subscription.",
+    "offer": "€13.49 once, no subscription.",
     "get": "Get the download",
     "logo": "{brand} logo"
   },
@@ -44,19 +44,19 @@
     "label": "Pricing",
     "title": "No account.",
     "halo": "Pay once.",
-    "lead": "No LinerFM account, no subscription, and your listening history stays on your computer, apart from {link}, which you can turn off. You pay 10€ once and LinerFM is yours, on Mac or Windows.",
+    "lead": "No LinerFM account, no subscription, and your listening history stays on your computer, apart from {link}, which you can turn off. You pay €13.49 once and LinerFM is yours, on Mac or Windows.",
     "clips": "audio clips for missing lyrics",
     "maker": "Made by one person. Questions go to {link}, and I answer them.",
     "platforms": "for Mac and Windows",
-    "price": "€10",
+    "price": "€13.49",
     "once": "once.",
     "subscription": "No subscription.",
     "perkTrial": "Every feature in one license, from synced lyrics to AI scenes.",
     "perkUpdates": "Every future update included.",
     "perkLicense": "One computer at a time, Mac or Windows. Move your license anytime.",
     "perkHistory": "Runs on your computer: no account, and your listening history stays there.",
-    "buy": "Buy LinerFM · €10",
-    "checkout": "Secure checkout by Stripe, taxes handled for you.",
+    "buy": "Buy LinerFM · €13.49",
+    "checkout": "Secure checkout. Review the total before paying.",
     "paid": "A license is required: there is no free tier.",
     "refunds": "All purchases are final, no refunds. {link}.",
     "terms": "Full terms (EULA)"
@@ -91,7 +91,7 @@
     "powerQ": "Will it slow my computer down or use my battery?",
     "powerA": "Measured on a MacBook Pro M4 with 16 GB on 26 November 2026, 10 minutes of music with only the widget open: 5.86% of one CPU core and 467 to 535 MB of memory, counting the app, its web views and its helper. The notch and the live desktop use more. Battery life and Windows are not measured yet. With Low Power Mode on a Mac, or Energy saver on Windows, the live desktop shows the still cover instead of video. The listening for the glow stops when you pause. The live desktop is one switch in Settings, Desktop background, and the rest of LinerFM keeps working without it.",
     "trialQ": "Is there a free trial?",
-    "trialA": "No. LinerFM is 10€ once: you buy it, download it and it works, on Mac and Windows. Not sure? Watch it running on our TikTok and Instagram, or ask in Discord.",
+    "trialA": "No. LinerFM is €13.49 once: you buy it, download it and it works, on Mac and Windows. Not sure? Watch it running on our TikTok and Instagram, or ask in Discord.",
     "refundsQ": "Can I get a refund?",
     "refundsA": "No. All purchases are final and there are no refunds. If the app gives you trouble, write to us in Discord or at hello@linerfm.xyz and we help you get it working. Full terms on the License (EULA) page.",
     "includedQ": "What does my license include?",
@@ -108,7 +108,7 @@
   "download": {
     "title": "Press play.",
     "halo": "Watch your desktop follow.",
-    "lead": "Native builds for macOS 11 or later, for your Mac's chip, and for Windows 10 and 11. Every feature, 10€ once, no subscription.",
+    "lead": "Native builds for macOS 11 or later, for your Mac's chip, and for Windows 10 and 11. Every feature, €13.49 once, no subscription.",
     "chip": "Not sure? Apple menu, then About This Mac. “Apple M1/M2/M3…” is Apple Silicon, “Intel” is Intel.",
     "setupBuild": "The .dmg for your Mac's chip, or the installer for Windows 10 and 11.",
     "openTitle": "Open it once",
@@ -267,10 +267,10 @@
   },
   "windows": {
     "title": "Spotify widget for Windows 10 and 11, with lyrics on your desktop | LinerFM",
-    "description": "LinerFM puts a Spotify widget, synced lyrics across the top of the screen, Ctrl+Alt+K search and your listening stats on your Windows 10 or 11 desktop. 10 € once, no subscription.",
+    "description": "LinerFM puts a Spotify widget, synced lyrics across the top of the screen, Ctrl+Alt+K search and your listening stats on your Windows 10 or 11 desktop. €13.49 once, no subscription.",
     "heading": "A Spotify widget for your Windows desktop",
     "lead": "The song that's playing, its lyrics across the top of the screen, and search from any app with Ctrl+Alt+K. For Windows 10 and 11.",
-    "offer": "10 € once, no subscription.",
+    "offer": "€13.49 once, no subscription.",
     "buy": "Buy now",
     "alt": "LinerFM on a Windows desktop: the widget follows the song playing in Spotify.",
     "featuresTitle": "What you get on Windows",
@@ -306,7 +306,7 @@
     "depsQ": "Do I need Rainmeter or Wallpaper Engine?",
     "depsA": "No. LinerFM is its own app: install it, connect Spotify, and the widget is on your desktop.",
     "priceQ": "How much is it?",
-    "priceA": "10 € once, no subscription, with every feature. There is no free trial: you buy it, download it and it works."
+    "priceA": "€13.49 once, no subscription, with every feature. There is no free trial: you buy it, download it and it works."
   },
   "explore": {
     "labels": {

@@ -53,7 +53,7 @@ test.describe("on a phone (375 px, iPhone)", () => {
     await page.goto("/");
     const hero = page.locator("#top");
     await expect(hero.getByRole("link", { name: "Download", exact: true })).toBeVisible();
-    await expect(hero.getByRole("link", { name: "Buy · 10€" })).toBeVisible();
+    await expect(hero.getByRole("link", { name: "Buy · €13.49" })).toBeVisible();
     await expect(hero.getByRole("textbox", { name: "Your email" })).toHaveCount(0);
   });
 

@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "LinerFM: widget Spotify e testi sincronizzati per Mac e Windows",
-    "description": "Un player nella notch, testi sincronizzati, sfondi dinamici, un widget che segue le copertine e playlist con IA per Spotify, Apple Music e YouTube Music. Per Mac e Windows. 10 € una tantum, senza abbonamento."
+    "description": "Un player nella notch, testi sincronizzati, sfondi dinamici, un widget che segue le copertine e playlist con IA per Spotify, Apple Music e YouTube Music. Per Mac e Windows. 13,49 € una tantum, senza abbonamento."
   },
   "nav": {
     "skip": "Vai al contenuto principale",
@@ -10,7 +10,7 @@
     "language": "Lingua",
     "features": "Funzioni",
     "news": "Novità",
-    "buy": "Acquista · 10 €",
+    "buy": "Acquista · 13,49 €",
     "download": "Scarica",
     "english": "in inglese"
   },
@@ -36,7 +36,7 @@
     "mac": "macOS 11 o successivo, Apple Silicon e Intel",
     "windows": "Windows 10 e 11 a 64 bit",
     "question": "Usi una di queste app?",
-    "offer": "10 € una tantum, senza abbonamento.",
+    "offer": "13,49 € una tantum, senza abbonamento.",
     "get": "Scarica LinerFM",
     "logo": "Logo di {brand}"
   },
@@ -44,19 +44,19 @@
     "label": "Prezzo",
     "title": "Nessun account.",
     "halo": "Paghi una volta.",
-    "lead": "Non servono un account LinerFM o un abbonamento. La cronologia resta sul computer. Puoi disattivare l’invio di {link}. Paghi 10 € una volta e LinerFM è tuo, su Mac o Windows.",
+    "lead": "Non servono un account LinerFM o un abbonamento. La cronologia resta sul computer. Puoi disattivare l’invio di {link}. Paghi 13,49 € una volta e LinerFM è tuo, su Mac o Windows.",
     "clips": "clip audio per i testi mancanti",
     "maker": "LinerFM è sviluppato da una sola persona. Fai le tue domande su {link} e ti risponderò.",
     "platforms": "per Mac e Windows",
-    "price": "10 €",
+    "price": "13,49 €",
     "once": "una tantum.",
     "subscription": "Senza abbonamento.",
     "perkTrial": "Una licenza per tutto, dai testi sincronizzati alle scene create con l’IA.",
     "perkUpdates": "Tutti gli aggiornamenti futuri inclusi.",
     "perkLicense": "Un computer alla volta, Mac o Windows. Puoi trasferire la licenza in qualsiasi momento.",
     "perkHistory": "Funziona sul tuo computer, senza account, e la cronologia resta lì.",
-    "buy": "Acquista LinerFM · 10 €",
-    "checkout": "Pagamento sicuro con Stripe, che gestisce le imposte.",
+    "buy": "Acquista LinerFM · 13,49 €",
+    "checkout": "Pagamento sicuro. Controlla il totale prima di pagare.",
     "paid": "Serve una licenza. Non esiste un piano gratuito.",
     "refunds": "Gli acquisti sono definitivi e non sono previsti rimborsi. {link}.",
     "terms": "Condizioni complete (EULA)"
@@ -91,7 +91,7 @@
     "powerQ": "Rallenta il computer o consuma batteria?",
     "powerA": "Il 26 novembre 2026, su un MacBook Pro M4 con 16 GB, dieci minuti di musica con il solo widget hanno usato il 5,86% di un core e da 467 a 535 MB di memoria, inclusi app, viste web e processo ausiliario. Notch e sfondo dinamico consumano di più. Mancano misure su batteria e Windows. In modalità di risparmio energetico, lo sfondo mostra la copertina fissa. In pausa, l’analisi per la luce si ferma. Puoi spegnere lo sfondo dinamico nelle impostazioni e continuare a usare il resto.",
     "trialQ": "C’è un periodo di prova?",
-    "trialA": "Non è previsto un periodo di prova. LinerFM si acquista a 10 € una tantum, si scarica e si usa su Mac o Windows. Puoi vederlo in azione su TikTok e Instagram o fare domande su Discord.",
+    "trialA": "Non è previsto un periodo di prova. LinerFM si acquista a 13,49 € una tantum, si scarica e si usa su Mac o Windows. Puoi vederlo in azione su TikTok e Instagram o fare domande su Discord.",
     "refundsQ": "Posso chiedere un rimborso?",
     "refundsA": "Gli acquisti sono definitivi e non sono previsti rimborsi. Per problemi con l’app, scrivici su Discord o a hello@linerfm.xyz e ti aiuteremo. Le condizioni complete sono nella pagina della licenza (EULA).",
     "includedQ": "Cosa include la licenza?",
@@ -108,7 +108,7 @@
   "download": {
     "title": "Premi play.",
     "halo": "Il desktop ti segue.",
-    "lead": "Versioni native per macOS 11 o successivo, per il chip del tuo Mac, e per Windows 10 e 11. Tutte le funzioni a 10 € una tantum, senza abbonamento.",
+    "lead": "Versioni native per macOS 11 o successivo, per il chip del tuo Mac, e per Windows 10 e 11. Tutte le funzioni a 13,49 € una tantum, senza abbonamento.",
     "chip": "Non sai quale scegliere? Nel menu Apple apri «Informazioni su questo Mac». Se leggi «Apple M1/M2/M3…», scegli Apple Silicon. Se leggi «Intel», scegli Intel.",
     "setupBuild": "Scegli il .dmg per il chip del tuo Mac o il programma di installazione per Windows 10 e 11.",
     "openTitle": "Apri l’app",
@@ -267,10 +267,10 @@
   },
   "windows": {
     "title": "Widget Spotify per Windows 10 e 11, con i testi sul desktop | LinerFM",
-    "description": "LinerFM porta sul desktop di Windows 10 e 11 un widget Spotify, testi sincronizzati in cima allo schermo, ricerca con Ctrl+Alt+K e statistiche di ascolto. 10 € una tantum, senza abbonamento.",
+    "description": "LinerFM porta sul desktop di Windows 10 e 11 un widget Spotify, testi sincronizzati in cima allo schermo, ricerca con Ctrl+Alt+K e statistiche di ascolto. 13,49 € una tantum, senza abbonamento.",
     "heading": "Un widget Spotify per il desktop di Windows",
     "lead": "Il brano in ascolto, il testo in cima allo schermo e la ricerca da qualsiasi app con Ctrl+Alt+K. Per Windows 10 e 11.",
-    "offer": "10 € una tantum, senza abbonamento.",
+    "offer": "13,49 € una tantum, senza abbonamento.",
     "buy": "Acquista ora",
     "alt": "LinerFM sul desktop di Windows. Il widget segue il brano in riproduzione su Spotify.",
     "featuresTitle": "Cosa puoi fare su Windows",
@@ -306,7 +306,7 @@
     "depsQ": "Servono Rainmeter o Wallpaper Engine?",
     "depsA": "No. LinerFM è un’app autonoma. Installala, collega Spotify e il widget compare sul desktop.",
     "priceQ": "Quanto costa?",
-    "priceA": "10 € una tantum, senza abbonamento, con tutte le funzioni. Non c’è un periodo di prova. Acquista e scarica LinerFM per usarlo."
+    "priceA": "13,49 € una tantum, senza abbonamento, con tutte le funzioni. Non c’è un periodo di prova. Acquista e scarica LinerFM per usarlo."
   },
   "explore": {
     "labels": {

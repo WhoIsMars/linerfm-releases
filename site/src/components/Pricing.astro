@@ -50,9 +50,9 @@ const perks = [perkTrial, perkUpdates, perkLicense, perkHistory];
           <p class="text-xs text-fg-3">{copy.pricing.platforms}</p>
         </div>
       </div>
-      <div class="mt-7 flex items-baseline gap-2">
-        <span class="text-7xl font-extrabold tracking-[-0.05em] tabular-nums">{copy.pricing.price}</span>
-        <span class="text-fg-3 leading-tight">{copy.pricing.once}<br />{copy.pricing.subscription}</span>
+      <div class="mt-7 flex flex-wrap items-baseline gap-2">
+        <span class="text-[clamp(2.5rem,11vw,4.5rem)] font-extrabold tracking-[-0.05em] tabular-nums">{copy.pricing.price}</span>
+        <span class="text-fg-3 leading-tight">{copy.pricing.once} <br class="hidden sm:block" />{copy.pricing.subscription}</span>
       </div>
       <ul class="mt-7 space-y-3">
         {perks.map((p) => (
