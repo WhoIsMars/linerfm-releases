@@ -6,6 +6,7 @@ import * as W from "./dashboard";
 import * as A from "./admin";
 import { grossByCurrency, type GrossAmount, type StripeBalance } from "./stripe-sales";
 import type { StripeCashFlow, StripeNet } from "./stripe-finance";
+import { lemonEstimatedNet } from "./lemon-net";
 import type { IgReading } from "./social-snapshots";
 import type { AccessRow, Row } from "./dashboard";
 import type { DeviceRow, GhRelease, LedgerEntry, Order, SocialRow } from "./admin";
@@ -87,7 +88,9 @@ export function dashData(raw: Raw, now: number) {
   const money = {
     lemonGross, stripeGross, ...(stripeGross !== null && raw.stripeGrossAsOf != null ? { stripeGrossAsOf: raw.stripeGrossAsOf } : {}),
     combinedGross: lemonGross === null || stripeGross === null ? null : grossByCurrency([...lemonGross, ...stripeGross]),
-    netPayout: null, ...(raw.stripeNet ? { stripeNet: raw.stripeNet } : {}),
+    netPayout: null,
+    lemonNet: lemon === null ? null : lemonEstimatedNet(lemonPaid.map((o) => ({ cents: o.cents, tax: o.tax ?? 0, currency: o.currency, rate: o.rate ?? 0 }))),
+    ...(raw.stripeNet ? { stripeNet: raw.stripeNet } : {}),
     ...(raw.stripeCashFlow ? { stripeCashFlow: raw.stripeCashFlow } : {}), ...(raw.stripeBalance ? { stripeBalance: raw.stripeBalance } : {}),
   };
 

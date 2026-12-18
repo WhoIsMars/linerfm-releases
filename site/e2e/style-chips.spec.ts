@@ -11,6 +11,7 @@ test.beforeEach(async ({ page }) => {
 test.use({ viewport: { width: 1440, height: 900 } });
 
 async function seek(page: Page, id: string, t: number) {
+  await page.locator(`#explore [aria-controls="${id}"]`).click();
   const video = page.locator(`#${id} video`);
   // scroll diretto: la cornice accesa respira di continuo e Playwright aspetterebbe che stia ferma
   await video.evaluate((v) => v.scrollIntoView({ block: "center" }));
@@ -26,15 +27,15 @@ async function seek(page: Page, id: string, t: number) {
 const current = (page: Page, id: string) => page.locator(`#${id} [data-cue][aria-current="true"]`);
 
 for (const [id, t, label] of [
-  ["widget", 4.8, "Compact"],
-  ["widget", 6.2, "Terminal"],
+  ["widget", 10.8, "Compact"],
+  ["widget", 22.2, "Terminal"],
   ["screensaver", 2.4, "Onyx"],
   ["screensaver", 4.0, "Glass"],
   ["screensaver", 5.6, "Vinyl"],
-  ["ai-playlists", 2.0, "Create playlist"],
-  ["ai-playlists", 7.0, "Add tracks"],
-  ["ai-playlists", 12.5, "Find playlist"],
-  ["ai-playlists", 18.0, "Optimize"],
+  ["ai-playlists", 18.0, "Create playlist"],
+  ["ai-playlists", 23.0, "Add tracks"],
+  ["ai-playlists", 28.5, "Find playlist"],
+  ["ai-playlists", 34.0, "Optimize"],
 ] as const) {
   test(`${id} at ${t}s lights ${label}`, async ({ page }) => {
     await page.goto("/");
@@ -77,14 +78,14 @@ test("clicking a notch theme moves the video to that theme, and says which part 
   await expect(notch.locator("figure[data-take] > figcaption")).toContainText("Real footage first");
 });
 
-test("the screensaver shows all five styles as buttons", async ({ page }) => {
+test("the screensaver shows all six styles as buttons", async ({ page }) => {
   await page.goto("/");
-  const ss = page.locator("#screensaver");
-  for (const name of ["Artwork", "Onyx", "Glass", "Vinyl", "Midnight"]) await expect(ss.getByRole("button", { name })).toHaveCount(1);
+  await page.locator("#explore [aria-controls=screensaver]").click(); const ss = page.locator("#screensaver");
+  for (const name of ["Artwork", "Onyx", "Glass", "Vinyl", "Midnight", "Flip"]) await expect(ss.getByRole("button", { name })).toHaveCount(1);
 });
 
 test("all four AI tools are buttons on the video", async ({ page }) => {
   await page.goto("/");
-  const ai = page.locator("#ai-playlists");
+  await page.locator("#explore [aria-controls=ai-playlists]").click(); const ai = page.locator("#ai-playlists");
   for (const name of ["Create playlist", "Find playlist", "Add tracks", "Optimize"]) await expect(ai.getByRole("button", { name })).toHaveCount(1);
 });

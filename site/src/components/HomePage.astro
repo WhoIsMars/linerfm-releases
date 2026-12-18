@@ -1,0 +1,159 @@
+---
+// La home (24/10/2026, sul modello di aestheticmac.com/ibaila, richiesta dell'owner). Seconda passata:
+// sezioni a ritmo regolare invece dello scatto a schermo intero, scorrimento morbido (Lenis), titoli
+// parola per parola, ogni media nella cornice con la luce ai bordi. Le sezioni delle feature vengono da
+// src/data/home.ts; il movimento sta in src/scripts/motion.ts.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Nav from "./Nav.astro";
+import Hero from "./Hero.astro";
+import { lyricColors, lyricStyles, edgeAnimations } from "../data/gallery";
+import WorksWith from "./WorksWith.astro";
+import FeatureScreen from "./FeatureScreen.astro";
+import Pricing from "./Pricing.astro";
+import Community from "./Community.astro";
+import Faq from "./Faq.astro";
+import Download from "./Download.astro";
+import Footer from "./Footer.astro";
+import { localizedFeatureScreens } from "../data/home";
+import { messages, type Locale } from "../i18n";
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const copy = messages(locale);
+
+const shown = localizedFeatureScreens(copy).filter((s) => s.media);
+const labels = copy.explore.labels;
+const families = Object.entries(labels).filter(([id]) => id !== "edge-light" && id !== "search").map(([id, label]) => ({
+  id, label, screen: shown.find(screen => screen.id === id)!,
+}));
+---
+<BaseLayout locale={locale} localizedPage="">
+  <div id="torch" aria-hidden="true"></div>
+  <Nav locale={locale} languagePage="" />
+  <main id="main-content">
+    <Hero locale={locale} />
+    <WorksWith locale={locale} />
+    <FeatureScreen locale={locale} screen={shown.find(screen => screen.id === "colors")!} />
+    <FeatureScreen locale={locale} screen={shown.find(screen => screen.id === "edge-light")!} flip>
+      <details class="catalog">
+        <summary>{copy.explore.animations}</summary>
+        <p>{edgeAnimations.join(" · ")}</p>
+      </details>
+    </FeatureScreen>
+    <section id="explore" aria-labelledby="explore-title">
+      <h2 class="t-section text-center" id="explore-title">{copy.explore.title}</h2>
+      <div class="picker" role="group" aria-labelledby="explore-title">
+        {families.map(({id, label}, i) => (
+          <button type="button" aria-controls={id} aria-pressed={i === 0}>{label}</button>
+        ))}
+      </div>
+      {families.map(({screen}) => (
+        <div data-panel={screen.id}>
+          <FeatureScreen locale={locale} screen={screen}>
+            {screen.id === "lyrics" && (
+              <details class="catalog">
+                <summary>{copy.explore.lyricOptions}</summary>
+                <p>{lyricStyles.join(" · ")}</p>
+                <p>{lyricColors.join(" · ")}</p>
+              </details>
+            )}
+          </FeatureScreen>
+        </div>
+      ))}
+      <details class="faq-item mx-auto max-w-3xl">
+        <summary class="cursor-pointer font-semibold">{copy.explore.more}</summary>
+        <dl>
+          <dt>{copy.explore.sound}</dt><dd>macOS 14.2+ · Bass boost · 8D · Echo · Next room · Reverb</dd>
+          <dt>SoundCloud</dt><dd>{copy.also.soundCloud}</dd>
+          <dt>{copy.explore.stats}</dt><dd>Last.fm · {copy.also.discord}</dd>
+          <dt>{labels.styles}</dt><dd>{copy.also.desktopPresets}</dd>
+          <dt>{labels["ai-playlists"]}</dt><dd>{copy.also.aiPlaylists}</dd>
+        </dl>
+      </details>
+    </section>
+    <FeatureScreen locale={locale} screen={shown.find(screen => screen.id === "search")!} />
+    <Pricing locale={locale} />
+    <Community locale={locale} />
+
+    <Faq locale={locale} />
+    <Download locale={locale} />
+  </main>
+  <Footer locale={locale} />
+</BaseLayout>
+
+<script>
+  import { revealDemo } from "../scripts/motion";
+  const explorer = document.querySelector<HTMLElement>("#explore")!;
+  const panels = Array.from(explorer.querySelectorAll<HTMLElement>("[data-panel]"));
+  const choices = explorer.querySelectorAll<HTMLButtonElement>(".picker button");
+  function selectPanel(id: string) {
+    for (const panel of panels) panel.hidden = panel.dataset.panel !== id;
+    choices.forEach(button => button.setAttribute("aria-pressed", String(button.getAttribute("aria-controls") === id)));
+  }
+  const links = document.querySelectorAll<HTMLAnchorElement>('#pricing a[href^="#"]');
+  const destinations = new Set(Array.from(links, link => link.hash.slice(1)));
+  function visitDemo(id: string) {
+    if (!destinations.has(id)) return;
+    if (panels.some(panel => panel.dataset.panel === id)) selectPanel(id);
+    const target = document.getElementById(id);
+    if (target) revealDemo(target);
+  }
+  links.forEach(link => link.addEventListener("click", event => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (location.hash !== link.hash) history.pushState(null, "", link.hash);
+    visitDemo(link.hash.slice(1));
+  }));
+  function followHash() {
+    visitDemo(location.hash.slice(1));
+  }
+  choices.forEach(button => button.addEventListener("click", () => {
+    const id = button.getAttribute("aria-controls")!;
+    selectPanel(id);
+    history.replaceState(history.state, "", "#" + id);
+  }));
+  selectPanel(panels[0].dataset.panel!);
+  followHash();
+  window.addEventListener("hashchange", followHash);
+</script>
+
+<style>
+  main :global(.hero) { padding-block:clamp(5rem,9vw,8rem) 4rem; }
+  main :global(.hero-dl .btn-ghost) { min-height:70px; justify-content:center; }
+  main :global(.hero-dl .btn-primary) { background:var(--color-panel-2); color:var(--color-fg); box-shadow:none; }
+  main :global(#search), main :global(#edge-light) { padding-block:clamp(2rem,4vw,4rem); }
+  main :global(#search > div) { display:grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); align-items:center; gap:2.5rem; }
+  main :global(#search figure) { margin-top:0; width:100%; }
+  main :global(#search .t-section) { font-size:clamp(2rem,4vw,3.8rem); }
+  main :global(.feature:focus) { outline:none; }
+  .catalog { margin:1.15rem auto 0; max-width:42rem; }
+  .catalog summary { cursor:pointer; font-weight:600; color:var(--color-fg); }
+  .catalog p { margin-top:.65rem; line-height:1.7; color:var(--color-fg-2); }
+  @media(max-width:850px) {
+    main :global(#search > div) { grid-template-columns:1fr; gap:1.25rem; }
+    main :global(#edge-light > div) { gap:1.5rem; }
+  }
+  #explore { margin:auto; max-width:1240px; scroll-margin-top:5rem; padding:2rem 1rem; }
+  .picker { display:flex; flex-wrap:wrap; justify-content:center; gap:.45rem; max-width:54rem; margin:1.75rem auto 0; }
+  .picker button { padding:.68rem 1.06rem; color:#d5d5da; border:1px solid #ffffff26; background:#ffffff08; border-radius:2rem; cursor:pointer; font-weight:550; }
+  .picker button:hover { border-color:#ffffff72; }
+  .picker button[aria-pressed=true] { color:#101012; background:#f6f6f8; }
+  #explore :global(.feature) { padding-block:2.25rem 3rem; }
+  #explore :global(.eyebrow) { display:none; }
+  #explore :global(.t-section) { font-size:clamp(2rem,4vw,3.8rem); }
+  #explore :global(.feature--wide figure) { margin-top:1.6rem; max-width: min(100%, 850px); }
+  #explore :global(.t-lead), #explore :global(.chips) { margin-top:1rem; }
+  #explore :global(.chip) { transition-delay:0s; }
+  dl { display:grid; grid-template-columns: minmax(7rem,1fr) 3fr; gap:1rem; margin-top:1.5rem; }
+  dd { color:var(--color-fg-2); }
+  main :global(.section), main :global(#colors) { padding-block:clamp(3rem,6vw,5.5rem); }
+  @media(max-width:640px) {
+    .picker { gap:.35rem; }
+    main :global(.hero a.lemonsqueezy-button) { min-height:54px; padding-inline:1.35rem; }
+    main :global(.hero .phone-only.btn-ghost) { padding-inline:1rem; }
+    .picker button { font-size:.86rem; padding:.6rem .76rem; }
+    #explore :global(.feature > div) { padding-inline:0; }
+    dl { display:block; } dt { margin-top:1rem; }
+  }
+</style>

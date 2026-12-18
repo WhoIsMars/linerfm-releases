@@ -75,13 +75,15 @@ test("a comparison names its sources and the day they were read", async ({ page 
 test.describe("after the iBaila comparison (1280 px)", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test("the hero has one filled button, the download; Buy is a text link", async ({ page }) => {
+  test("the hero prioritizes Buy and keeps Download available", async ({ page }) => {
     await page.goto("/");
-    // Due nel DOM (computer e telefono), uno solo visibile: dal 23/10 sul computer scarica subito.
     const filled = page.locator("#top .btn-primary").filter({ visible: true });
     await expect(filled).toHaveCount(1);
-    await expect(filled).toContainText(/Download/);
-    await expect(page.locator("#top .btn-ghost")).toHaveCount(0);
+    await expect(filled).toContainText(/Buy LinerFM/);
+    await expect(filled).toHaveAttribute("href", /^https:\/\/linerfm-license\.piccoletto\.workers\.dev\/buy/);
+    const download = page.locator("#top a.btn-ghost:visible");
+    await expect(download).toHaveCount(1);
+    await expect(download).toContainText(/Download/);
   });
 
   test("Works with names the four sources and both systems", async ({ page }) => {

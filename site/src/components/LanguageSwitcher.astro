@@ -1,0 +1,35 @@
+---
+import { localizedPath, languages, locales, messages, type Locale, type LocalizedPage } from "../i18n";
+
+interface Props { locale: Locale; page: LocalizedPage }
+const { locale, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const label = messages(locale).nav.language;
+---
+<details class="language-switcher relative text-sm text-fg-2" data-language-switcher>
+  <summary class="flex cursor-pointer items-center gap-1 list-none py-2 hover:text-fg" aria-label={`${label}: ${languages[locale]}`}>
+    {locale.toUpperCase()}
+    <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="m4 6 4 4 4-4" />
+    </svg>
+  </summary>
+  <ul class="absolute right-0 top-full mt-2 min-w-32 rounded-control border border-control bg-panel-2 p-1 shadow-lg">
+    {locales.map((code) => (
+      <li>
+        <a
+          class="block rounded-control px-3 py-2 hover:text-fg"
+          href={localizedPath(base, code, page)}
+          hreflang={code}
+          lang={code}
+          aria-current={code === locale ? "page" : undefined}
+        >{languages[code]}</a>
+      </li>
+    ))}
+  </ul>
+</details>
+
+<style>
+  summary::-webkit-details-marker { display: none; }
+  a::after { display: none; }
+  [aria-current="page"] { color: var(--color-fg); font-weight: 600; }
+</style>

@@ -79,7 +79,7 @@ describe("orders", () => {
       { attributes: { test_mode: true, status: "paid", refunded: false, total: 999, discount_total: 0, currency: "EUR", created_at: "2026-10-14T11:06:17Z", user_email: "t@t.it", user_name: "T", order_number: 6 } },
     ], meta: { page: { lastPage: 1 } } })) as unknown as typeof fetch;
     const o = await readOrders(fetchImpl, "k", "1");
-    expect(o).toEqual([{ ts: Date.parse("2026-10-15T11:06:17Z"), number: 7, cents: 799, discount: 200, currency: "EUR", email: "a@b.it", state: "pagato" }]);
+    expect(o).toEqual([{ ts: Date.parse("2026-10-15T11:06:17Z"), number: 7, cents: 799, tax: 0, rate: 0, discount: 200, currency: "EUR", email: "a@b.it", state: "pagato" }]);
   });
 });
 

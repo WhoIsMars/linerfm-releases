@@ -14,8 +14,10 @@ const coarse = window.matchMedia("(pointer: coarse)").matches;
 const root = document.documentElement;
 
 // ── Scorrimento ──────────────────────────────────────────────────────────────
+let scroller: Lenis | undefined;
 if (!reduce && !coarse) {
   const lenis = new Lenis({ lerp: 0.11, wheelMultiplier: 0.95, anchors: { offset: -20 } });
+  scroller = lenis;
   const raf = (t: number) => { lenis.raf(t); requestAnimationFrame(raf); };
   requestAnimationFrame(raf);
   (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
@@ -125,3 +127,15 @@ document.querySelectorAll<HTMLElement>(".brand-card").forEach((card) => {
     card.style.setProperty("--my", `${e.clientY - r.top}px`);
   });
 });
+
+// A panel has to be visible before Lenis measures the destination.
+export function revealDemo(target: HTMLElement) {
+  target.tabIndex = -1;
+  target.focus({preventScroll: true});
+  if (scroller) {
+    scroller.resize();
+    scroller.scrollTo(target, {offset: -80, duration: 0.65, force: true});
+  } else {
+    target.scrollIntoView({block: "start", behavior: reduce ? "instant" : "smooth"});
+  }
+}

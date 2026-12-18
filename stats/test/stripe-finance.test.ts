@@ -60,6 +60,14 @@ describe("Stripe private finance", () => {
     expect(await stripeVerifiedSalesNet(fake, key, [{...receipt, collectedTax: 180}])).toEqual({ afterFees: [eur(960)], afterFeesAndCollectedTax: [eur(780)] });
     expect(await stripeVerifiedSalesNet(fake, key, [{...receipt, collectedTax: 100}])).toEqual({ afterFees: [eur(960)], afterFeesAndCollectedTax: null });
   });
+  it("matches Stripe's own net on a real sale (pi_3UmZgJ…, 14/12: €10.00, fees €0.55, withheld VAT €1.67, net €7.78)", async () => {
+    const fake = vi.fn(async () => page([intent({balance_transaction: {
+      amount: 1000, net: 778, fee: 222, currency: "eur", exchange_rate: null,
+      fee_details: [{ amount: 40, type: "stripe_fee", currency: "eur" }, { amount: 15, type: "stripe_fee", currency: "eur" },
+        { amount: 167, type: "withheld_tax", currency: "eur" }],
+    }})]));
+    expect(await stripeVerifiedSalesNet(fake, key, [{...receipt, collectedTax: 167}])).toEqual({ afterFees: [eur(945)], afterFeesAndCollectedTax: [eur(778)] });
+  });
   it.each([{ amount_refunded: 1 }, { disputed: true }, { currency: "usd" }])("withholds unverified net (%o)", async (change) => {
     const fake = vi.fn(async () => page([intent(change)]));
     expect(await stripeVerifiedSalesNet(fake, key, [receipt])).toBeNull();

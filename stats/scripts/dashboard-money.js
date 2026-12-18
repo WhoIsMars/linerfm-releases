@@ -1,4 +1,9 @@
 // Display provider gross separately; a sale count is never used as a financial amount.
+function sumByCurrency(list) {
+  const sums = new Map();
+  for (const {currency, cents} of list) sums.set(currency, (sums.get(currency) || 0) + cents);
+  return [...sums].sort(([a], [b]) => a.localeCompare(b)).map(([currency, cents]) => ({currency, cents}));
+}
 function salesSummary(s, history = null) {
   const counts = s.byProvider || {}, m = s.money || {};
   const count = (value) => value == null ? "—" : N(value);
@@ -8,14 +13,24 @@ function salesSummary(s, history = null) {
   const stripeNet = m.stripeNet || {};
   const period = m.stripeGrossAsOf == null ? "" : " Stripe gross is a dated snapshot (" +
     new Intl.DateTimeFormat("en-GB", {day: "numeric", month: "short", timeZone: "Europe/Rome"}).format(m.stripeGrossAsOf) + ").";
-  const headline = '<dl class="overview-ledger-kpis"><div class="ledger-main" data-missing><dt>Net total · EUR</dt><dd>Not verified yet</dd>' +
-    '<small>Stripe and Lemon Squeezy · missing full Lemon sales net</small></div>' +
+  const netParts = [stripeNet.afterFeesAndCollectedTax, m.lemonNet];
+  const netTotal = netParts.every((x) => Array.isArray(x)) ? sumByCurrency(netParts.flat()) : null;
+  const headline = '<dl class="overview-ledger-kpis"><div class="ledger-main"' + (netTotal == null ? ' data-missing' : '') + '><dt>Net total</dt><dd>' +
+    esc(netTotal == null ? "Not available" : figures(netTotal, "€0.00")) + '</dd>' +
+    '<small>All time · after VAT and fees · Lemon Squeezy estimated</small></div>' +
     '<div' + (m.combinedGross == null ? ' data-missing' : "") + '><dt>Gross total</dt><dd>' +
     esc(figures(m.combinedGross)) + '</dd><small>All time · Stripe and Lemon Squeezy</small></div>' +
     '<div><dt>Paid orders</dt><dd' + (s.paid > 0 ? ' class="ledger-positive"' : "") + '>' + esc(count(s.paid)) + '</dd><small>All time · both providers</small></div></dl>';
+  const gross = m.combinedGross;
+  const average = s.paid > 0 && gross?.length === 1 ?
+    figures([{currency:gross[0].currency, cents:Math.round(gross[0].cents / s.paid)}]) : "—";
+  const offer = '<dl class="overview-ledger-kpis"><div><dt>Current license</dt><dd>€13.49</dd>' +
+    '<small>One-time · €10.00 net target after tax and fees</small></div>' +
+    '<div><dt>Gross per paid order</dt><dd>' + esc(average) +
+    '</dd><small>All time · shown for a single currency only</small></div></dl>';
   const breakdown = '<table class="overview-ledger-table"><caption>Gross sales by provider</caption><thead><tr>' +
     '<th scope="col">Provider</th><th scope="col">Orders</th><th scope="col">Gross</th><th scope="col">Sales net</th></tr></thead><tbody>' +
-    [["Stripe", counts.stripe, m.stripeGross, stripeNet.afterFeesAndCollectedTax], ["Lemon Squeezy", counts.lemon, m.lemonGross, null]].map(([label, qty, amount, net]) =>
+    [["Stripe", counts.stripe, m.stripeGross, stripeNet.afterFeesAndCollectedTax], ["Lemon Squeezy (incl. PayPal) ≈", counts.lemon, m.lemonGross, m.lemonNet]].map(([label, qty, amount, net]) =>
       '<tr><th scope="row">' + esc(label) + '</th><td>' + esc(count(qty)) + '</td><td>' + esc(figures(amount)) + '</td><td>' + esc(money(net)) + '</td></tr>').join("") +
     '</tbody></table><p class="signal-coverage">' + esc(m.combinedGross == null ?
       "Gross total requires verified amounts from both providers." :
@@ -27,8 +42,8 @@ function salesSummary(s, history = null) {
     (stripeNet.afterFees != null && stripeNet.afterFeesAndCollectedTax == null ?
       '<p><b>Stripe sales after fees only</b><span>' + esc(money(stripeNet.afterFees)) + '</span></p>' : '') +
     '<p class="signal-coverage">' + esc(stripeNet.afterFeesAndCollectedTax == null
-      ? "Stripe net needs reconciled fees and sales tax data. Lemon Squeezy net is not verified here."
-      : "Stripe net excludes verified sales tax and Stripe processing fees, not income tax. Lemon Squeezy net is not verified here.") + '</p>' +
+      ? "Stripe net needs reconciled fees and sales tax data. Lemon Squeezy net is an estimate: total minus VAT minus 6.5% + $0.50 per order."
+      : "Stripe net excludes verified sales tax and Stripe processing fees, not income tax. Lemon Squeezy net is an estimate: total minus VAT minus 6.5% + $0.50 per order (card outside the US); PayPal orders cost 1.5% more, US orders 1.5% less.") + '</p>' +
     '<p class="ledger-links"><a href="https://dashboard.stripe.com/balance/overview" target="_blank" rel="noopener noreferrer">Stripe balances ↗</a>' +
     '<a href="https://app.lemonsqueezy.com/payouts" target="_blank" rel="noopener noreferrer">Lemon Squeezy payouts ↗</a></p></section>';
   const audience = !history ? "" : '<dl class="signal-sales signal-users"><div><dt><a href="#users">Active computers</a></dt><dd>' +
@@ -37,7 +52,7 @@ function salesSummary(s, history = null) {
   return '<section class="signal-hero overview-ledger" aria-label="Sales and revenue"><div class="signal-summary-head"><div>' +
     '<p class="signal-period">Business snapshot</p><h2>Sales &amp; revenue</h2></div>' +
     (history ? '<a class="signal-link" href="#sales">Sales details <span aria-hidden="true">↗</span></a>' : '') +
-    '</div>' + headline + breakdown + balances + audience + '</section>';
+    '</div>' + headline + offer + breakdown + balances + audience + '</section>';
 }
 
 function lemonPayoutSnapshot(reading, amounts) {

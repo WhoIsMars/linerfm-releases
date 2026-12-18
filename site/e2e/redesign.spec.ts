@@ -35,7 +35,7 @@ for (const [label, viewport] of [["1440x900", { width: 1440, height: 900 }], ["3
 
     test("the hero says no account and the price in one line", async ({ page }) => {
       await page.goto("/");
-      await expect(page.locator("#top").getByText("No account. 10€ once, no subscription.")).toBeVisible();
+      await expect(page.locator("#top").getByText("No account. €13.49 once, no subscription.")).toBeVisible();
     });
 
     test("nothing is wider than the screen", async ({ page }) => {
@@ -129,7 +129,7 @@ test.describe("at 1440x900", () => {
     await page.goto("/");
     const p = page.locator("#pricing");
     await expect(p.getByRole("heading", { level: 2 })).toHaveText("No account. Pay once.");
-    await expect(p).toContainText("Minor updates included");
+    await expect(p).toContainText("Every future update included");
     await expect(p).toContainText("Move your license");
   });
 
@@ -145,7 +145,7 @@ test.describe("at 1440x900", () => {
   test("the FAQ says there is no free trial", async ({ page }) => {
     await page.goto("/");
     const a = page.locator('#faq details[data-faq="trial"] p');
-    await expect(a).toContainText("No. LinerFM is 10€ once");
+    await expect(a).toContainText("No. LinerFM is €13.49 once");
     await expect(a).toContainText("TikTok and Instagram");
     await expect(page.locator("#download")).not.toContainText("Discord opens in your browser");
   });

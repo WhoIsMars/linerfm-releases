@@ -40,7 +40,7 @@ describe("Stripe sales on the dashboard", () => {
       { ...order, number: 4, cents: 0, state: "regalato" },
     ] }, now);
     const money = { lemonGross: [{ cents: 1000, currency: "EUR" }, { cents: 850, currency: "USD" }],
-      stripeGross: null, combinedGross: null, netPayout: null };
+      stripeGross: null, combinedGross: null, netPayout: null, lemonNet: null };
     expect(d.sales.money).toEqual(money);
     expect(d.overview.sales.money).toEqual(money);
     expect(dashData({ ...base, orders: null, stripeSales: [] }, now).sales.money.lemonGross).toBeNull();
@@ -95,7 +95,7 @@ describe("Stripe gross reconciliation", () => {
     const d = dashData(record, now);
     expect(d.overview.sales.money).toEqual({
       lemonGross: [{ currency: "EUR", cents: 1000 }], stripeGross,
-      combinedGross: [{ currency: "EUR", cents: 2399 }, { currency: "USD", cents: 799 }], netPayout: null,
+      combinedGross: [{ currency: "EUR", cents: 2399 }, { currency: "USD", cents: 799 }], netPayout: null, lemonNet: null,
     });
     expect(dashData({ ...record, orders: null }, now).overview.sales.money.combinedGross).toBeNull();
   });
