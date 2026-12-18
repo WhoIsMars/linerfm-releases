@@ -5,6 +5,8 @@
 import * as W from "./dashboard";
 import * as A from "./admin";
 import { grossByCurrency, type GrossAmount, type StripeBalance } from "./stripe-sales";
+import type { StripeCashFlow, StripeNet } from "./stripe-finance";
+import { lemonEstimatedNet } from "./lemon-net";
 import type { IgReading } from "./social-snapshots";
 import type { AccessRow, Row } from "./dashboard";
 import type { DeviceRow, GhRelease, LedgerEntry, Order, SocialRow } from "./admin";
@@ -14,7 +16,7 @@ import { socialDetail, parsePaesi, type Metricool, type YouTubeWatch, type CalIt
 export interface FirstRunRow { device: string; step: string; secs: number; ts: number; os: string; country: string }
 /** File del Mac per la vista Social, spinti da review/push.py nel pezzo "social": log/metricool.json, log/paesi.csv, voci del calendario. */
 export interface SocialFiles { metricool: Metricool | null; paesi: string; calendar: CalItem[]; igHistory?: IgReading[]; youtubeWatch?: YouTubeWatch | null; audience?: Partial<Record<string, { followers: number; at: number }>> }
-export interface Raw { hits: Row[]; access: AccessRow[]; devices: DeviceRow[]; social: SocialRow[]; ledger: LedgerEntry[]; orders: Order[] | null; stripeSales?: number[] | null; stripeGross?: GrossAmount[] | null; stripeGrossAsOf?: number | null; stripeBalance?: StripeBalance | null; gh: GhRelease[] | null; firstRun?: FirstRunRow[]; socialFiles?: SocialFiles | null }
+export interface Raw { hits: Row[]; access: AccessRow[]; devices: DeviceRow[]; social: SocialRow[]; ledger: LedgerEntry[]; orders: Order[] | null; stripeSales?: number[] | null; stripeGross?: GrossAmount[] | null; stripeGrossAsOf?: number | null; stripeBalance?: StripeBalance | null; stripeNet?: StripeNet | null; stripeCashFlow?: StripeCashFlow | null; gh: GhRelease[] | null; firstRun?: FirstRunRow[]; socialFiles?: SocialFiles | null }
 const Wx = { ...W, ...A };
 
 const DAY = 864e5, H = 36e5;
@@ -86,7 +88,10 @@ export function dashData(raw: Raw, now: number) {
   const money = {
     lemonGross, stripeGross, ...(stripeGross !== null && raw.stripeGrossAsOf != null ? { stripeGrossAsOf: raw.stripeGrossAsOf } : {}),
     combinedGross: lemonGross === null || stripeGross === null ? null : grossByCurrency([...lemonGross, ...stripeGross]),
-    netPayout: null, ...(raw.stripeBalance ? { stripeBalance: raw.stripeBalance } : {}),
+    netPayout: null,
+    lemonNet: lemon === null ? null : lemonEstimatedNet(lemonPaid.map((o) => ({ cents: o.cents, tax: o.tax ?? 0, currency: o.currency, rate: o.rate ?? 0 }))),
+    ...(raw.stripeNet ? { stripeNet: raw.stripeNet } : {}),
+    ...(raw.stripeCashFlow ? { stripeCashFlow: raw.stripeCashFlow } : {}), ...(raw.stripeBalance ? { stripeBalance: raw.stripeBalance } : {}),
   };
 
   const users = Wx.summarizeUsers(raw.ledger, access, now, raw.devices);

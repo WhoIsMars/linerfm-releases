@@ -146,7 +146,7 @@ export async function readLedger(kv: KVNamespace | undefined): Promise<LedgerEnt
 
 export const maskEmail = (e: string) => { const [u, d] = String(e).split("@"); return d ? `${u.slice(0, 1)}••••@${d}` : "••••"; };
 
-export interface Order { ts: number; number: number; cents: number; discount: number; currency: string; email: string; state: "pagato" | "rimborsato" | "regalato" }
+export interface Order { ts: number; number: number; cents: number; tax?: number; rate?: number; discount: number; currency: string; email: string; state: "pagato" | "rimborsato" | "regalato" }
 export async function readOrders(fetchImpl: typeof fetch, apiKey: string | undefined, storeId: string): Promise<Order[] | null> {
   if (!apiKey) return null;
   try {
@@ -159,7 +159,7 @@ export async function readOrders(fetchImpl: typeof fetch, apiKey: string | undef
       last = body.meta?.page?.lastPage ?? 1;
       for (const { attributes: a } of body.data ?? []) {
         if (a.test_mode) continue;
-        out.push({ ts: Date.parse(a.created_at), number: a.order_number, cents: a.total, discount: a.discount_total ?? 0, currency: a.currency,
+        out.push({ ts: Date.parse(a.created_at), number: a.order_number, cents: a.total, tax: a.tax ?? 0, rate: Number(a.currency_rate) || 0, discount: a.discount_total ?? 0, currency: a.currency,
           email: a.user_email ?? "", state: a.refunded ? "rimborsato" : a.total > 0 ? "pagato" : "regalato" });  // email intera: chi la mostra sta dietro la password (owner, 28/11)
       }
     }

@@ -5,5 +5,6 @@ it("separates the current offer and target from historic revenue",()=>{
  expect(PAGE).toContain("€13.49");
  expect(PAGE).toContain("€10.00 net target");
  expect(PAGE).toContain("Gross per paid order");
- expect(PAGE).toContain("Net sales after taxes and fees aren’t available");
+ expect(PAGE).toContain("<dt>Net total</dt>");
+ expect(PAGE).toContain("Lemon Squeezy net is an estimate");
 });
