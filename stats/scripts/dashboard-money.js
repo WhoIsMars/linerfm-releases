@@ -9,6 +9,13 @@ function salesSummary(s, history = null) {
   const headline = '<dl class="overview-ledger-kpis"><div class="ledger-main"' + (m.combinedGross == null ? ' data-missing' : "") + '><dt>Gross total</dt><dd>' +
     esc(figures(m.combinedGross)) + '</dd><small>All time · amount paid by customers</small></div>' +
     '<div><dt>Paid orders</dt><dd' + (s.paid > 0 ? ' class="ledger-positive"' : "") + '>' + esc(count(s.paid)) + '</dd><small>All time · both providers</small></div></dl>';
+  const gross = m.combinedGross;
+  const average = s.paid > 0 && gross?.length === 1 ?
+    figures([{currency:gross[0].currency, cents:Math.round(gross[0].cents / s.paid)}]) : "—";
+  const offer = '<dl class="overview-ledger-kpis"><div><dt>Current license</dt><dd>€13.49</dd>' +
+    '<small>One-time · €10.00 net target after tax and fees</small></div>' +
+    '<div><dt>Gross per paid order</dt><dd>' + esc(average) +
+    '</dd><small>All time · shown for a single currency only</small></div></dl>';
   const breakdown = '<table class="overview-ledger-table"><caption>Gross sales by provider</caption><thead><tr>' +
     '<th scope="col">Provider</th><th scope="col">Orders</th><th scope="col">Gross</th></tr></thead><tbody>' +
     [["Stripe", counts.stripe, m.stripeGross], ["Lemon Squeezy", counts.lemon, m.lemonGross]].map(([label, qty, amount]) =>
@@ -29,5 +36,5 @@ function salesSummary(s, history = null) {
   return '<section class="signal-hero overview-ledger" aria-label="Sales and revenue"><div class="signal-summary-head"><div>' +
     '<p class="signal-period">Business snapshot</p><h2>Sales &amp; revenue</h2></div>' +
     (history ? '<a class="signal-link" href="#sales">Sales details <span aria-hidden="true">↗</span></a>' : '') +
-    '</div>' + headline + breakdown + balances + audience + '</section>';
+    '</div>' + headline + offer + breakdown + balances + audience + '</section>';
 }
