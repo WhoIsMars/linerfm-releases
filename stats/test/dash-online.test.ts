@@ -130,6 +130,13 @@ describe("dati del Mac", () => {
     expect(all.map((i) => i.id).sort()).toEqual(["a-reel", "c-old"]);
     expect(await (await call(env, "/dashboard/api/unlinked", { headers: AUTH })).json()).toEqual(SNAPSHOT.unlinked);
   });
+  it("contest e giveaway arrivano con la spinta (owner 19/12)", async () => {
+    const { env } = await setup();
+    const contests = [{ id: "colour", title: "Christmas Colours", items: [] }];
+    const res = await call(env, "/dashboard/sync/snapshot", { method: "PUT", headers: { ...SYNC, "Content-Type": "application/json" }, body: JSON.stringify({ contests }) });
+    expect(res.status).toBe(200);
+    expect(await (await call(env, "/dashboard/api/contests", { headers: AUTH })).json()).toEqual(contests);
+  });
   it("prima della prima spinta le API rispondono vuote, non 500", async () => {
     const { env } = await setup();
     expect(await (await call(env, "/dashboard/api/items", { headers: AUTH })).json()).toEqual([]);

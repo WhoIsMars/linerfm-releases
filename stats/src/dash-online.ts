@@ -20,7 +20,7 @@ export interface Env extends DashEnv { DASH_SYNC_SECRET?: string; MEDIA_KV?: KVN
 
 type J = Record<string, unknown>;
 const OPEN = ["pronto", "da creare", "bloccato", "da rifare"];
-const PIECES = ["ids", "items", "montaggio", "unlinked", "published", "decisions", "feedback", "local", "discord", "audio", "social", "stripe-gross-snapshot"] as const;
+const PIECES = ["ids", "items", "montaggio", "unlinked", "published", "decisions", "feedback", "local", "discord", "audio", "social", "stripe-gross-snapshot", "contests"] as const;
 const SETTABLE = ["pronto", "saltato", "da rifare", "pubblicato"];
 // KV gratis: 1 GB, 25 MB per valore, 1.000 scritture e 1.000 list al giorno. Chiavi "f:<percorso>" più "manifest"
 // ({percorso: byte}), così l'elenco costa una lettura e non una list. push.py carica solo i file nuovi o cambiati.
@@ -293,6 +293,7 @@ export async function handleDashOnline(req: Request, env: Env, now: number, fetc
     }
     case "unlinked": return json((await reviewQueue(env)).edits);
     case "published": return json(await piece(env, "published", []));
+    case "contests": return json(await piece(env, "contests", []));  // contest e giveaway, come review/server.py (19/12)
     case "montaggio": return json((await comparePreviews(env)).map((g) => g.dir));
     case "variants": return json((await comparePreviews(env)).find((g) => g.dir === url.searchParams.get("dir"))?.variants ?? []);
     case "feedback": return json(feedbackList(await feedbackRows(env)));
