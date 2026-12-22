@@ -105,7 +105,7 @@
     {
       "id": "discord-presence",
       "t": "Discord presence",
-      "d": "Show what you are listening to on your Discord profile, with the album cover and the player you use, Apple Music included. One toggle, on by default.",
+      "d": "Show what you are listening to on your Discord profile, with the player you use: Spotify, Apple Music, SoundCloud, YouTube Music or Amazon Music. One toggle, on by default.",
       "since": "0.8.0",
       "platforms": [
         "mac",
@@ -920,17 +920,7 @@
     {
       "id": "assistants",
       "t": "Assistants",
-      "d": "Connect Claude or ChatGPT to LinerFM. Ask for a playlist or a look, and it shows up in LinerFM as a draft: nothing changes until you choose to save it.",
-      "since": "2.0.0",
-      "platforms": [
-        "mac",
-        "windows"
-      ]
-    },
-    {
-      "id": "scenes",
-      "t": "Scenes",
-      "d": "Save the look of each screen together with a playlist, and bring the whole setup back in one click. Changed a look by mistake? Undo it.",
+      "d": "Connect Claude or ChatGPT to LinerFM and ask for anything it can do: a whole setup for every screen, widget, notch, lyrics, screen saver and sound effects, a playlist, or the next song. You preview a setup, then save it: it is added to Your setups and never replaces one you have.",
       "since": "2.0.0",
       "platforms": [
         "mac",
@@ -942,6 +932,86 @@
       "t": "A new design",
       "d": "LinerFM 2.0 is redesigned from top to bottom: clearer Settings, a top bar to move around, and smoother movement between pages.",
       "since": "2.0.0",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "desktop-constellation",
+      "t": "Constellation lyrics",
+      "d": "The words of the line light up one by one across your desktop, each with its own star, joined by thin lines like a constellation.",
+      "since": "2.1.0",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "lyrics-song-timing",
+      "t": "Lyrics timing per song",
+      "d": "Lyrics early or late on one song? Move them by a quarter of a second in Settings. LinerFM remembers it for that song and applies it next time, on every surface that shows lyrics.",
+      "since": "2.1.0",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "animated-covers",
+      "t": "Animated covers",
+      "d": "The cover of the song playing moves, on the desktop, full screen and the main widgets. When Apple Music has an animated version of the album, LinerFM plays it. Off until you turn it on in Settings.",
+      "since": "2.1.0",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "lyrics-help",
+      "t": "Why there are no lyrics",
+      "d": "No lyrics on a song? A guide in Settings names the reason for that song and what to do about it.",
+      "since": "2.1.0",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "edge-light-two-colors",
+      "t": "Two-color edge light",
+      "d": "Pick two colors for the light around your screen edges and it alternates them, or keep the colors of the cover.",
+      "since": "2.1.0",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "desktop-player-column",
+      "t": "Player column",
+      "d": "The player as a column on the edge of the screen: skip back or forward 15 seconds, previous, play, next and a vertical volume slider.",
+      "since": "2.1.0",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "keep-awake",
+      "t": "Keep screen awake",
+      "d": "While music plays the screen does not turn off and the computer does not sleep, so your live desktop stays on. One tap on the cup in the player column.",
+      "since": "2.1.0",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "edge-light-over-apps",
+      "t": "Edge light over all apps",
+      "d": "The light around your screen stays on top of every app, full screen ones too, and clicks go right through it. On a MacBook it runs around the notch.",
+      "since": "2.1.0",
       "platforms": [
         "mac",
         "windows"
