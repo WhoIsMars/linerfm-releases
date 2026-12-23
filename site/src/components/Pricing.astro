@@ -63,6 +63,7 @@ const perks = [perkTrial, perkUpdates, perkLicense, perkHistory];
         ))}
       </ul>
       <a href={CHECKOUT_URL} class="lemonsqueezy-button btn-primary mt-8 block text-center font-semibold px-6 py-3.5 rounded-full">{copy.pricing.buy}</a>
+      <p class="mt-4 text-center text-sm text-fg-2">{copy.pricing.gift}</p>
       <p class="mt-4 text-center text-xs text-fg-2">{copy.pricing.checkout}</p>
       <p class="mt-1 text-center text-xs text-fg-2">{copy.pricing.paid}</p>
       <p class="mt-1 text-center text-xs text-fg-2">{refundsStart}<a href={`${base}eula/`} hreflang="en" class="underline underline-offset-4 hover:text-fg">{copy.pricing.terms}{locale !== "en" && ` (${copy.nav.english})`}</a>{refundsEnd}</p>

@@ -1,0 +1,44 @@
+---
+// Per chi cerca "verci alternative". Fatti su Verci letti il 22/12/2026 dalla sua pagina ufficiale
+// (link in fondo al confronto). Quello che la pagina non dice resta "not mentioned", mai "non ce l'ha".
+import LandingPage from "../../components/LandingPage.astro";
+---
+<LandingPage
+  title="A Verci alternative: lyrics, live wallpaper and widget | LinerFM"
+  description="Verci is a lyrics app for Spotify and Apple Music. LinerFM puts synced lyrics on your desktop with a live wallpaper, an edge light and a widget. Mac and Windows, €13.49 once."
+  eyebrow="Compare"
+  h1="A Verci alternative for the whole desktop"
+  lead="Verci is about the words, with many lyric styles. LinerFM has synced lyrics too, and turns the rest of the desktop into the song: the wallpaper, the light around the screen and a widget."
+  clip={{ src: "video/clip-live-desktop.mp4", webm: "video/clip-live-desktop.webm", alt: "A MacBook desktop playing Juice WRLD: the wallpaper takes the colors of the artwork, a Cover Flow of recent albums slides under the clock and the player bar sits at the bottom." }}
+  featuresTitle="What you get with LinerFM"
+  features={[
+    { t: "Synced lyrics", d: "On the wallpaper and in a strip at the top of the screen, for Spotify, YouTube and SoundCloud too." },
+    { t: "A live desktop", d: "Your wallpaper becomes the song: the artwork, the Spotify Canvas or the YouTube video plays under your icons, on every display." },
+    { t: "Your own edge light", d: "Keep the colors of the cover or pick one. Thin or wide, soft or strong, separately for each display." },
+    { t: "A desktop widget", d: "A now playing widget that re-colors itself from each cover, with several looks to pick from." },
+    { t: "Eight ready looks", d: "Each one is a mix of font, lyrics style, effect and covers. One click and the whole desktop changes." },
+    { t: "Search from any app", d: "Hit a shortcut, type a song, album or artist, press Enter. Spotify never comes to the front." },
+  ]}
+  compare={{
+    them: "Verci",
+    rows: [
+      ["Price", "€13.49 once, no subscription", "$12.99 once, $9.99 during its New Year offer"],
+      ["Runs on", "macOS 11 or later, Windows 10 and 11", "macOS 15 or later, Windows 10 (22H2) and 11"],
+      ["Music apps", "Spotify, Apple Music, YouTube Music, SoundCloud and Amazon Music on the Mac. On Windows: Spotify, and YouTube, YouTube Music and SoundCloud playing in your browser", "Spotify and Apple Music"],
+      ["Lyrics", "Synced, on the wallpaper and at the top of the screen", "Synced word by word, 19 styles on the Mac and 16 on Windows"],
+      ["Lyrics on the Mac lock screen", "Not included", "Yes"],
+      ["Live wallpaper, edge light, widget", "Yes", "Not mentioned on its page"],
+      ["Computers per license", "One at a time, Mac or Windows", "Up to two, Mac and Windows in any mix"],
+    ],
+    verdict: "If you only want lyrics, in as many styles as possible, or you want them on your Mac lock screen, Verci is built for that. If you want the whole desktop to follow the song, or you listen on YouTube Music or SoundCloud, pick LinerFM.",
+    checked: "22 December 2026",
+    sources: [
+      { t: "verci.xyz", url: "https://www.verci.xyz/" },
+    ],
+  }}
+  faq={[
+    { q: "Which music apps does LinerFM follow?", a: "Spotify, Apple Music, YouTube Music, SoundCloud and Amazon Music on the Mac. On Windows: Spotify, and YouTube, YouTube Music and SoundCloud playing in your browser." },
+    { q: "Mac or Windows?", a: "Both: macOS 11 or later, and Windows 10 and 11. On Windows it installs from the Microsoft Store." },
+    { q: "How much is it?", a: "€13.49 once, no subscription, with every feature. There is no free trial: you buy it, download it and paste your key." },
+  ]}
+/>

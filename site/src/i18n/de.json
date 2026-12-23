@@ -58,6 +58,7 @@
     "buy": "LinerFM kaufen · 13,49 €",
     "checkout": "Sicher bezahlen. Prüfe den Gesamtbetrag vor der Zahlung.",
     "paid": "Eine Lizenz ist erforderlich. Es gibt keine kostenlose Version.",
+    "gift": "Als Geschenk? Der Schlüssel kommt per E-Mail, meist innerhalb einer Minute. Weiterleiten, fertig.",
     "refunds": "Käufe sind endgültig. Erstattungen sind ausgeschlossen. {link}.",
     "terms": "Vollständige Bedingungen (EULA)"
   },
@@ -94,6 +95,8 @@
     "trialA": "Es gibt keine Testphase. Kaufe LinerFM einmalig für 13,49 € und lade es für Mac oder Windows herunter. Schau es dir auf TikTok und Instagram an oder frag auf Discord.",
     "refundsQ": "Kann ich eine Erstattung bekommen?",
     "refundsA": "Käufe sind endgültig. Erstattungen sind ausgeschlossen. Bei Problemen helfen wir auf Discord oder unter hello@linerfm.xyz. Die vollständigen Bedingungen stehen auf der Lizenzseite (EULA).",
+    "giftQ": "Kann ich LinerFM verschenken?",
+    "giftA": "Ja. Kaufe es mit deiner E-Mail-Adresse und aktiviere den Schlüssel nicht: Er kommt per E-Mail, meist innerhalb einer Minute. Leite diese E-Mail an eine Person weiter, dann gehört die Lizenz ihr, auf ihrem Mac oder Windows-PC. Sie braucht Spotify, Apple Music, YouTube Music oder SoundCloud. Auch Geschenke werden nicht erstattet, prüfe also vorher, ob der Computer unterstützt wird.",
     "includedQ": "Was enthält die Lizenz?",
     "includedA": "Eine Lizenz für alles, von synchronen Songtexten bis zu KI-Szenen. Ein Computer zur selben Zeit, Mac oder Windows. Du kannst die Lizenz jederzeit übertragen. Alle zukünftigen Updates inklusive."
   },
@@ -181,7 +184,10 @@
     "desktop": "Desktop gestalten",
     "boring": "Vergleich mit Boring Notch",
     "notchnook": "Alternative zu NotchNook",
-    "rainmeter": "Vergleich mit Rainmeter"
+    "rainmeter": "Vergleich mit Rainmeter",
+    "ibaila": "Vergleich mit iBaila",
+    "lumn": "Vergleich mit Lumn",
+    "verci": "Vergleich mit Verci"
   },
   "colors": {
     "eyebrow": "Animierter Desktop auf Mac und Windows",

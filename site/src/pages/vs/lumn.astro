@@ -1,0 +1,43 @@
+---
+// Per chi cerca "lumn alternative". Fatti su Lumn letti il 22/12/2026 dalla sua pagina ufficiale
+// (link in fondo al confronto). Quello che la pagina non dice resta "not mentioned", mai "non ce l'ha".
+import LandingPage from "../../components/LandingPage.astro";
+---
+<LandingPage
+  title="A Lumn alternative with synced lyrics, Mac and Windows | LinerFM"
+  description="Looking for a Lumn alternative? LinerFM adds synced lyrics, a live wallpaper and a widget to the ambient light, on Intel Macs too. Mac and Windows, €13.49 once."
+  eyebrow="Compare"
+  h1="A Lumn alternative with lyrics"
+  lead="Lumn puts ambient light and the album art on your screen. LinerFM does both and adds the words: synced lyrics on the wallpaper, a widget and a screensaver that follow every song."
+  clip={{ src: "video/clip-live-desktop.mp4", webm: "video/clip-live-desktop.webm", alt: "A MacBook desktop playing Juice WRLD: the wallpaper takes the colors of the artwork, a Cover Flow of recent albums slides under the clock and the player bar sits at the bottom." }}
+  featuresTitle="What you get with LinerFM"
+  features={[
+    { t: "Synced lyrics", d: "On the wallpaper and in a strip at the top of the screen, for Spotify, YouTube and SoundCloud too." },
+    { t: "A live desktop", d: "Your wallpaper becomes the song: the artwork, the Spotify Canvas or the YouTube video plays under your icons, on every display." },
+    { t: "Your own edge light", d: "Keep the colors of the cover or pick one. Thin or wide, soft or strong, separately for each display." },
+    { t: "A desktop widget", d: "A now playing widget that re-colors itself from each cover, with several looks to pick from." },
+    { t: "Eight ready looks", d: "Each one is a mix of font, lyrics style, effect and covers. One click and the whole desktop changes." },
+    { t: "A music screensaver", d: "Full screen artwork and lyrics when you step away, on every display you have connected." },
+  ]}
+  compare={{
+    them: "Lumn",
+    rows: [
+      ["Price", "€13.49 once, no subscription", "$9.99 once"],
+      ["Runs on", "macOS 11 or later (Apple silicon and Intel), Windows 10 and 11", "macOS 15 or later on Apple silicon, Windows 10 or later"],
+      ["Music apps", "Spotify, Apple Music, YouTube Music, SoundCloud and Amazon Music on the Mac. On Windows: Spotify, and YouTube, YouTube Music and SoundCloud playing in your browser", "Music and Spotify on the Mac. On Windows, any app in the Windows media controls"],
+      ["Ambient light", "Colors from the cover or your own, set per display", "Colors from the cover, reacts to the beat"],
+      ["Synced lyrics", "On the wallpaper and at the top of the screen", "Not mentioned on its page"],
+      ["Mac lock screen", "Not included", "Artwork and playback controls"],
+    ],
+    verdict: "If you want the light, the artwork and your Mac lock screen in the same style, Lumn costs less. If you want the lyrics on your desktop, or you have an Intel Mac, pick LinerFM.",
+    checked: "22 December 2026",
+    sources: [
+      { t: "trylumn.xyz", url: "https://www.trylumn.xyz/" },
+    ],
+  }}
+  faq={[
+    { q: "Which music apps does LinerFM follow?", a: "Spotify, Apple Music, YouTube Music, SoundCloud and Amazon Music on the Mac. On Windows: Spotify, and YouTube, YouTube Music and SoundCloud playing in your browser." },
+    { q: "Mac or Windows?", a: "Both: macOS 11 or later, and Windows 10 and 11. On Windows it installs from the Microsoft Store." },
+    { q: "How much is it?", a: "€13.49 once, no subscription, with every feature. There is no free trial: you buy it, download it and paste your key." },
+  ]}
+/>

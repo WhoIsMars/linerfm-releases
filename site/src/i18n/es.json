@@ -58,6 +58,7 @@
     "buy": "Comprar LinerFM · 13,49 €",
     "checkout": "Pago seguro. Revisa el total antes de pagar.",
     "paid": "Se requiere una licencia. No hay plan gratuito.",
+    "gift": "¿Es un regalo? La clave llega por correo, normalmente en un minuto. Reenvíala y listo.",
     "refunds": "Las compras son definitivas y no se ofrecen reembolsos. {link}.",
     "terms": "Condiciones completas (EULA)"
   },
@@ -94,6 +95,8 @@
     "trialA": "No hay período de prueba. Compra LinerFM por 13,49 € en un solo pago y descárgalo para Mac o Windows. Puedes verlo en TikTok e Instagram o preguntar en Discord.",
     "refundsQ": "¿Puedo pedir un reembolso?",
     "refundsA": "Las compras son definitivas y no se ofrecen reembolsos. Si tienes problemas con la app, escríbenos en Discord o a hello@linerfm.xyz y te ayudaremos. Las condiciones completas están en la página de la licencia (EULA).",
+    "giftQ": "¿Puedo regalar LinerFM?",
+    "giftA": "Sí. Cómpralo con tu correo y no actives la clave: llega por correo, normalmente en un minuto. Reenvía ese correo a una persona y la licencia es suya, en su Mac o PC con Windows. Necesita Spotify, Apple Music, YouTube Music o SoundCloud. Los regalos tampoco se reembolsan, así que comprueba antes que su ordenador sea compatible.",
     "includedQ": "¿Qué incluye la licencia?",
     "includedA": "Una licencia para todo, desde letras sincronizadas hasta escenas con IA. Un ordenador a la vez, Mac o Windows. Puedes transferir la licencia cuando quieras. Todas las actualizaciones futuras incluidas."
   },
@@ -181,7 +184,10 @@
     "desktop": "Personaliza tu escritorio",
     "boring": "vs Boring Notch",
     "notchnook": "Alternativa a NotchNook",
-    "rainmeter": "vs Rainmeter"
+    "rainmeter": "vs Rainmeter",
+    "ibaila": "vs iBaila",
+    "lumn": "vs Lumn",
+    "verci": "vs Verci"
   },
   "colors": {
     "eyebrow": "Escritorio animado en Mac y Windows",

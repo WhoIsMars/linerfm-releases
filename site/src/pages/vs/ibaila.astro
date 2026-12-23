@@ -1,0 +1,44 @@
+---
+// Per chi cerca "ibaila alternative". Fatti su iBaila letti il 22/12/2026 dalla sua pagina ufficiale
+// (link in fondo al confronto). Quello che la pagina non dice resta "not mentioned", mai "non ce l'ha".
+import LandingPage from "../../components/LandingPage.astro";
+---
+<LandingPage
+  title="An iBaila alternative for Mac and Windows, with lyrics and a widget | LinerFM"
+  description="iBaila and LinerFM both turn your desktop into the song on Mac and Windows. Price, systems, music apps and features side by side, with sources. LinerFM is €13.49 once."
+  eyebrow="Compare"
+  h1="An iBaila alternative for your desktop"
+  lead="Both apps light up your screen with the colors of the song and put its lyrics on your desktop. iBaila costs less. LinerFM adds a widget, a screensaver, search and playlist tools, and runs on older Macs."
+  clip={{ src: "video/clip-live-desktop.mp4", webm: "video/clip-live-desktop.webm", alt: "A MacBook desktop playing Juice WRLD: the wallpaper takes the colors of the artwork, a Cover Flow of recent albums slides under the clock and the player bar sits at the bottom." }}
+  featuresTitle="What you get with LinerFM"
+  features={[
+    { t: "A live desktop", d: "Your wallpaper becomes the song: the artwork, the Spotify Canvas or the YouTube video plays under your icons, on every display." },
+    { t: "Synced lyrics", d: "On the wallpaper and in a strip at the top of the screen, for Spotify, YouTube and SoundCloud too." },
+    { t: "Your own edge light", d: "Keep the colors of the cover or pick one. Thin or wide, soft or strong, separately for each display." },
+    { t: "A desktop widget", d: "A now playing widget that re-colors itself from each cover, with several looks to pick from." },
+    { t: "Search from any app", d: "Hit a shortcut, type a song, album or artist, press Enter. Spotify never comes to the front." },
+    { t: "A music screensaver", d: "Full screen artwork and lyrics when you step away, on every display you have connected." },
+  ]}
+  compare={{
+    them: "iBaila",
+    rows: [
+      ["Price", "€13.49 once, no subscription", "$9.99 once, no subscription"],
+      ["Runs on", "macOS 11 or later, Windows 10 and 11", "macOS 14.2 or later, Windows 10 and 11"],
+      ["Music apps", "Spotify, Apple Music, YouTube Music, SoundCloud and Amazon Music on the Mac. On Windows: Spotify, and YouTube, YouTube Music and SoundCloud playing in your browser", "Apple Music and Spotify, plus YouTube Music, SoundCloud and Amazon Music in the browser"],
+      ["Edge light", "Colors from the cover or your own, set per display", "Colors from the cover, follows the beat"],
+      ["Lyrics", "Synced, on the wallpaper and at the top of the screen", "Synced, line by line"],
+      ["Widget, search, screensaver, AI playlists", "Yes", "Not mentioned on its page"],
+      ["Computers per license", "One at a time, Mac or Windows", "One, Mac or PC"],
+    ],
+    verdict: "If you want the light, a player and lyrics for the lowest price, iBaila does that. If you want more ways to dress the desktop, a widget and search from any app, or your Mac is on macOS 11, 12 or 13, pick LinerFM.",
+    checked: "22 December 2026",
+    sources: [
+      { t: "iBaila", url: "https://aestheticmac.com/ibaila" },
+    ],
+  }}
+  faq={[
+    { q: "Which music apps does LinerFM follow?", a: "Spotify, Apple Music, YouTube Music, SoundCloud and Amazon Music on the Mac. On Windows: Spotify, and YouTube, YouTube Music and SoundCloud playing in your browser." },
+    { q: "Mac or Windows?", a: "Both: macOS 11 or later, and Windows 10 and 11. On Windows it installs from the Microsoft Store." },
+    { q: "How much is it?", a: "€13.49 once, no subscription, with every feature. There is no free trial: you buy it, download it and paste your key." },
+  ]}
+/>

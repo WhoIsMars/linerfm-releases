@@ -58,6 +58,7 @@
     "buy": "Acquista LinerFM · 13,49 €",
     "checkout": "Pagamento sicuro. Controlla il totale prima di pagare.",
     "paid": "Serve una licenza. Non esiste un piano gratuito.",
+    "gift": "È un regalo? La chiave arriva per email, di solito entro un minuto. Inoltrala ed è fatta.",
     "refunds": "Gli acquisti sono definitivi e non sono previsti rimborsi. {link}.",
     "terms": "Condizioni complete (EULA)"
   },
@@ -94,6 +95,8 @@
     "trialA": "Non è previsto un periodo di prova. LinerFM si acquista a 13,49 € una tantum, si scarica e si usa su Mac o Windows. Puoi vederlo in azione su TikTok e Instagram o fare domande su Discord.",
     "refundsQ": "Posso chiedere un rimborso?",
     "refundsA": "Gli acquisti sono definitivi e non sono previsti rimborsi. Per problemi con l’app, scrivici su Discord o a hello@linerfm.xyz e ti aiuteremo. Le condizioni complete sono nella pagina della licenza (EULA).",
+    "giftQ": "Posso regalare LinerFM?",
+    "giftA": "Sì. Comprala con la tua email e non attivare la chiave: arriva per email, di solito entro un minuto. Inoltra quell'email a una persona e la licenza è sua, sul suo Mac o PC Windows. Deve usare Spotify, Apple Music, YouTube Music o SoundCloud. Anche i regali non sono rimborsabili, quindi controlla prima che il suo computer sia compatibile.",
     "includedQ": "Cosa include la licenza?",
     "includedA": "Una licenza per tutto, dai testi sincronizzati alle scene create con l’IA. Un computer alla volta, Mac o Windows. Puoi trasferire la licenza in qualsiasi momento. Tutti gli aggiornamenti futuri inclusi."
   },
@@ -181,7 +184,10 @@
     "desktop": "Personalizza il desktop",
     "boring": "vs Boring Notch",
     "notchnook": "Alternativa a NotchNook",
-    "rainmeter": "vs Rainmeter"
+    "rainmeter": "vs Rainmeter",
+    "ibaila": "vs iBaila",
+    "lumn": "vs Lumn",
+    "verci": "vs Verci"
   },
   "colors": {
     "eyebrow": "Desktop dinamico su Mac e Windows",

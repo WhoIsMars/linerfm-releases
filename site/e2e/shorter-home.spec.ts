@@ -52,6 +52,9 @@ for (const [path, h1] of [
   ["/vs/boring-notch", "LinerFM or Boring Notch"],
   ["/vs/notchnook", "A NotchNook alternative for music"],
   ["/vs/rainmeter", "Rainmeter for Spotify, or something that just works"],
+  ["/vs/ibaila", "An iBaila alternative for your desktop"],
+  ["/vs/lumn", "A Lumn alternative with lyrics"],
+  ["/vs/verci", "A Verci alternative for the whole desktop"],
 ] as const) {
   test(`${path} has its title, the two buttons and is linked from the home`, async ({ page }) => {
     await page.goto(path);
