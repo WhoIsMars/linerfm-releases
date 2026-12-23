@@ -58,6 +58,7 @@
     "buy": "Buy LinerFM · €13.49",
     "checkout": "Secure checkout. Review the total before paying.",
     "paid": "A license is required: there is no free tier.",
+    "gift": "Buying it as a gift? The key arrives by email, usually within a minute. Forward it and you're done.",
     "refunds": "All purchases are final, no refunds. {link}.",
     "terms": "Full terms (EULA)"
   },
@@ -94,6 +95,8 @@
     "trialA": "No. LinerFM is €13.49 once: you buy it, download it and it works, on Mac and Windows. Not sure? Watch it running on our TikTok and Instagram, or ask in Discord.",
     "refundsQ": "Can I get a refund?",
     "refundsA": "No. All purchases are final and there are no refunds. If the app gives you trouble, write to us in Discord or at hello@linerfm.xyz and we help you get it working. Full terms on the License (EULA) page.",
+    "giftQ": "Can I buy LinerFM as a gift?",
+    "giftA": "Yes. Buy it with your own email and don't activate the key: it arrives by email, usually within a minute. Forward that email to one person and the license is theirs, on their Mac or Windows PC. They need Spotify, Apple Music, YouTube Music or SoundCloud. Gifts are final too, so check that their computer is supported first.",
     "includedQ": "What does my license include?",
     "includedA": "Every feature in one license, from synced lyrics to AI scenes. One computer at a time, Mac or Windows. Move your license anytime. Every future update included."
   },

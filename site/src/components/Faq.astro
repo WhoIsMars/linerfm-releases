@@ -21,7 +21,7 @@ interface Props { locale?: Locale }
 const { locale = "en" } = Astro.props;
 const copy = messages(locale);
 const [contactStart, contactEnd] = copy.faq.contact.split("{link}");
-const faqIds = ["safe", "warning-mac", "warning-windows", "included", "microphone", "permissions", "power", "trial", "refunds"] as const;
+const faqIds = ["safe", "warning-mac", "warning-windows", "included", "gift", "microphone", "permissions", "power", "trial", "refunds"] as const;
 
 ---
 <section id="faq" class="section" aria-labelledby="faq-title">
