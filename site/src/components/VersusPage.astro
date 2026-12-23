@@ -1,0 +1,190 @@
+---
+// Confronto con un'app simile (iBaila, Lumn, Verci). A differenza di LandingPage, qui si vede prima
+// di tutto che cosa LinerFM ha in più: quattro punti sotto il titolo, poi le schermate vere dell'app
+// (src/data/home.ts) una per vantaggio, con accanto quello che dice la pagina dell'altra app.
+// Le frasi su LinerFM vengono dalle card di features.json; quelle sugli altri dalle fonti in
+// `sources`, lette il giorno scritto in `checked`. Mai dire che un altro "non ha" qualcosa: solo che
+// la sua pagina non ne parla (NOT_ON_PAGE).
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Nav from "./Nav.astro";
+import AmbientVideo from "./AmbientVideo.astro";
+import LitFrame from "./LitFrame.astro";
+import Footer from "./Footer.astro";
+import { CHECKOUT_URL } from "../config/links";
+import { FEATURE_SCREENS } from "../data/home";
+import { NOT_ON_PAGE } from "../data/versus";
+import { mediaSize } from "../lib/media-dimensions";
+
+interface Show {
+  /** Id della schermata in FEATURE_SCREENS: da lì arrivano video, descrizione e luce. */
+  screen: string;
+  t: string;
+  d: string;
+  them: string;
+}
+interface Props {
+  title: string;
+  description: string;
+  them: string;
+  h1: string;
+  lead: string;
+  /** I vantaggi in poche parole, sotto il titolo. */
+  extras: string[];
+  heroScreen: string;
+  showsTitle: string;
+  shows: Show[];
+  /** Due app separate contro una: solo dove l'altra app rimanda a una seconda app a pagamento. */
+  bundle?: { title: string; items: { name: string; what: string; price: string }[]; total: string; us: string };
+  /** Riga della tabella: etichetta, LinerFM, l'altra app. */
+  rows: [string, string, string][];
+  pickThem: string;
+  pickUs: string;
+  checked: string;
+  sources: { t: string; url: string }[];
+  faq: { q: string; a: string }[];
+}
+const { title, description, them, h1, lead, extras, heroScreen, showsTitle, shows, bundle, rows, pickThem, pickUs, checked, sources, faq } = Astro.props;
+const base = (import.meta.env.BASE_URL as string).replace(/\/?$/, "/");
+
+function screenOf(id: string) {
+  const s = FEATURE_SCREENS.find((f) => f.id === id);
+  if (!s?.media?.video) throw new Error(`VersusPage: nessun video per la schermata "${id}"`);
+  const size = mediaSize(s.media.video);
+  return {
+    video: s.media.video,
+    alt: s.media.alt,
+    glow: s.glow,
+    kind: s.media.kind ?? "screen",
+    ratio: size ? `${size.width} / ${size.height}` : undefined,
+  };
+}
+const hero = screenOf(heroScreen);
+const media = shows.map((s) => ({ ...s, ...screenOf(s.screen) }));
+const faqLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+});
+---
+<BaseLayout title={title} description={description}>
+  <script type="application/ld+json" set:html={faqLd} />
+  <Nav />
+  <main id="main-content" class="overflow-x-clip">
+    <section class="max-w-6xl mx-auto px-5 pt-16 pb-16 grid lg:grid-cols-[1fr_1.15fr] gap-12 items-center">
+      <div>
+        <p class="text-sm text-fg-3">LinerFM vs {them}</p>
+        <h1 class="mt-2 text-4xl md:text-5xl font-semibold tracking-[-0.03em] text-balance">{h1}</h1>
+        <p class="mt-5 text-lg text-fg-2 text-pretty">{lead}</p>
+        <ul class="mt-6 space-y-2.5" data-extras>
+          {extras.map((e) => (
+            <li class="flex gap-3 text-fg">
+              <svg viewBox="0 0 20 20" class="mt-1 h-4 w-4 shrink-0 text-mint-300" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9" /></svg>
+              <span>{e}</span>
+            </li>
+          ))}
+        </ul>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href={CHECKOUT_URL} class="lemonsqueezy-button btn-primary font-semibold px-6 py-3 rounded-control">Buy · €13.49</a>
+          <a href={`${base}#download`} class="btn-ghost font-semibold px-6 py-3 rounded-control">Download</a>
+        </div>
+        <p class="mt-3 text-xs text-fg-3">Mac &amp; Windows · No account · €13.49 once</p>
+      </div>
+      <LitFrame glow={hero.glow} kind={hero.kind} ratio={hero.ratio}>
+        <AmbientVideo src={hero.video} poster={hero.video.replace(/\.mp4$/, ".jpg")} description={hero.alt} />
+      </LitFrame>
+    </section>
+
+    <section class="max-w-6xl mx-auto px-5 py-12" aria-labelledby="shows-title">
+      <h2 id="shows-title" class="text-3xl md:text-4xl font-semibold tracking-[-0.03em] text-balance">{showsTitle}</h2>
+      <div class="mt-12 space-y-20">
+        {media.map((s, i) => (
+          <article class="grid lg:grid-cols-2 gap-8 lg:gap-14 items-center">
+            <div class:list={[i % 2 === 1 && "lg:order-2"]}>
+              <h3 class="text-2xl md:text-3xl font-semibold tracking-[-0.02em] text-balance">{s.t}</h3>
+              <p class="mt-4 text-lg text-fg-2 text-pretty">{s.d}</p>
+              <p class="mt-5 text-sm text-fg-3"><span class="font-semibold text-fg-2">{them}:</span> {s.them}</p>
+            </div>
+            <div class:list={[s.kind === "phone" && "w-full max-w-[22rem] mx-auto"]}>
+              <LitFrame glow={s.glow} kind={s.kind} ratio={s.ratio}>
+                <AmbientVideo src={s.video} poster={s.video.replace(/\.mp4$/, ".jpg")} lazy description={s.alt} />
+              </LitFrame>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    {bundle && (
+      <section class="max-w-5xl mx-auto px-5 py-12" aria-labelledby="bundle-title">
+        <h2 id="bundle-title" class="text-3xl font-semibold tracking-[-0.03em] text-balance">{bundle.title}</h2>
+        <div class="mt-6 grid md:grid-cols-2 gap-4">
+          <div class="panel p-6">
+            <p class="font-semibold text-fg-2">Two apps</p>
+            <ul class="mt-4 space-y-2 text-sm text-fg-3">
+              {bundle.items.map((b) => <li class="flex justify-between gap-4"><span>{b.name}, {b.what}</span><span>{b.price}</span></li>)}
+            </ul>
+            <p class="mt-4 pt-4 border-t border-hairline text-2xl font-semibold text-fg-2">{bundle.total}</p>
+          </div>
+          <div class="panel p-6 versus-us">
+            <p class="font-semibold">LinerFM</p>
+            <p class="mt-4 text-sm text-fg-2">{bundle.us}</p>
+            <p class="mt-4 pt-4 border-t border-hairline text-2xl font-semibold">€13.49 once</p>
+          </div>
+        </div>
+      </section>
+    )}
+
+    <section class="max-w-5xl mx-auto px-5 py-12" aria-labelledby="compare-title">
+      <h2 id="compare-title" class="text-3xl font-semibold tracking-[-0.03em]">LinerFM and {them}, side by side</h2>
+      <div class="mt-6 panel overflow-hidden">
+        <table class="w-full text-[13px] sm:text-sm text-left table-fixed">
+          <thead>
+            <tr class="border-b border-hairline">
+              <th scope="col" class="w-[28%] p-3 sm:p-4"><span class="sr-only">Feature</span></th>
+              <th scope="col" class="p-3 sm:p-4 font-semibold versus-us">LinerFM</th>
+              <th scope="col" class="p-3 sm:p-4 font-semibold text-fg-2">{them}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-hairline">
+            {rows.map(([label, us, other]) => (
+              <tr>
+                <th scope="row" class="p-3 sm:p-4 font-medium text-fg-2 align-top">{label}</th>
+                <td class="p-3 sm:p-4 text-fg align-top versus-us">{us}</td>
+                <td class="p-3 sm:p-4 text-fg-3 align-top">{other}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div class="mt-6 grid md:grid-cols-2 gap-4">
+        <div class="panel p-5 versus-us"><h3 class="font-semibold">Pick LinerFM if</h3><p class="mt-2 text-sm text-fg-2">{pickUs}</p></div>
+        <div class="panel p-5"><h3 class="font-semibold">Pick {them} if</h3><p class="mt-2 text-sm text-fg-3">{pickThem}</p></div>
+      </div>
+      <p class="mt-8"><a href={`${base}#pricing`} class="btn-primary inline-block font-semibold px-6 py-3 rounded-control">Get LinerFM · €13.49</a></p>
+      <p class="mt-6 text-xs text-fg-3">
+        "{NOT_ON_PAGE}" means exactly that: we read their page and it does not say. Facts checked on {checked} from:
+        {sources.map((s, i) => (
+          <>{i > 0 && ", "}<a href={s.url} class="underline hover:text-fg" rel="nofollow noopener">{s.t}</a></>
+        ))}. Prices and features change: their own page has the final word.
+      </p>
+    </section>
+
+    <section class="max-w-3xl mx-auto px-5 py-12">
+      <h2 class="text-2xl font-semibold tracking-[-0.02em]">Questions</h2>
+      <dl class="mt-6 space-y-5">
+        {faq.map((f) => (
+          <div class="panel p-5">
+            <dt class="font-semibold">{f.q}</dt>
+            <dd class="mt-2 text-sm text-fg-3">{f.a}</dd>
+          </div>
+        ))}
+      </dl>
+      <p class="mt-8 text-sm text-fg-3"><a href={base} class="underline hover:text-fg">See everything LinerFM does</a>.</p>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  .versus-us { background-color: rgba(255, 255, 255, .06); }
+</style>

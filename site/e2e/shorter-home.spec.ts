@@ -74,6 +74,24 @@ test("a comparison names its sources and the day they were read", async ({ page 
   await expect(page.getByRole("link", { name: "Boring Notch on GitHub" })).toHaveAttribute("href", "https://github.com/TheBoredTeam/boring.notch");
 });
 
+// I confronti con le app simili mostrano prima i vantaggi, con i video veri, e poi la tabella (23/12/2026).
+for (const [name, extra] of [["ibaila", "A desktop widget in ten looks"], ["lumn", "Synced lyrics, right on your wallpaper"], ["verci", "A light around the screen that follows the music"]] as const) {
+  test(`vs ${name}: the advantages come first and the screens are the real ones`, async ({ page }) => {
+    await page.goto(`/vs/${name}/`);
+    await expect(page.locator("[data-extras] li")).toHaveCount(4);
+    await expect(page.locator("[data-extras]")).toContainText(extra);
+    expect(await page.locator("main article video").count()).toBeGreaterThanOrEqual(4);
+    await expect(page.getByRole("table")).toBeVisible();
+    await page.setViewportSize({ width: 390, height: 844 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  });
+}
+
+test("vs ibaila does not sell search as an advantage: iBaila has it", async ({ page }) => {
+  await page.goto("/vs/ibaila/");
+  await expect(page.getByRole("row", { name: /search/i }).getByRole("cell")).toHaveText(["Yes", "Yes"]);
+});
+
 // Dal confronto con iBaila (22/10): una sola azione piena nell'hero, con cosa funziona, i passi prima del download.
 test.describe("after the iBaila comparison (1280 px)", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
