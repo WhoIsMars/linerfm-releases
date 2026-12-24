@@ -92,6 +92,11 @@ test("vs ibaila does not sell search as an advantage: iBaila has it", async ({ p
   await expect(page.getByRole("row", { name: /search/i }).getByRole("cell")).toHaveText(["Yes", "Yes"]);
 });
 
+test("vs ibaila says iBaila also has words for songs with no lyrics, in beta", async ({ page }) => {
+  await page.goto("/vs/ibaila/");
+  await expect(page.getByRole("row", { name: /no lyrics anywhere/i })).toContainText("in beta");
+});
+
 // Dal confronto con iBaila (22/10): una sola azione piena nell'hero, con cosa funziona, i passi prima del download.
 test.describe("after the iBaila comparison (1280 px)", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
