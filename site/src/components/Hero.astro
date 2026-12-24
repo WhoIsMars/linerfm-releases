@@ -30,9 +30,11 @@ const copy = messages(locale);
       <p class="phone-only mt-4 mx-auto max-w-sm text-fg-2 text-sm leading-snug text-pretty">{copy.hero.phone}</p>
       <div class="mt-9 flex flex-col items-center lg:items-start gap-3" data-reveal style="--i:4">
         <div class="flex flex-wrap justify-center lg:justify-start items-start gap-3">
-          <a href={CHECKOUT_URL} class="lemonsqueezy-button btn-primary inline-flex items-center justify-center min-h-[70px] rounded-full font-semibold text-lg px-8">{copy.pricing.buy}</a>
+          {/* 24/12/2026: di nuovo Download pieno. Dal 16/12, con Buy pieno, i download sono scesi
+              dal 43% al 24% delle visite, e le vendite passano quasi tutte dall'app installata. */}
           <div class="desktop-only hero-dl"><DownloadButton labels={locale === "en" ? undefined : copy.installer} downloadLabel={copy.nav.download} compact client:load /></div>
-          <a href="#download" class="phone-only btn-ghost font-semibold px-6 py-3.5 rounded-full">{copy.nav.download}</a>
+          <a href="#download" class="phone-only btn-primary font-semibold px-6 py-3.5 rounded-full">{copy.nav.download}</a>
+          <a href={CHECKOUT_URL} class="lemonsqueezy-button btn-ghost inline-flex items-center justify-center lg:min-h-[70px] rounded-full font-semibold px-6 py-3.5">{copy.pricing.buy}</a>
         </div>
         <p class="text-[0.9375rem] font-medium text-fg">{copy.hero.offer}</p>
       </div>

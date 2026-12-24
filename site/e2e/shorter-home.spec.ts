@@ -96,15 +96,17 @@ test("vs ibaila does not sell search as an advantage: iBaila has it", async ({ p
 test.describe("after the iBaila comparison (1280 px)", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test("the hero prioritizes Buy and keeps Download available", async ({ page }) => {
+  test("the hero's filled button downloads, and Buy stays next to it", async ({ page }) => {
+    // 24/12: con Buy pieno (dal 16/12) i download sono scesi dal 43% al 24% delle visite.
     await page.goto("/");
     const filled = page.locator("#top .btn-primary").filter({ visible: true });
     await expect(filled).toHaveCount(1);
-    await expect(filled).toContainText(/Buy LinerFM/);
-    await expect(filled).toHaveAttribute("href", /^https:\/\/linerfm-license\.piccoletto\.workers\.dev\/buy/);
-    const download = page.locator("#top a.btn-ghost:visible");
-    await expect(download).toHaveCount(1);
-    await expect(download).toContainText(/Download/);
+    await expect(filled).toContainText(/LinerFM|Download/);
+    await expect(filled).not.toContainText(/Buy/);
+    await expect(filled).not.toHaveClass(/lemonsqueezy-button/);
+    const buy = page.locator("#top a.lemonsqueezy-button:visible");
+    await expect(buy).toHaveCount(1);
+    await expect(buy).toHaveAttribute("href", /^https:\/\/linerfm-license\.piccoletto\.workers\.dev\/buy/);
   });
 
   test("Works with names the four sources and both systems", async ({ page }) => {
