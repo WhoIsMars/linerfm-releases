@@ -16,9 +16,10 @@ it("places the new looks inside their playable families", () => {
     expect(screen?.cues?.map(c => c.label)).toEqual(expect.arrayContaining(labels));
   }
 });
-it("offers checkout in each purchasing area", () => {
+it("offers checkout in each purchasing area, filled only next to the price", () => {
   for (const name of ["Nav", "Hero", "Pricing", "Download"]) {
     const source = readFileSync("src/components/" + name + ".astro", "utf8");
-    expect(source).toMatch(/href=\{CHECKOUT_URL\} class="lemonsqueezy-button btn-primary/);
+    expect(source).toMatch(/href=\{CHECKOUT_URL\} class="lemonsqueezy-button/);
+    expect(/class="lemonsqueezy-button btn-primary/.test(source)).toBe(name === "Pricing");
   }
 });

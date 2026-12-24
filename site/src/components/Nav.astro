@@ -26,9 +26,9 @@ const home = localizedPath(base, locale);
     <div class="flex items-center gap-2 sm:gap-3">
       {/* 25/10: anche da telefono ("nel Discord non entra nessuno") */}
       <a href={DISCORD_URL} data-discord="nav" aria-label="Discord" class="flex items-center text-sm text-fg-2 hover:text-fg"><span class="md:hidden inline-flex"><DiscordMark /></span><span class="hidden md:inline">Discord</span></a>
-      <a href={CHECKOUT_URL} class="lemonsqueezy-button btn-primary text-sm whitespace-nowrap rounded-full px-4 py-2.5 font-semibold order-last">{copy.nav.buy}</a>
+      <a href={CHECKOUT_URL} class="lemonsqueezy-button text-sm whitespace-nowrap font-semibold text-fg-2 hover:text-fg">{copy.nav.buy}</a>
       {languagePage !== undefined && <LanguageSwitcher locale={locale} page={languagePage} />}
-      <a href={`${home}#download`} aria-label={copy.nav.download} class="flex items-center text-sm text-fg-2 hover:text-fg">
+      <a href={`${home}#download`} aria-label={copy.nav.download} class="btn-primary flex items-center text-sm font-semibold whitespace-nowrap rounded-full px-4 py-2.5 order-last">
         <svg class="sm:hidden" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
         <span class="hidden sm:inline">{copy.nav.download}</span>
       </a>

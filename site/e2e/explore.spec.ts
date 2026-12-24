@@ -4,8 +4,8 @@ for (const width of [375, 1440]) {
     await page.setViewportSize({width,height:900});
     await page.route("https://**/*", r => r.abort());
     await page.goto("/it/");
-    const buy = page.locator("a.lemonsqueezy-button.btn-primary");
-    await expect(buy).toHaveCount(4);
+    const buy = page.locator("a.lemonsqueezy-button");
+    await expect(buy).toHaveCount(5); // barra, hero, Works with, prezzo, download
     for(const button of await buy.all()) await expect(button).toBeVisible();
     await expect(page.locator("#explore [data-panel]:visible")).toHaveCount(1);
     await page.screenshot({path:"/tmp/lfhome/hero"+width+".jpg"});
