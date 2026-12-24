@@ -11,6 +11,8 @@ import DownloadButton from "./DownloadButton.tsx";
 interface Props { locale?: Locale }
 const { locale = "en" } = Astro.props;
 const copy = messages(locale);
+// "Buy LinerFM · €13.49": su computer va su due righe, come il pulsante del download accanto.
+const [buyName, buyPrice] = copy.pricing.buy.split(" · ");
 
 ---
 {/* Seconda passata (24/10): dietro, i solchi di un vinile che respirano e due aloni nei colori della
@@ -29,12 +31,14 @@ const copy = messages(locale);
       {/* Solo su telefono: l'app non si installa li', il pulsante porta ai download. */}
       <p class="phone-only mt-4 mx-auto max-w-sm text-fg-2 text-sm leading-snug text-pretty">{copy.hero.phone}</p>
       <div class="mt-9 flex flex-col items-center lg:items-start gap-3" data-reveal style="--i:4">
-        <div class="flex flex-wrap justify-center lg:justify-start items-start gap-3">
+        <div class="hero-cta flex flex-wrap justify-center lg:justify-start items-stretch gap-3">
           {/* 24/12/2026: di nuovo Download pieno. Dal 16/12, con Buy pieno, i download sono scesi
               dal 43% al 24% delle visite, e le vendite passano quasi tutte dall'app installata. */}
           <div class="desktop-only hero-dl"><DownloadButton labels={locale === "en" ? undefined : copy.installer} downloadLabel={copy.nav.download} compact client:load /></div>
           <a href="#download" class="phone-only btn-primary font-semibold px-6 py-3.5 rounded-full">{copy.nav.download}</a>
-          <a href={CHECKOUT_URL} class="lemonsqueezy-button btn-ghost inline-flex items-center justify-center lg:min-h-[70px] rounded-full font-semibold px-6 py-3.5">{copy.pricing.buy}</a>
+          <a href={CHECKOUT_URL} class="lemonsqueezy-button btn-ghost inline-flex md:flex-col items-center justify-center gap-x-1.5 rounded-full font-semibold px-6 py-3.5">
+            <span>{buyName}</span> <span class="md:text-xs md:font-normal md:opacity-80 md:mt-0.5">{buyPrice}</span>
+          </a>
         </div>
         <p class="text-[0.9375rem] font-medium text-fg">{copy.hero.offer}</p>
       </div>
