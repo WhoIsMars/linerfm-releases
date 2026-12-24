@@ -3,9 +3,10 @@
 // Download.astro, dove restano i passi completi con gli screenshot. Dal 25/10 sotto c'è l'invito
 // su Discord: chi ha appena scaricato è chi più probabilmente ha una domanda.
 import { installer as english } from "../i18n/en.json";
-import { DISCORD_URL } from "../config/links";
+import { CHECKOUT_URL, DISCORD_URL } from "../config/links";
 
-export function hintFor(arch: string | null): "mac" | "windows" | null {
+export function hintFor(arch: string | null): "mac" | "windows" | "store" | null {
+  if (arch === "windows-store") return "store"; // dallo Store nessun avviso di sicurezza: solo la chiave
   if (arch === "windows") return "windows";
   if (arch === "apple-silicon" || arch === "intel") return "mac";
   return null;
@@ -16,7 +17,13 @@ export default function InstallHint({ arch, labels = english }: { arch: string |
   if (!kind) return null;
   return (
     <div role="status" className="panel w-full max-w-md p-4 text-left text-sm text-fg-2">
-      {kind === "windows" ? (
+      {/* Prima cosa da sapere (23/12/2026): senza chiave l'app si ferma alla schermata di sblocco. */}
+      <div className={kind === "store" ? "" : "mb-3 pb-3 border-b border-hairline"}>
+        <p className="font-semibold text-fg">{labels.keyTitle}</p>
+        <p className="mt-1">{labels.keyText}</p>
+        <a href={CHECKOUT_URL} className="lemonsqueezy-button btn-primary mt-3 inline-flex rounded-full px-5 py-2 font-semibold">{labels.keyBuy}</a>
+      </div>
+      {kind === "store" ? null : kind === "windows" ? (
         <>
           <p className="font-semibold text-fg">{labels.windowsHint}</p>
           <ol className="mt-2 space-y-1 list-decimal list-inside">

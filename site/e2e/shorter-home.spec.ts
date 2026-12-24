@@ -118,16 +118,16 @@ test.describe("after the iBaila comparison (1280 px)", () => {
   test("the security warning is step 2 of the setup, before the download buttons", async ({ page }) => {
     await page.goto("/");
     const steps = page.locator("#download ol > li h3");
-    await expect(steps).toHaveText(["Download", "Open it once", "Press play", "Connect, if you want"]);
+    await expect(steps).toHaveText(["Download", "Open it once", "Paste your key, press play", "Connect, if you want"]);
   });
 
-  test("setup says playback needs no keys, and puts accounts after it as optional", async ({ page }) => {
-    // 23/10: widget e desktop seguono Spotify senza Client ID (dev app su profilo vuoto).
-    // Il vecchio passo 3 diceva "paste every key": chi non è sviluppatore si ferma prima di scaricare.
+  test("the download section says a license key is needed, and never the opposite", async ({ page }) => {
+    // 23/12: il passo 3 diceva "No key, no account" anche dopo la fine della prova (1.7.2): in 30 giorni
+    // 272 computer su 294 hanno aperto l'app e si sono fermati alla schermata della chiave.
     await page.goto("/");
-    const third = page.locator("#download ol > li").nth(2);
-    await expect(third).toContainText("No key, no account");
-    await expect(page.locator("#download ol").first()).not.toContainText("every key and connection while you paste them");
+    await expect(page.locator("[data-needs-key]")).toContainText("license key");
+    await expect(page.locator("#download ol > li").nth(2)).toContainText("Your license key arrives by email");
+    await expect(page.locator("#download")).not.toContainText("No key");
   });
 
   test("the cookie banner sits in a corner and leaves the hero button free", async ({ page }) => {

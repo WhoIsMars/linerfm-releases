@@ -40,6 +40,15 @@ describe("InstallHint", () => {
     expect(html("windows")).toMatch(/role="status"/);
   });
 
+  it("every download says a key is needed and how to get it, before the security steps", () => {
+    for (const a of ["windows", "windows-store", "apple-silicon"]) {
+      expect(html(a)).toContain("license key");
+      expect(html(a)).toContain("lemonsqueezy-button");
+    }
+    expect(html("windows").indexOf("license key")).toBeLessThan(html("windows").indexOf("More info"));
+    expect(html("windows-store")).not.toContain("More info");
+  });
+
   it("renders nothing before a download click", () => {
     expect(html("")).toBe("");
   });

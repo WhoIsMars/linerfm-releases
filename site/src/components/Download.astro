@@ -40,6 +40,8 @@ const setup = [
       <DownloadButton labels={locale === "en" ? undefined : copy.installer} downloadLabel={copy.nav.download} client:visible />
     </div>
     {/* dal 19/11/2026 niente prova per i computer nuovi (1.7.2): la riga della prova a gradini e' tolta */}
+    {/* 23/12/2026: 272 computer in 30 giorni hanno aperto l'app senza sapere che serve la chiave. */}
+    <p class="mt-4 text-sm text-fg-2 relative" data-needs-key>{copy.download.needsKey}</p>
     <p class="mt-3 text-xs text-fg-3 relative">{copy.download.chip}</p>
     </div>
 
