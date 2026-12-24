@@ -112,6 +112,12 @@ test.describe("after the iBaila comparison (1280 px)", () => {
     const buy = page.locator("#top a.lemonsqueezy-button:visible");
     await expect(buy).toHaveCount(1);
     await expect(buy).toHaveAttribute("href", /^https:\/\/linerfm-license\.piccoletto\.workers\.dev\/buy/);
+    // 24/12: Download era rimasto grigio per una regola del 16/12, e lontano da Buy per la riga "Also for".
+    await expect(filled).toHaveCSS("background-color", "rgb(29, 185, 84)");
+    const d = (await filled.boundingBox())!, b = (await buy.boundingBox())!;
+    expect(Math.abs(d.y - b.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(d.height - b.height)).toBeLessThanOrEqual(1);
+    expect(b.x - (d.x + d.width)).toBeLessThanOrEqual(16);
   });
 
   test("Works with names the four sources and both systems", async ({ page }) => {

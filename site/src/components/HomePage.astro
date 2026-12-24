@@ -120,8 +120,14 @@ const families = Object.entries(labels).filter(([id]) => id !== "edge-light" && 
 
 <style>
   main :global(.hero) { padding-block:clamp(5rem,9vw,8rem) 4rem; }
-  main :global(.hero-dl .btn-ghost) { min-height:70px; justify-content:center; }
-  main :global(.hero-dl .btn-primary) { background:var(--color-panel-2); color:var(--color-fg); box-shadow:none; }
+  /* Su computer i pezzi di DownloadButton entrano nella stessa riga di Buy: i due pulsanti stanno
+     accanto e "Also for" va a capo sotto, invece di allargare la colonna del Download. */
+  @media (min-width:768px) {
+    :global(:root:not(.ua-mobile) .hero-dl), :global(:root:not(.ua-mobile) .hero-dl > astro-island), :global(:root:not(.ua-mobile) .hero-dl > astro-island > div) { display:contents; }
+    :global(.hero-cta > a), :global(.hero-dl > astro-island > a), :global(.hero-dl > astro-island > div > a) { min-height:70px; min-width:13.5rem; justify-content:center; }
+    :global(.hero-cta > a) { order:1; }
+    :global(.hero-dl > astro-island > div > :not(a)) { order:2; flex-basis:100%; }
+  }
   main :global(#search), main :global(#edge-light) { padding-block:clamp(2rem,4vw,4rem); }
   main :global(#search > div) { display:grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); align-items:center; gap:2.5rem; }
   main :global(#search figure) { margin-top:0; width:100%; }
