@@ -1,0 +1,30 @@
+---
+// Per chi cerca "spotify screensaver", "album art screensaver mac", "flip clock screensaver", "lock screen
+// lyrics mac" (risultati letti il 25/12/2026). Le frasi vengono dalle card screensaver, screensaver-desktop,
+// screensaver-flip, multi-display e lock-screen-lyrics di features.json, e dai testi delle Impostazioni.
+import LandingPage from "../components/LandingPage.astro";
+---
+<LandingPage
+  title="Spotify screensaver with album art and lyrics, Mac and Windows | LinerFM"
+  description="LinerFM is a music screensaver for Mac and Windows: the cover, the video or a giant flip clock fills your screen while the song plays, with synced lyrics. €13.49 once, no subscription."
+  eyebrow="Music screensaver"
+  h1="A Spotify screensaver with album art and lyrics"
+  lead="Step away and the song takes over the screen: its cover, its video with the lyrics on top, or a giant flip clock in its colors."
+  clip={{ src: "media/screensaver.mp4", alt: "The LinerFM screensaver: the cover of Blinding Lights fills the screen in four themes, then a giant flip clock in the colors of the cover of In the End" }}
+  featuresTitle="Three screensavers that follow the song"
+  features={[
+    { t: "Artwork", d: "The cover, the title and the controls full screen, in themes like Glass, Vinyl and Midnight." },
+    { t: "Your live desktop", d: "The song's video or cover full screen, with the lyrics, the covers of what plays next and a player bar you can click." },
+    { t: "Flip clock", d: "A giant flip clock in the colors of the cover, with the track below." },
+    { t: "On the screens you choose", d: "Pick which displays show it. Each one is placed exactly on its own screen." },
+    { t: "Starts when you step away", d: "After 1, 3, 5, 10 or 15 minutes, or right away with a shortcut. Esc closes it." },
+    { t: "Lyrics on the Mac Lock Screen", d: "The song title and its lyrics between the clock and the password. Turn it on in Settings, macOS 14 or later." },
+  ]}
+  faq={[
+    { q: "Which music apps does it follow?", a: "Spotify, Apple Music, YouTube Music, SoundCloud and Amazon Music on the Mac. On Windows: Spotify, and YouTube, YouTube Music and SoundCloud playing in your browser." },
+    { q: "Does the screensaver show lyrics?", a: "Yes, in the Desktop style: synced lyrics over the video or the cover of the song. The other two styles show the artwork and the flip clock." },
+    { q: "Does it work on Windows?", a: "Yes, on Windows 10 and 11, with the same three styles. Lyrics on the Lock Screen are for the Mac only." },
+    { q: "Is it only a screensaver?", a: "No. The same app has the live wallpaper, the desktop widget and the lyrics on your desktop." },
+    { q: "How much is it?", a: "€13.49 once, no subscription, with every feature. There is no free trial: you buy it, download it and it works." },
+  ]}
+/>
