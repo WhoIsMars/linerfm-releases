@@ -1,6 +1,6 @@
 {
   "_generated": "da docs/product-surface.json nel repo linerfm — non modificare a mano, gira scripts/sync-product-surface.mjs",
-  "updated": "2026-12-07",
+  "updated": "2026-12-24",
   "cards": [
     {
       "id": "widget",
@@ -1012,6 +1012,135 @@
       "t": "Edge light over all apps",
       "d": "The light around your screen stays on top of every app, full screen ones too, and clicks go right through it. On a MacBook it runs around the notch.",
       "since": "2.1.0",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "desktop-lyrics-symbols",
+      "t": "Symbols lyrics",
+      "d": "The words of the song slide in one after another on your desktop, and words like love, night or fire get a small icon in front. Icons cover common words, mostly English, with some Italian and Spanish.",
+      "since": "2.2.0",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "desktop-lyrics-chat",
+      "t": "Chat lyrics",
+      "d": "The song texts you: every line lands on your desktop as a message, some on the left, some on the right.",
+      "since": "2.2.0",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "desktop-lyrics-alerts",
+      "t": "Alerts lyrics",
+      "d": "Every line of the song drops in as a notification with the album cover, and the ones before it stack underneath.",
+      "since": "2.2.0",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "desktop-lyrics-stickers",
+      "t": "Stickers lyrics",
+      "d": "Each word slaps onto your desktop like a sticker, in the colors of the album cover.",
+      "since": "2.2.0",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "desktop-lyrics-map",
+      "t": "Map lyrics",
+      "d": "The song becomes a route: each line is written along a street, an arrow drives down it and turns into the next line.",
+      "since": "2.2.0",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "desktop-lyrics-wall",
+      "t": "Word wall lyrics",
+      "d": "The whole song is written on a big wall in perspective, and the line being sung lights up while the wall turns.",
+      "since": "2.2.0",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "desktop-lyrics-objects",
+      "t": "7 lyric styles made of things",
+      "d": "The words of the song on torn paper, neon signs, a station board, a receipt, a payment card, a code editor or a terminal.",
+      "since": "2.2.0",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "desktop-lyrics-words",
+      "t": "8 lyric styles that move the words",
+      "d": "Words that come into focus, stretch, swell under a lens, fall like rain, echo, reflect like on water, get scrawled by hand, or light up in a box.",
+      "since": "2.2.0",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "desktop-lyrics-scenes",
+      "t": "5 lyric scenes",
+      "d": "The song draws something: words made of dots, a dotted record that beats with every word, a branch that grows, a web that lights up, a tilted wall the view follows.",
+      "since": "2.2.0",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "edge-ink",
+      "t": "Ink edge light",
+      "d": "An edge light with an uneven stroke, like a brush of ink along the sides of the screen.",
+      "since": "2.2.0",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "desktop-fade",
+      "t": "Fade layout",
+      "d": "The cover as tall as your screen, fading to black on both sides.",
+      "since": "2.2.0",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "lock-screen-lyrics",
+      "t": "Lock Screen lyrics",
+      "d": "The song title and its lyrics on your Mac's Lock Screen, between the clock and the password. Off until you turn it on in Settings. macOS 14 or later.",
+      "since": "2.2.0",
+      "platforms": [
+        "mac"
+      ]
+    },
+    {
+      "id": "desktop-ring-player",
+      "t": "Ring player",
+      "d": "The cover as a disc with bars around it that move with the music. Click it to pause.",
+      "since": "2.2.0",
       "platforms": [
         "mac",
         "windows"
