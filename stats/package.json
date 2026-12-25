@@ -6,7 +6,7 @@
     "test": "tsc --noEmit && vitest run",
     "typecheck": "tsc --noEmit",
     "deploy": "wrangler deploy",
-    "test:browser": "node test/today-browser.mjs"
+    "test:browser": "node test/today-browser.mjs && node test/posted-browser.mjs"
   },
   "devDependencies": {
     "typescript": "^5.6.0",

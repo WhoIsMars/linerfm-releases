@@ -45,6 +45,19 @@ for (const [id, t, label] of [
   });
 }
 
+// 25/12/2026: gli stili di testo della 2.2.0, sezione in vista (non dietro un bottone di Explore)
+test("the new lyric styles are in view and their chips follow the video", async ({ page }) => {
+  await page.goto("/");
+  const s = page.locator("main > section#lyric-styles");
+  await expect(s.locator("video[src$='media/lyric-styles.mp4']")).toBeVisible();
+  const video = s.locator("video");
+  await video.evaluate((v) => v.scrollIntoView({ block: "center" }));
+  for (const label of ["Word wall", "Symbols", "Stickers"]) {
+    await s.getByRole("button", { name: label, exact: true }).click();
+    await expect(s.locator('[aria-current="true"]')).toHaveText(label);
+  }
+});
+
 test("clicking a style chip moves the video to that style", async ({ page }) => {
   await page.goto("/");
   await seek(page, "screensaver", 0.5);

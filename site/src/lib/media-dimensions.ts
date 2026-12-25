@@ -13,6 +13,7 @@ const SIZES: Record<string, MediaSize> = {
   // Riprese vere del telefono dell'owner (24/10/2026), ritagliate in verticale per la home.
   "media/hero.mp4": { width: 720, height: 1000 },
   "media/colors.mp4": { width: 720, height: 1000 },
+  "media/lyric-styles.mp4": { width: 864, height: 728 },
   "media/light.mp4": { width: 720, height: 1000 },
   // search: inquadratura che segue la casella di ricerca (il telefono si muove), 24/10.
   "media/search.mp4": { width: 600, height: 440 },

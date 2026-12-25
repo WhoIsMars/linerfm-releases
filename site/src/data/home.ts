@@ -250,6 +250,25 @@ export const FEATURE_SCREENS: FeatureScreenData[] = [
     media: { kind: "screen", video: "media/lyrics.mp4", alt: english.lyrics.alt, caption: english.lyrics.caption },
   },
   {
+    id: "lyric-styles",
+    eyebrow: english["lyric-styles"].eyebrow,
+    title: english["lyric-styles"].title,
+    halo: english["lyric-styles"].halo,
+    line: english["lyric-styles"].line,
+    chips: ["Stickers", "Word wall", "Symbols"],
+    // riprese dell'owner del 24/12/2026 (2.2.0); tempi misurati sui fotogrammi
+    cues: [{ label: "Stickers", at: 0 }, { label: "Word wall", at: 4 }, { label: "Symbols", at: 7.7 }],
+    from: ["desktop-lyrics-stickers", "desktop-lyrics-wall", "desktop-lyrics-symbols"],
+    // l'arancio degli adesivi, il rosa delle parole di Symbols
+    glow: ["#e8916f", "#f0a0b0"],
+    media: {
+      kind: "phone",
+      video: "media/lyric-styles.mp4",
+      alt: english["lyric-styles"].alt,
+      caption: english["lyric-styles"].caption,
+    },
+  },
+  {
     id: "source",
     title: "Switch the source with one click.",
     line: "Spotify, Apple Music, YouTube Music, Amazon Music or the browser player, from the widget menu. The whole app follows.",
@@ -265,7 +284,7 @@ export const ALSO = Object.values(english.also);
 /** "a, b and c" */
 export const listJoin = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
 
-const localizedIds = ["lyrics", "colors", "looks", "styles", "widget", "edge-light", "notch", "screensaver", "ai-playlists", "search"] as const;
+const localizedIds = ["lyrics", "lyric-styles", "colors", "looks", "styles", "widget", "edge-light", "notch", "screensaver", "ai-playlists", "search"] as const;
 
 export function localizedFeatureScreens(copy: Messages): FeatureScreenData[] {
   return FEATURE_SCREENS.map((screen) => {

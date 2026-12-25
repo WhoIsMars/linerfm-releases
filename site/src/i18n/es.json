@@ -335,7 +335,7 @@
     "sound": "Efectos de sonido en Mac",
     "stats": "Estadísticas de escucha",
     "colors": "Colores",
-    "lyricOptions": "7 estilos, 16 colores y efectos, más de 100 combinaciones",
+    "lyricOptions": "34 estilos, 16 colores y efectos, más de 100 combinaciones",
     "animations": "16 animaciones · 3 grosores · 3 intensidades"
   },
   "lyrics": {
@@ -345,5 +345,13 @@
     "line": "Sigue una palabra, colorea una línea o deja que la estrofa se desvanezca. Elige hasta cuatro posiciones según el diseño.",
     "alt": "Adele · Cascade, Slam, Dust",
     "caption": "Grabado en la app con canciones reales."
+  },
+  "lyric-styles": {
+    "eyebrow": "Novedad de la 2.2",
+    "title": "Cada canción",
+    "halo": "con su estilo de letra.",
+    "line": "Las palabras se pegan como stickers, palabras como amor llevan su icono o la canción entera cubre una pared. 34 estilos de letra en tu escritorio, en Mac y Windows.",
+    "alt": "Un MacBook en una habitación oscura reproduce tres canciones, cada una con un estilo de letra distinto en el escritorio: Stickers, Word wall y Symbols.",
+    "caption": "Grabado en el escritorio del desarrollador."
   }
 }

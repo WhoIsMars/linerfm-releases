@@ -335,7 +335,7 @@
     "sound": "Sound effects on Mac",
     "stats": "Listening stats",
     "colors": "Colors",
-    "lyricOptions": "7 styles, 16 colors and effects, over 100 combinations",
+    "lyricOptions": "34 styles, 16 colors and effects, over 100 combinations",
     "animations": "16 animations · 3 widths · 3 glow levels"
   },
   "lyrics": {
@@ -345,5 +345,13 @@
     "line": "Follow a single word, fill a line or let the verse fall away. Choose from up to four positions, depending on the layout.",
     "alt": "Adele · Cascade, Slam, Dust",
     "caption": "Captured from the app itself, playing real songs."
+  },
+  "lyric-styles": {
+    "eyebrow": "New in 2.2",
+    "title": "Every song",
+    "halo": "gets its own lyric style.",
+    "line": "Words land like stickers, words like love get their own icon, or the whole song covers a wall. 34 lyric styles on your desktop, on Mac and Windows.",
+    "alt": "A MacBook in a dark room plays three songs, each with a different lyric style on the desktop: Stickers, Word wall and Symbols.",
+    "caption": "Real footage, filmed on the owner's desk."
   }
 }

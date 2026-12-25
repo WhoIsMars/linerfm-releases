@@ -335,7 +335,7 @@
     "sound": "Audioeffekte auf dem Mac",
     "stats": "Hörstatistiken",
     "colors": "Farben",
-    "lyricOptions": "7 Stile, 16 Farben und Effekte, über 100 Kombinationen",
+    "lyricOptions": "34 Stile, 16 Farben und Effekte, über 100 Kombinationen",
     "animations": "16 Animationen · 3 Breiten · 3 Leuchtstärken"
   },
   "lyrics": {
@@ -345,5 +345,13 @@
     "line": "Folge einzelnen Wörtern, färbe eine Zeile ein oder lass die Strophe verblassen. Je nach Layout stehen bis zu vier Positionen zur Wahl.",
     "alt": "Adele · Cascade, Slam, Dust",
     "caption": "In der App mit echten Songs aufgenommen."
+  },
+  "lyric-styles": {
+    "eyebrow": "Neu in 2.2",
+    "title": "Jeder Song",
+    "halo": "bekommt seinen Textstil.",
+    "line": "Wörter kleben wie Sticker, Wörter wie love bekommen ein eigenes Symbol, oder der ganze Song füllt eine Wand. 34 Textstile auf deinem Desktop, auf Mac und Windows.",
+    "alt": "Ein MacBook in einem dunklen Raum spielt drei Songs, jeder mit einem anderen Textstil auf dem Desktop: Stickers, Word wall und Symbols.",
+    "caption": "Live am Schreibtisch des Entwicklers gefilmt."
   }
 }

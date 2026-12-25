@@ -8,6 +8,7 @@ it("places the new looks inside their playable families", () => {
     screensaver: ["Midnight", "Flip"],
     styles: ["Warp", "Orbit", "Horizon", "VHS", "Punch"],
     lyrics: ["Cascade", "Slam", "Dust"],
+    "lyric-styles": ["Stickers", "Word wall", "Symbols"],
     "ai-playlists": ["Claude", "ChatGPT", "Create playlist"],
   })) {
     const screen = FEATURE_SCREENS.find(s => s.id === id);

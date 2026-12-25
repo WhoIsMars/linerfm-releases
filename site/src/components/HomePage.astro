@@ -40,6 +40,7 @@ const families = Object.entries(labels).filter(([id]) => id !== "edge-light" && 
         <p>{edgeAnimations.join(" · ")}</p>
       </details>
     </FeatureScreen>
+    <FeatureScreen locale={locale} screen={shown.find(screen => screen.id === "lyric-styles")!} />
     <section id="explore" aria-labelledby="explore-title">
       <h2 class="t-section text-center" id="explore-title">{copy.explore.title}</h2>
       <div class="picker" role="group" aria-labelledby="explore-title">
