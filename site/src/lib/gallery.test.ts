@@ -5,7 +5,7 @@ import { FEATURE_SCREENS } from "../data/home";
 
 it("lists all colors and lyric styles and ships video for every demo", () => {
   expect(new Set(lyricColors).size).toBe(16);
-  expect(new Set(lyricStyles).size).toBe(7);
+  expect(new Set(lyricStyles).size).toBe(34); // LYRICS_STYLE_GROUPS dell'app, 2.2.0
   for (const {media} of FEATURE_SCREENS) {
     if (!media) continue;
     expect(media.video).toMatch(/\.mp4$/);

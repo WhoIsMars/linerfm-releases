@@ -335,7 +335,7 @@
     "sound": "Effets audio sur Mac",
     "stats": "Statistiques d’écoute",
     "colors": "Couleurs",
-    "lyricOptions": "7 styles, 16 couleurs et effets, plus de 100 combinaisons",
+    "lyricOptions": "34 styles, 16 couleurs et effets, plus de 100 combinaisons",
     "animations": "16 animations · 3 épaisseurs · 3 intensités"
   },
   "lyrics": {
@@ -345,5 +345,13 @@
     "line": "Suivez un mot, colorez une ligne ou laissez le couplet s’effacer. Selon la disposition, choisissez parmi quatre positions au maximum.",
     "alt": "Adele · Cascade, Slam, Dust",
     "caption": "Capture de l’app avec de vrais morceaux."
+  },
+  "lyric-styles": {
+    "eyebrow": "Nouveau dans la 2.2",
+    "title": "Chaque morceau",
+    "halo": "a son style de paroles.",
+    "line": "Les mots se collent comme des stickers, des mots comme love ont leur icône, ou la chanson entière couvre un mur. 34 styles de paroles sur votre bureau, sur Mac et Windows.",
+    "alt": "Dans une pièce sombre, un MacBook joue trois morceaux, chacun avec un style de paroles différent sur le bureau : Stickers, Word wall et Symbols.",
+    "caption": "Filmé sur le bureau du développeur."
   }
 }

@@ -24,7 +24,7 @@ test("lights and search are always available and the catalog counts are real",as
   await page.goto("/");
   for(const id of ["edge-light","search"]) await expect(page.locator("main > #"+id+" video")).toBeVisible();
   await page.locator('#explore button[aria-controls="lyrics"]').click();
-  await expect(page.locator("#lyrics")).toContainText("7 styles");
+  await expect(page.locator("#lyrics")).toContainText("34 styles");
   await expect(page.locator("#lyrics")).toContainText("16 colors");
   await expect(page.locator("#edge-light")).toContainText("16 animations");
   await page.locator("#pricing a[href='#edge-light']").click();
