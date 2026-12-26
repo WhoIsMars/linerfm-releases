@@ -34,3 +34,12 @@ clearly-labelled after-fees figure is available. If Stripe fees, tax, or refund/
 reconciliation cannot be established, the relevant net is unavailable. The net
 is not income-tax-adjusted and is not a payout or bank balance. Lemon Squeezy
 continues to contribute to the gross totals, not to an unverified combined net.
+
+### Money and goal (Overview)
+
+`/dashboard/api/wallet` (`src/dash-wallet.ts`) returns Stripe balance, unlock dates and payouts, the Lemon Squeezy
+amount estimated from its orders (no payout or balance API exists), and the total towards the owner's goal. It reads two
+D1 rows by key per call and caches the providers for 5 minutes: keep it independent from `numbers()`. The owner's own
+figure and goal are typed in the page and live only in `dash_snapshot` (`wallet-goal`), never in this repository.
+Payouts dated up to the day that figure was saved are treated as already in it. Bank dates need the Stripe key to read
+the account's payout schedule; without that permission the page says so and shows no estimated bank date.

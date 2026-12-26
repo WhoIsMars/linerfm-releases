@@ -35,6 +35,14 @@ const reading = (downloads, at, day, partial, since) => {
   return { day, at, nextMidnight: Date.parse(day + "T23:00:00Z"), salesAt: at, visits, downloads, orders, gross, providers, days, since, refusals: partial ? 2 : 0 };
 };
 
+// Invented figures: the owner's real ones live only in the database.
+const wallet = (own) => ({ today: date, own, live: {
+  stripe: { available: -25, pending: 3000, otherCurrencies: false, unlocksComplete: true, schedule: { interval: "daily" }, lagDays: 2,
+    unlocks: [{ day: "2026-12-08", cents: 1000, payout: "2026-12-08", bank: "2026-12-10" }, { day: "2026-12-10", cents: 2000, payout: "2026-12-10", bank: "2026-12-14" }],
+    payouts: [{ day: "2026-12-01", cents: 4000, currency: "EUR", status: "paid" }, { day: "2026-12-07", cents: 1500, currency: "EUR", status: "in_transit" }] },
+  lemon: { payouts: [], waiting: 1200, missingUsd: 3700, nextDay: null } },
+  total: own && { mine: own.mine, arrived: 0, stripe: 4475, lemon: 1200, total: own.mine + 5675, missing: own.goal - own.mine - 5675, partial: false } });
+
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   for (const [label, viewport] of [
@@ -43,7 +51,7 @@ try {
     const mobile = label === "mobile";
     const context = await browser.newContext({ viewport, hasTouch: mobile, isMobile: mobile, deviceScaleFactor: 1,
       timezoneId: "America/Los_Angeles", reducedMotion: "reduce" });
-    let count = 18, at = clock, day = date, partial = false, since = null, calls = 0;
+    let count = 18, at = clock, day = date, partial = false, since = null, calls = 0, own = null;
     await context.route(origin + "/**", async (route) => {
       const url = new URL(route.request().url());
       if (url.pathname === "/dashboard") return route.fulfill({ contentType: "text/html", body: html });
@@ -54,6 +62,13 @@ try {
         } },
         activeComputers7: 29, websiteDownloaders30: 413,
       } });
+      if (url.pathname === "/dashboard/api/wallet") {
+        if (route.request().method() === "POST") {
+          own = { ...route.request().postDataJSON(), day: date };
+          return route.fulfill({ json: own });
+        }
+        return route.fulfill({ json: wallet(own) });
+      }
       if (url.pathname === "/dashboard/api/today") {
         calls++;
         return route.fulfill({ json: reading(count, at, day, partial, url.searchParams.has("since") ? since : null) });
@@ -96,8 +111,21 @@ try {
     at += 120_000;
     count = 21;
     const beforePoll = calls;
+    const purse = page.getByRole("region", { name: "Money and goal" });
+    await purse.getByLabel("Money I have now (€)").fill("1.234,5");
     await page.evaluate(() => window.runOverviewPoll());
     await download.getByText("(+3)", { exact: true }).waitFor();
+    assert.equal(await purse.getByLabel("Money I have now (€)").inputValue(), "1.234,5", "the periodic update keeps the typed figure");
+    await purse.getByLabel("Goal (€)").fill("abc");
+    await purse.getByRole("button", { name: "Save" }).click();
+    await purse.getByText("Write amounts like").waitFor();
+    assert.equal(own, null, "an unclear amount is not sent");
+    await purse.getByLabel("Goal (€)").fill("2000");
+    await purse.getByRole("button", { name: "Save" }).click();
+    await purse.getByText("€708.75 to go").waitFor();
+    assert.deepEqual([own.mine, own.goal], [123450, 200000]);
+    assert.match(await purse.innerText(), /Unlocks on Stripe\s+In your bank around 10 Dec/);
+    assert.match(await purse.innerText(), /payouts start at \$50, about \$37\.00 missing/);
     assert.ok(calls > beforePoll, "the periodic update made a request");
     at += 60_000;
     count = 20;

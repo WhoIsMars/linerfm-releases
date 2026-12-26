@@ -114,6 +114,44 @@ export async function stripeCashFlow(fetchImpl: typeof fetch, readKey: string | 
   return { ...schedule, payouts: bank };
 }
 
+export function stripeSettlement(fetchImpl: typeof fetch, readKey: string | undefined, now: number, balance: StripeBalance | null) {
+  return settlements(getReader(fetchImpl, readKey), now, balance);
+}
+
+export type PayoutSchedule = { interval: "manual" | "daily" | "weekly" | "monthly"; weekly?: string; monthly?: number };
+/** Payouts of the last 90 days, how Stripe schedules them, and the days the last one took to reach the bank. */
+export async function stripePayoutPlan(fetchImpl: typeof fetch, readKey: string | undefined, now: number):
+  Promise<{ payouts: Payout[] | null; schedule: PayoutSchedule | null; lagDays: number | null }> {
+  const read = getReader(fetchImpl, readKey);
+  const [data, account] = await Promise.all([
+    pages(read, "payouts", new URLSearchParams({ limit: "100", "arrival_date[gte]": String(Math.floor((now - 90 * DAY) / 1000)) }), "po_"),
+    // Without permission for the account the schedule stays unknown and no bank date is guessed.
+    read("account", new URLSearchParams()),
+  ]);
+  const raw = object(object(object(account?.settings)?.payouts)?.schedule), interval = raw?.interval;
+  const schedule: PayoutSchedule | null = interval !== "manual" && interval !== "daily" && interval !== "weekly" && interval !== "monthly" ? null : {
+    interval, ...(typeof raw?.weekly_anchor === "string" ? { weekly: raw.weekly_anchor } : {}),
+    ...(integer(raw?.monthly_anchor) && raw.monthly_anchor >= 1 && raw.monthly_anchor <= 31 ? { monthly: raw.monthly_anchor } : {}),
+  };
+  if (!data?.complete) return { payouts: null, schedule, lagDays: null };
+  const payouts: Payout[] = [];
+  let lagDays: number | null = null, latest = 0;
+  for (const row of data.rows) {
+    if (row.livemode !== true) return { payouts: null, schedule, lagDays: null };
+    const { status, created } = row;
+    if (status !== "pending" && status !== "in_transit" && status !== "paid") continue;
+    const arrival = day(row.arrival_date), code = currency(row.currency), cents = row.amount;
+    if (!arrival || !code || !integer(cents) || cents <= 0) return { payouts: null, schedule, lagDays: null };
+    payouts.push({ day: arrival, currency: code, cents, status });
+    const start = day(created);
+    if (start && integer(created) && created > latest) {
+      latest = created;
+      lagDays = Math.max(0, Math.round((Date.parse(arrival) - Date.parse(start)) / DAY));
+    }
+  }
+  return { payouts: payouts.sort((a, b) => a.day.localeCompare(b.day)), schedule, lagDays };
+}
+
 export type StripeNet = {
   afterFees: GrossAmount[];
   afterFeesAndCollectedTax: GrossAmount[] | null;

@@ -136,3 +136,46 @@
   .today-refresh p { text-align:left; }
   .today-comparison { margin-bottom:16px; font-size:12px; }
 }
+
+/* Money and goal */
+.wallet {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  margin-bottom:22px;
+  border:1px solid var(--today-edge);
+  border-radius:12px;
+  background:var(--today-surface);
+}
+.wallet:empty { display:none; }
+.wallet > * { min-width:0; padding:clamp(14px,2.1vw,26px); }
+.wallet > * + * { border-left:1px solid var(--today-edge); }
+.wallet h2 { margin:0 0 12px; color:var(--today-muted); font-size:13px; font-weight:560; }
+.wallet p { margin:12px 0 0; color:var(--today-muted); font-size:12px; line-height:1.5; }
+.wallet small { display:block; color:var(--today-muted); font-size:12px; font-weight:400; }
+.wallet a { color:var(--text); white-space:nowrap; }
+.wallet .wallet-total { margin:0; font-size:14px; }
+.wallet-total strong { display:block; color:var(--text); font-size:clamp(28px,3.2vw,42px); font-weight:650; letter-spacing:-.05em; line-height:1.1; }
+.wallet-bar { display:flex; height:10px; margin-top:14px; overflow:hidden; border-radius:5px; background:var(--today-edge); }
+.wallet-bar i[data-part="mine"] { background:var(--ok); }
+.wallet-bar i[data-part="stripe"] { background:#7fc8ff; }
+.wallet-bar i[data-part="lemon"] { background:var(--hold); }
+.wallet .wallet-missing { font-size:13px; }
+.wallet-missing b { color:var(--text); font-size:16px; }
+.wallet .wallet-warn { color:var(--hold); }
+.wallet dl,.wallet ol { display:grid; gap:11px; margin:0; padding:0; list-style:none; font-size:14px; }
+.wallet dl > div { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:0 12px; }
+.wallet dd { margin:0; color:var(--text); font-weight:650; }
+.wallet dl small { grid-column:1 / -1; }
+.wallet li { display:grid; grid-template-columns:52px 78px minmax(0,1fr); gap:0 8px; }
+.wallet li time { color:var(--today-muted); }
+.wallet-edit { margin-top:16px; }
+.wallet-edit summary { min-height:40px; align-content:center; cursor:pointer; color:var(--text); font-size:13px; }
+.wallet-edit form { display:grid; gap:10px; margin-top:6px; }
+.wallet-edit label { display:grid; gap:4px; color:var(--today-muted); font-size:12px; }
+.wallet-edit input { min-height:42px; padding:0 10px; border:1px solid var(--today-edge); border-radius:8px; background:transparent; color:var(--text); font-size:16px; }
+.wallet-edit .btn { min-height:42px; }
+.wallet-edit [role="alert"] { margin:0; color:var(--hold); }
+@media (max-width:900px) {
+  .wallet { grid-template-columns:minmax(0,1fr); }
+  .wallet > * + * { border-left:0; border-top:1px solid var(--today-edge); }
+}

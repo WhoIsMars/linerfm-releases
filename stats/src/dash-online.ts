@@ -15,6 +15,7 @@ import { dashData, type FirstRunRow, type SocialFiles } from "./dash-data";
 import { metricoolInstagram, recordInstagram, type IgReading } from "./social-snapshots";
 import { PAGE } from "./dash/page";
 import { todayData } from "./dash-today";
+import { saveWallet, walletData } from "./dash-wallet";
 
 export interface Env extends DashEnv { DASH_SYNC_SECRET?: string; MEDIA_KV?: KVNamespace; DASH_MEDIA_CAP?: string; DASH_TEST_WRITES?: string; DASH_STRIPE_READ_KEY?: string }
 
@@ -283,6 +284,10 @@ export async function handleDashOnline(req: Request, env: Env, now: number, fetc
     if (api === "discord") return err("Sending to Discord works only on the Mac page.", 409);
     let b: J;
     try { b = (await req.json()) as J; } catch { return err("bad JSON"); }
+    if (api === "wallet") {
+      const own = await saveWallet(env, b ?? {}, now);
+      return own ? json(own) : err("Amounts must be between 0 and 1,000,000 euros, goal above zero");
+    }
     return write(env, api, b ?? {}, now);
   }
   if (req.method !== "GET") return err("not found", 404);
@@ -302,6 +307,7 @@ export async function handleDashOnline(req: Request, env: Env, now: number, fetc
       return json(Object.fromEntries(url.searchParams.getAll("f").slice(0, 200).map((f) => [f, m[f] ?? null]))); }
     case "decisions": return json(decisionsOf(await piece<J[]>(env, "decisions", []), await feedbackRows(env), env.DASH_TEST_WRITES === "1"));
     case "today": return json(await todayData(env, fetchImpl, now, url.searchParams.has("refresh"), url.searchParams.get("since")));
+    case "wallet": return json(await walletData(env, fetchImpl, now, url.searchParams.has("refresh")));
     case "overview-history": {
       const reading = await numbers(env, now, url.searchParams.has("refresh"), fetchImpl);
       const dash = reading.data?.dash;

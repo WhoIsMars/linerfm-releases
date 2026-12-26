@@ -106,6 +106,7 @@ function todayRender(data, earlier, message) {
       ${todayMetric(data, earlier, "gross", "Gross revenue", todayProviders(data.providers))}
     </section>
     <p class="today-comparison">${esc(comparison)} History is saved in this browser.</p>
+    <div class="wallet-slot"></div>
     ${since}${todayAttention(data)}${heroHtml(data.days)}
     <p class="today-footnote">Gross is the amount customers paid, including tax, before fees and partial refunds. Fully refunded orders are excluded.${currencies ? " Other currencies appear in the provider breakdown at their original amounts." : ""}</p>
     <div class="today-history"></div></div>`;
@@ -150,7 +151,7 @@ async function overview(refresh = false) {
     const data = await api("/api/today?" + query);
     if (!onTab("overview")) return;
     const focusIndex = document.activeElement?.dataset.chartIndex;
-    view.innerHTML = todayRender(data, todayLast, "Updated " + todayTime(data.at));
+    mountWallet(view, () => { view.innerHTML = todayRender(data, todayLast, "Updated " + todayTime(data.at)); });
     bindOverviewChart(view, focusIndex == null ? null : Number(focusIndex));
     todayLast = data;
     const untilMidnight = data.nextMidnight - data.at;
@@ -159,13 +160,14 @@ async function overview(refresh = false) {
   } catch (error) {
     if (error.message === LEFT_VIEW || !onTab("overview")) return;
     if (todayLast?.day === todayRome()) {
-      view.innerHTML = todayRender(todayLast, null, "Refresh failed · last reading " + todayTime(todayLast.at));
+      mountWallet(view, () => { view.innerHTML = todayRender(todayLast, null, "Refresh failed · last reading " + todayTime(todayLast.at)); });
       bindOverviewChart(view);
     } else {
-      view.innerHTML = `<div class="today-overview">${todayHead(todayRome(), "Today's data is unavailable")}
-        <div class="today-history"></div></div>`;
+      mountWallet(view, () => { view.innerHTML = `<div class="today-overview">${todayHead(todayRome(), "Today's data is unavailable")}
+        <div class="wallet-slot"></div><div class="today-history"></div></div>`; });
     }
   }
+  renderWallet(refresh);
   renderOverviewHistory(view, refresh);
   if (keepRefresh) $("#today-refresh", view).focus({ preventScroll: true });
   $("#today-refresh", view).onclick = () => overview(true);
