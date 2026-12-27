@@ -1145,6 +1145,16 @@
         "mac",
         "windows"
       ]
+    },
+    {
+      "id": "demo",
+      "t": "3-minute demo",
+      "d": "Try LinerFM before you buy: your desktop, your song, its cover and lyrics, and every style to switch between. Three minutes, once per computer.",
+      "since": "2.3.0",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
     }
   ],
   "surfaces": [
