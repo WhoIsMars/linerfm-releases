@@ -59,7 +59,7 @@ test.describe("pricing is four clear rows, no trial first", () => {
     await expect(rows.nth(0)).toContainText("No free trial");
     await expect(rows.nth(1)).toContainText("€13.49 once, no subscription");
     await expect(rows.nth(2)).toContainText("Mac or Windows");
-    await expect(rows.nth(3)).toContainText("no account, and your listening history stays there");
+    await expect(rows.nth(3)).toContainText("no account, and we don't keep your listening history");
   });
 
   test("the lack of a trial is said once, in a row, not again under the button", async ({ page }) => {
