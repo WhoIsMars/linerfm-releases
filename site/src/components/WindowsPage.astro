@@ -18,8 +18,7 @@ const base = (import.meta.env.BASE_URL as string).replace(/\/?$/, "/");
 const home = localizedPath(base, locale);
 const features = (["widget", "lyrics", "search", "stats", "ai", "bar", "desktop", "screensaver", "updates"] as const)
   .map((id) => ({ t: copy.windows[`${id}Title`], d: copy.windows[id] }));
-const steps = (["step1", "step2", "step3"] as const).map((id) => ({ t: copy.windows[`${id}T`], d: copy.windows[id] }));
-const faq = (["mini", "compat", "warning", "sources", "mac", "deps", "price"] as const)
+const faq = (["compat", "warning", "sources", "mac", "deps", "price"] as const)
   .map((id) => ({ q: copy.windows[`${id}Q`], a: copy.windows[`${id}A`] }));
 const faqLd = JSON.stringify({
   "@context": "https://schema.org",
@@ -54,18 +53,6 @@ const faqLd = JSON.stringify({
         labels={copy.video}
         maxWidth="460px"
       />
-    </section>
-
-    <section class="max-w-5xl mx-auto px-5 py-12" data-windows-steps>
-      <h2 class="text-2xl font-semibold tracking-[-0.02em]">{copy.windows.stepsTitle}</h2>
-      <ol class="mt-6 grid sm:grid-cols-3 gap-4">
-        {steps.map((s, i) => (
-          <li class="panel p-5">
-            <h3 class="font-semibold"><span class="text-mint-300 tabular-nums">{i + 1}.</span> {s.t}</h3>
-            <p class="mt-2 text-sm text-fg-3">{s.d}</p>
-          </li>
-        ))}
-      </ol>
     </section>
 
     <section class="max-w-5xl mx-auto px-5 py-12">
