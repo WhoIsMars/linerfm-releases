@@ -26,12 +26,13 @@ interface Props {
   h1: string;
   lead: string;
   clip: { src: string; webm?: string; alt: string };
+  windowsGuide?: string;
   featuresTitle: string;
   features: Item[];
   compare?: Compare;
   faq: { q: string; a: string }[];
 }
-const { title, description, eyebrow, h1, lead, clip, featuresTitle, features, compare, faq } = Astro.props;
+const { windowsGuide, title, description, eyebrow, h1, lead, clip, featuresTitle, features, compare, faq } = Astro.props;
 const base = (import.meta.env.BASE_URL as string).replace(/\/?$/, "/");
 const faqLd = JSON.stringify({
   "@context": "https://schema.org",
@@ -53,6 +54,7 @@ const faqLd = JSON.stringify({
           <a href={CHECKOUT_URL} class="lemonsqueezy-button btn-ghost font-semibold px-6 py-3 rounded-control">Buy · €13.49</a>
         </div>
         <p class="mt-3 text-xs text-fg-3">Mac &amp; Windows · No account · €13.49 once</p>
+        {windowsGuide && <a class="mt-4 inline-block text-sm underline underline-offset-4 hover:text-fg" href={`${base}windows/`}>{windowsGuide}</a>}
       </div>
       <div class="panel p-2">
         <AmbientVideo src={clip.src} webm={clip.webm} poster={clip.src.replace(/\.mp4$/, ".jpg")} description={clip.alt} videoClass="rounded-[10px] bg-ink-900" />
