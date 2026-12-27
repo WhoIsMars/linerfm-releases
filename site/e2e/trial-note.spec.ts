@@ -28,3 +28,19 @@ test("every search page offers the demo and none says to buy first", async ({ pa
     expect(text, path).not.toContain("There is no free trial");
   }
 });
+
+test("the Rainmeter page says what Rainmeter does today, and installs from the Store", async ({ page }) => {
+  await page.goto("/vs/rainmeter/");
+  const text = await page.locator("body").innerText();
+  expect(text).not.toMatch(/Not one of the players/i);
+  expect(text).toContain("Partially supported by its NowPlaying measure");
+  expect(text).toContain("From the Microsoft Store, like any other app");
+});
+
+test("the Windows page shows the three steps in every language", async ({ page }) => {
+  for (const path of ["/windows/", "/it/windows/", "/de/windows/", "/fr/windows/", "/es/windows/"]) {
+    await page.goto(path);
+    await expect(page.locator("[data-windows-steps] li"), path).toHaveCount(3);
+    await expect(page.locator("dl dt").first(), path).toContainText("Miniplayer");
+  }
+});
