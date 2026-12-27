@@ -18,3 +18,11 @@ test("no page promises free days, and the meta description says the price", asyn
     expect(desc ?? "", path).not.toMatch(/free trial|days free|up to 7/i);
   }
 });
+
+test("the Rainmeter page says what Rainmeter does today, and installs from the Store", async ({ page }) => {
+  await page.goto("/vs/rainmeter/");
+  const text = await page.locator("body").innerText();
+  expect(text).not.toMatch(/Not one of the players/i);
+  expect(text).toContain("Partially supported by its NowPlaying measure");
+  expect(text).toContain("From the Microsoft Store, like any other app");
+});

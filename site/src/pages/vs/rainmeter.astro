@@ -1,11 +1,12 @@
 ---
-// Per chi cerca "spotify widget windows 11 rainmeter". Fatti letti il 22/10/2026 su rainmeter.net
-// e nella documentazione della misura NowPlaying (Spotify non è tra i player elencati).
+// Per chi cerca "spotify widget windows 11 rainmeter". Fatti riletti il 27/12/2026 su rainmeter.net
+// e nella documentazione della misura NowPlaying: ora Spotify c'è, "partially supported", come
+// alias della sessione multimediale di Windows. Prima la pagina diceva che non era in elenco.
 import LandingPage from "../../components/LandingPage.astro";
 ---
 <LandingPage
   title="A Spotify widget for Windows without Rainmeter skins | LinerFM"
-  description="Rainmeter is free and endlessly customizable, but Spotify is not one of the players its NowPlaying measure lists. LinerFM is a Spotify widget with lyrics that works after install. Windows 10 and 11."
+  description="Rainmeter is free and endlessly customizable, one skin at a time. LinerFM is a Spotify widget with synced lyrics and a live wallpaper, ready after install. Windows 10 and 11. €13.49 once."
   eyebrow="Compare"
   h1="Rainmeter for Spotify, or something that just works"
   lead="Rainmeter can draw anything, if you find or write the right skin. LinerFM does one thing: the song on your desktop, with its lyrics, the moment you connect Spotify."
@@ -23,13 +24,13 @@ import LandingPage from "../../components/LandingPage.astro";
     them: "Rainmeter",
     rows: [
       ["Price", "€13.49 once, no subscription", "Free (GNU GPL v2)"],
-      ["Runs on", "Windows 10 and 11, and macOS 11 or later", "Windows 7 to 11"],
-      ["Spotify", "Built in: connect it and the widget follows", "Not one of the players its NowPlaying measure lists"],
-      ["Lyrics", "Synced, across the top of the screen", "NowPlaying can fetch lyrics for local files tagged with artist and title"],
+      ["Runs on", "Windows 10 and 11, and macOS 11 or later", "Windows 11 and 64-bit Windows 10 (version 5.0); Windows 7 and 8 with version 4.5"],
+      ["Spotify", "Built in: connect it and the widget follows", "Partially supported by its NowPlaying measure, through the Windows media session"],
+      ["Lyrics", "Synced, across the top of the screen", "NowPlaying can look them up online by artist and title, for a skin to show"],
       ["Setup", "Install, connect, done", "Pick or write a skin, then configure it"],
     ],
     verdict: "If you love building your desktop piece by piece, Rainmeter is free and has no limits. If you want the song, its lyrics and its colors on your desktop without hunting for skins, LinerFM works the moment you install it.",
-    checked: "22 October 2026",
+    checked: "27 December 2026",
     sources: [
       { t: "rainmeter.net", url: "https://www.rainmeter.net/" },
       { t: "NowPlaying measure docs", url: "https://docs.rainmeter.net/manual/measures/nowplaying/" },
@@ -37,7 +38,7 @@ import LandingPage from "../../components/LandingPage.astro";
   }}
   faq={[
     { q: "Do I need Rainmeter or Wallpaper Engine for LinerFM?", a: "No. LinerFM is its own app: install it, connect Spotify, and the widget is on your desktop." },
-    { q: "Windows says it protected my PC. Is that normal?", a: "Yes. The installer isn't code signed yet, so SmartScreen warns on first run. Click \"More info\", then \"Run anyway\"." },
+    { q: "How do I install it?", a: "From the Microsoft Store, like any other app, with no warning. There is also an .exe installer: it isn't code signed yet, so SmartScreen may ask you to click \"More info\", then \"Run anyway\"." },
     { q: "How much is it?", a: "€13.49 once, no subscription, with every feature. There is no free trial: you buy it, download it and it works." },
   ]}
 />
