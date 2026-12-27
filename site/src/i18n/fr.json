@@ -19,7 +19,7 @@
     "halo": "au rythme de votre musique.",
     "lead": "La pochette, le Canvas Spotify ou la vidéo YouTube devient votre fond d’écran, avec un halo autour de l’écran.",
     "phone": "LinerFM fonctionne sur Mac et Windows. Ouvrez cette page sur votre ordinateur pour l’installer.",
-    "offer": "Sans compte ni abonnement. Toutes les futures mises à jour incluses.",
+    "offer": "Essayez-le 3 minutes avec votre propre morceau. Sans compte ni abonnement.",
     "ready": "Vous avez fait votre choix ?",
     "platforms": "Spotify, Apple Music, YouTube Music et SoundCloud · Mac et Windows",
     "alt": "Un MacBook et un moniteur pendant la lecture de HIGHEST IN THE ROOM de Travis Scott. Le Canvas Spotify occupe les deux fonds d’écran, les pochettes défilent sous l’horloge et un halo bleu entoure l’écran du portable.",
@@ -92,7 +92,7 @@
     "powerQ": "Est-ce que cela ralentit l’ordinateur ou consomme de la batterie ?",
     "powerA": "Le 26 novembre 2026, sur un MacBook Pro M4 de 16 Go, dix minutes de musique avec le widget seul ont utilisé 5,86 % d’un cœur et 467 à 535 Mo de mémoire, application, vues web et processus auxiliaire compris. L’encoche et le fond animé consomment davantage. L’autonomie et Windows n’ont pas encore été mesurés. En mode économie d’énergie, la pochette reste fixe. L’analyse audio du halo s’arrête en pause. Le fond animé peut être désactivé dans les réglages sans affecter le reste.",
     "trialQ": "Y a-t-il une période d’essai ?",
-    "trialA": "Aucun essai n’est proposé. Achetez LinerFM pour 13,49 € en paiement unique et téléchargez-le sur Mac ou Windows. Retrouvez des démonstrations sur TikTok et Instagram ou posez vos questions sur Discord.",
+    "trialA": "Il existe une démo de 3 minutes : téléchargez LinerFM, lancez un morceau et regardez votre bureau le suivre, une fois par ordinateur. Il n’y a pas d’essai plus long. Ensuite, c’est 13,49 € en paiement unique, sur Mac et Windows.",
     "refundsQ": "Puis-je demander un remboursement ?",
     "refundsA": "Les achats sont définitifs, sans remboursement. En cas de problème avec l’app, contactez-nous sur Discord ou à hello@linerfm.xyz. Les conditions complètes figurent sur la page de licence (CLUF).",
     "giftQ": "Puis-je offrir LinerFM ?",
@@ -118,7 +118,7 @@
     "setupOpen": "Sur Mac, cliquez sur « Ouvrir quand même » dans Confidentialité et sécurité. Avec le programme .exe sous Windows, cliquez sur « Informations complémentaires », puis « Exécuter quand même ».",
     "playTitle": "Collez la clé, lancez la lecture",
     "setupPlay": "Votre clé de licence arrive par e-mail. Collez-la dans LinerFM et lancez un morceau : le fond d’écran, le widget et les paroles le suivent. Sans compte.",
-    "needsKey": "LinerFM s’ouvre avec une clé de licence : 13,49 € une seule fois. Elle arrive par e-mail, en général en une minute.",
+    "needsKey": "La démo de 3 minutes ne demande pas de clé. Pour garder LinerFM, la clé de licence coûte 13,49 € une seule fois et arrive par e-mail, en général en une minute.",
     "connectTitle": "Connectez vos services si vous le souhaitez",
     "setupConnect": "Associez Spotify, Apple Music, YouTube Music ou SoundCloud pour les playlists et la recherche. Les outils IA fonctionnent avec Spotify, Apple Music et YouTube Music. L’assistant vérifie chaque clé quand vous la collez.",
     "macTitle": "Premier lancement sur macOS",
@@ -317,7 +317,7 @@
     "depsQ": "Faut-il Rainmeter ou Wallpaper Engine ?",
     "depsA": "Non. LinerFM est une app indépendante. Installez-la, connectez Spotify et le widget s’affiche sur le bureau.",
     "priceQ": "Combien ça coûte ?",
-    "priceA": "13,49 € en paiement unique, sans abonnement, avec toutes les fonctions. Aucun essai n’est proposé. Achetez et téléchargez LinerFM pour l’utiliser."
+    "priceA": "13,49 € en paiement unique, sans abonnement, avec toutes les fonctions. Avant d’acheter, vous pouvez lancer une démo de 3 minutes avec votre propre morceau, une fois par ordinateur."
   },
   "explore": {
     "labels": {
