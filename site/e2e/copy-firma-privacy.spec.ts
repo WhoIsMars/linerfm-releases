@@ -13,18 +13,29 @@ test("the home says how the Mac app is signed and what leaves the computer", asy
   await page.goto("/");
   const text = await textOf(page);
   expect(text).toContain("It's signed with my own self-signed certificate, not an Apple one; the install steps are right below.");
-  expect(text).toContain("your listening history stays on your computer, apart from audio clips for missing lyrics, which you can turn off.");
-  expect(text).toContain("Runs on your computer: no account, and your listening history stays there.");
+  expect(text).toContain("we don't keep your listening history. The privacy policy lists the services that receive song names to find lyrics and covers.");
+  expect(text).toContain("Runs on your computer: no account, and we don't keep your listening history.");
   expect(text).toContain("Our server checks your license (or a trial started before 19 November 2026) and writes lyrics no archive has, and the privacy policy lists what it receives and keeps.");
-  for (const old of ["signed ad-hoc", "nothing you listen to sent to a server", "what you listen to stays there", "stores nothing on any server", "runs entirely on your computer"]) {
+  for (const old of ["signed ad-hoc", "nothing you listen to sent to a server", "what you listen to stays there", "stores nothing on any server", "runs entirely on your computer", "listening history stays"]) {
     expect(text, old).not.toContain(old);
   }
-  await expect(page.getByRole("link", { name: "audio clips for missing lyrics" })).toHaveAttribute("href", "/privacy/#lyrics-from-audio");
+  await expect(page.locator("#pricing").getByRole("link", { name: "The privacy policy" })).toHaveAttribute("href", "/privacy/#song-details");
 });
 
 test("the audio exception link lands on the privacy section that explains it", async ({ page }) => {
   await page.goto("/privacy/#lyrics-from-audio");
   await expect(page.locator("#lyrics-from-audio").getByRole("heading", { level: 2 })).toHaveText("Lyrics written from the audio");
+});
+
+// 27/12/2026: titolo e artista vanno a LRCLIB, YouTube Music, Spotify e Apple (lyrics.py, apple_art.rs,
+// apple_store.py), a Discord (presence.rs, acceso di serie) e, nel log allegato, a noi (feedback.rs).
+test("the privacy page names every service that receives song names", async ({ page }) => {
+  await page.goto("/privacy/");
+  const s = (await page.locator("#song-details").innerText()).replace(/\s+/g, " ");
+  for (const who of ["LRCLIB", "YouTube Music", "Spotify", "iTunes Search", "Discord presence", "Last.fm", "Groq", "diagnostic log", "Claude or ChatGPT"]) {
+    expect(s, who).toContain(who);
+  }
+  expect(await textOf(page)).not.toContain("never leave your machine");
 });
 
 test("the lyrics page no longer says there is no server", async ({ page }) => {
@@ -37,7 +48,7 @@ test("the lyrics page no longer says there is no server", async ({ page }) => {
 test("the Boring Notch page no longer says nothing leaves the computer", async ({ page }) => {
   await page.goto("/vs/boring-notch/");
   const text = await textOf(page);
-  expect(text).toContain("no account, and your listening history stays there.");
+  expect(text).toContain("no account, and we don't keep your listening history.");
   expect(text).not.toContain("never leaves it");
 });
 

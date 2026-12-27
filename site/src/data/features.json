@@ -155,7 +155,7 @@
     {
       "id": "local",
       "t": "Private by design",
-      "d": "No LinerFM account, and nothing about what you listen to leaves your computer: your listening history and your taste model stay there. Only for songs with lyrics nowhere, short clips of the player's sound go to our server to be transcribed, and you can turn that off.",
+      "d": "No LinerFM account. Your listening history and your taste model are stored on your computer, and we don't receive them. To find lyrics and covers, the app sends the song's artist and title to services like LRCLIB and Apple. For songs with lyrics nowhere, short clips of the player's sound go to our server to be transcribed, and you can turn that off.",
       "since": "0.1.0",
       "platforms": [
         "mac",
