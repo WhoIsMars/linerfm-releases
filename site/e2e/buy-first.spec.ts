@@ -21,7 +21,10 @@ for (const [locale,price,once] of languages) {
       await page.goto("/"+locale);
       const hero=page.locator("#top");
       const buy=hero.locator("a.purchase-cta");
-      await expect(buy).toBeInViewport({ratio:1});
+      if (mobile) {
+        await expect(page.locator("header a.nav-purchase")).toBeInViewport({ratio:1});
+        await expect(buy).toBeVisible();
+      } else await expect(buy).toBeInViewport({ratio:1});
       await expect(buy).toHaveClass(/btn-primary/);
       await expect(buy).toContainText(price);
       await expect(buy).toContainText(once);

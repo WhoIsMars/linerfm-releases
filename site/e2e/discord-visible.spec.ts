@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 // Il 28/12 il proprietario ha chiesto una barra mobile più leggibile e orientata all’acquisto.
-// Su telefono piccolo il link resta nell’hero e nella sezione community; il
+// Il link Discord è anche nella barra mobile; il
 // pulsante della sezione è verde come le azioni principali, e ogni invito dice da dove parte il
 // clic (data-discord), che il sito conta come evento "discord" (lib/stats.ts, stats/src/hit.ts).
 const IPHONE_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
@@ -16,9 +16,9 @@ test.beforeEach(async ({ page }) => {
 test.describe("on a phone (375 px, iPhone)", () => {
   test.use({ viewport: { width: 375, height: 667 }, userAgent: IPHONE_UA, isMobile: true, hasTouch: true });
 
-  test("the compact top bar shows Buy and Download, with Discord still in the hero", async ({ page }) => {
+  test("the compact top bar shows Discord, Buy and Download", async ({ page }) => {
     await page.goto("/");
-    const link = page.locator("#top").getByRole("link", { name: "Discord" });
+    const link = page.locator("header").getByRole("link", { name: "Discord" });
     await expect(page.locator("header").getByRole("link", { name: /Buy/ })).toBeVisible();
     await expect(link).toBeVisible();
     await expect(link).toHaveAttribute("href", INVITE);
