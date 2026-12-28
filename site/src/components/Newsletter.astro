@@ -1,0 +1,106 @@
+---
+import { type Locale } from "../i18n";
+import { NEWSLETTER_URL } from "../config/links";
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const base = (import.meta.env.BASE_URL as string).replace(/\/?$/, "/");
+const copy = {
+  en: {
+    title: "Keep in touch", description: "Occasional emails with new styles, LinerFM updates and special offers. No subscription needed to use or buy LinerFM.",
+    email: "Email address", example: "you@example.com", consent: "I agree to receive these emails. I can unsubscribe anytime.",
+    privacy: "Privacy policy", button: "Sign up", sending: "Sending…", sent: "Check your inbox and confirm your subscription. If you're already subscribed, no further action is needed.",
+    error: "We couldn't send a confirmation right now. Please try again later.", limited: "Too many requests. Please try again later.", noJs: "Enable JavaScript to sign up.",
+  },
+  it: {
+    title: "Rimani in contatto", description: "Email occasionali con nuovi stili, aggiornamenti di LinerFM e offerte speciali. Non è necessario iscriversi per usare o acquistare LinerFM.",
+    email: "Indirizzo email", example: "tu@esempio.it", consent: "Accetto di ricevere queste email. Posso disiscrivermi quando voglio.",
+    privacy: "Informativa sulla privacy", button: "Iscriviti", sending: "Invio…", sent: "Controlla la posta e conferma l'iscrizione. Se sei già iscritto, non devi fare altro.",
+    error: "Non siamo riusciti a inviare la conferma. Riprova più tardi.", limited: "Troppe richieste. Riprova più tardi.", noJs: "Abilita JavaScript per iscriverti.",
+  },
+  es: {
+    title: "Sigamos en contacto", description: "Correos ocasionales con nuevos estilos, novedades de LinerFM y ofertas especiales. No hace falta suscribirse para usar o comprar LinerFM.",
+    email: "Dirección de correo electrónico", example: "tu@ejemplo.es", consent: "Acepto recibir estos correos. Puedo darme de baja cuando quiera.",
+    privacy: "Política de privacidad", button: "Suscribirme", sending: "Enviando…", sent: "Revisa tu correo y confirma la suscripción. Si ya estás suscrito, no tienes que hacer nada.",
+    error: "No pudimos enviar la confirmación. Inténtalo más tarde.", limited: "Demasiadas solicitudes. Inténtalo más tarde.", noJs: "Activa JavaScript para suscribirte.",
+  },
+  fr: {
+    title: "Restons en contact", description: "Des e-mails occasionnels avec les nouveaux styles, les nouveautés de LinerFM et des offres spéciales. Aucune inscription nécessaire pour utiliser ou acheter LinerFM.",
+    email: "Adresse e-mail", example: "vous@exemple.fr", consent: "J'accepte de recevoir ces e-mails. Je peux me désinscrire à tout moment.",
+    privacy: "Politique de confidentialité", button: "M'inscrire", sending: "Envoi…", sent: "Consultez votre messagerie et confirmez votre inscription. Si vous êtes déjà inscrit, aucune action n'est nécessaire.",
+    error: "Impossible d'envoyer la confirmation pour le moment. Réessayez plus tard.", limited: "Trop de demandes. Réessayez plus tard.", noJs: "Activez JavaScript pour vous inscrire.",
+  },
+  de: {
+    title: "Bleib in Kontakt", description: "Gelegentliche E-Mails mit neuen Stilen, LinerFM-Updates und Sonderangeboten. Du musst dich nicht anmelden, um LinerFM zu nutzen oder zu kaufen.",
+    email: "E-Mail-Adresse", example: "du@beispiel.de", consent: "Ich möchte diese E-Mails erhalten. Ich kann mich jederzeit abmelden.",
+    privacy: "Datenschutzerklärung", button: "Anmelden", sending: "Wird gesendet…", sent: "Prüfe deinen Posteingang und bestätige dein Abonnement. Falls du schon angemeldet bist, musst du nichts weiter tun.",
+    error: "Die Bestätigung konnte gerade nicht gesendet werden. Bitte versuche es später erneut.", limited: "Zu viele Anfragen. Bitte versuche es später erneut.", noJs: "Aktiviere JavaScript, um dich anzumelden.",
+  },
+}[locale];
+---
+<section id="newsletter" class="max-w-3xl mx-auto px-5 py-10" aria-labelledby="newsletter-title">
+  <div class="newsletter-box">
+    <h2 id="newsletter-title" class="text-2xl md:text-3xl font-semibold tracking-tight">{copy.title}</h2>
+    <p class="mt-3 text-fg-2 text-sm leading-relaxed">{copy.description}</p>
+    <form method="post" class="mt-5 grid gap-3" data-newsletter
+      data-endpoint={NEWSLETTER_URL} data-locale={locale} data-version="2026-12-28-v1"
+      data-sending={copy.sending} data-sent={copy.sent} data-error={copy.error} data-limited={copy.limited}>
+      <label for="newsletter-email" class="text-sm font-semibold">{copy.email}</label>
+      <input id="newsletter-email" name="email" type="email" autocomplete="email" maxlength="254" required placeholder={copy.example} />
+      <label class="text-sm text-fg-2 flex gap-2 items-start">
+        <input type="checkbox" name="consent" required class="mt-1 shrink-0" />
+        <span>{copy.consent}</span>
+      </label>
+      <a href={base + "privacy/#newsletter"} class="text-sm underline underline-offset-4 text-fg-2 justify-self-start">{copy.privacy}{locale !== "en" && " (EN)"}</a>
+      <button type="submit" class="btn-ghost px-5 py-3 rounded-full font-semibold justify-self-start" disabled>{copy.button}</button>
+      <p data-newsletter-status role="status" aria-live="polite" class="text-sm text-fg-2" hidden></p>
+      <p data-newsletter-error role="alert" class="text-sm text-fg" hidden></p>
+      <noscript><p class="text-sm text-fg-2">{copy.noJs}</p></noscript>
+    </form>
+  </div>
+</section>
+<style>
+  .newsletter-box { padding: clamp(1.3rem, 3vw, 2rem); background: #ffffff06; border: 1px solid #ffffff20; border-radius: 1.25rem; }
+  input[type=email] { width: 100%; max-width: 24rem; min-height: 3rem; padding: .8rem 1rem; border: 1px solid #ffffff39; border-radius: .75rem; background: #ffffff06; color: var(--color-fg); font: inherit; }
+  input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+</style>
+<script>
+  const form = document.querySelector<HTMLFormElement>("form[data-newsletter]");
+  if (form) {
+    const email = form.querySelector<HTMLInputElement>("input[name=email]")!;
+    const consent = form.querySelector<HTMLInputElement>("input[name=consent]")!;
+    const button = form.querySelector<HTMLButtonElement>("button[type=submit]")!;
+    const status = form.querySelector<HTMLElement>("[data-newsletter-status]")!;
+    const error = form.querySelector<HTMLElement>("[data-newsletter-error]")!;
+    const buttonCopy = button.textContent;
+    button.disabled = false;
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (button.disabled || !form.reportValidity() || !consent.checked) return;
+      button.disabled = true;
+      button.textContent = form.dataset.sending!;
+      status.hidden = true; error.hidden = true;
+      try {
+        const response = await fetch(form.dataset.endpoint!, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=UTF-8" },
+          credentials: "omit", referrerPolicy: "no-referrer",
+          body: JSON.stringify({ email: email.value.trim(), consent: true, locale: form.dataset.locale, version: form.dataset.version }),
+          signal: AbortSignal.timeout(15000),
+        });
+        if (response.status === 202) {
+          status.hidden = false; status.textContent = form.dataset.sent!;
+          form.reset();
+        } else {
+          error.hidden = false;
+          error.textContent = response.status === 429 ? form.dataset.limited! : form.dataset.error!;
+        }
+      } catch {
+        error.hidden = false; error.textContent = form.dataset.error!;
+      } finally {
+        button.textContent = buttonCopy; button.disabled = false;
+      }
+    });
+  }
+</script>
+
