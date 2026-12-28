@@ -8,6 +8,7 @@ const todayCss = readFileSync(new URL("./dashboard-today.css", import.meta.url),
 const walletView = readFileSync(new URL("./dashboard-wallet.js", import.meta.url), "utf8");
 const moneyView = readFileSync(new URL("./dashboard-money.js", import.meta.url), "utf8");
 
+const checkoutFunnelView = readFileSync(new URL("./dashboard-checkout-funnel.js", import.meta.url), "utf8");
 const eventsView = readFileSync(new URL("./dashboard-events.js", import.meta.url), "utf8");
 const socialPage = readFileSync(new URL("./dashboard-social.js", import.meta.url), "utf8");
 
@@ -95,6 +96,8 @@ export function redesign(html) {
     '${ONLINE ? "Only versions with synced previews are shown online. Other versions may still be on the Mac." : "Two or more versions of the same video, side by side."}');
   html = replaceOne(html, 'No two versions of the same video here: nothing to compare.',
     'No pair of playable previews is available for this video. <a href="#compare">Back to available comparisons</a>.');
+  html = replaceOne(html, "function notBoughtView(d) {", checkoutFunnelView + "\nfunction notBoughtView(d) {");
+  html = replaceOne(html, '["Not bought", (d) => notBoughtView(d)]', '["Not bought", (d) => checkoutFunnelCard(d.checkoutFunnel) + notBoughtView(d)]');
   html = replaceOne(html, "const SECTIONS = {", eventsView + "\nconst SECTIONS = {");
   html = replaceRegion(html, '  events: ["Events", (d)', '  users: ["Users",', '  events: ["Events", eventsView],\n');
   html = replaceRegion(html, '  return kpis([{ label: "Computers in total"', '    + `<section class="box"><h2>Computers by country', `  return businessMetrics("Computers at a glance", [
