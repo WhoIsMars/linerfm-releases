@@ -16,7 +16,15 @@ for(const width of [320,390,414]) {
       const vid=page.locator("#top .hero-preview");
       const copy=page.locator("#top [data-hero-copy]");
       expect((await vid.boundingBox())!.y).toBeLessThan((await copy.boundingBox())!.y);
-      await expect(page.locator("#top a.purchase-cta")).toBeInViewport({ratio:1});
+      expect((await vid.boundingBox())!.width).toBeGreaterThanOrEqual(width*.78);
+      expect((await vid.boundingBox())!.width).toBeLessThanOrEqual(width*.90);
+      await expect(page.locator("header a.nav-purchase")).toBeInViewport({ratio:1});
+      await expect(page.locator("#top a.purchase-cta")).toBeVisible();
+      await expect(page.locator("header a[data-discord='nav']")).toBeInViewport({ratio:1});
+      expect((await page.locator("header a[data-discord='nav']").boundingBox())!.width).toBeGreaterThanOrEqual(44);
+      const buyBox=(await page.locator("#top a.purchase-cta").boundingBox())!;
+      expect(buyBox.y).toBeLessThan(width*2.7); // immediately after video & compact copy; sticky Buy is always accessible.
+
       const dl=page.locator(".nav-download");
       expect((await dl.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       expect((await dl.boundingBox())!.x+(await dl.boundingBox())!.width).toBeLessThanOrEqual(width);
@@ -28,7 +36,7 @@ for(const width of [320,390,414]) {
       expect((await menu.boundingBox())!.x+(await menu.boundingBox())!.width).toBeLessThanOrEqual(width);
       expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
       await page.locator("[data-language-switcher] summary").click();
-      if(loc==="") await page.screenshot({path:"/tmp/linerfm-polish-mobile-"+width+".png",animations:"disabled"});
+      if(loc==="") await page.screenshot({path:"/tmp/linerfm-large-mobile-"+width+".png",animations:"disabled"});
     }
     await ctx.close();
   });

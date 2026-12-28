@@ -69,7 +69,7 @@ const windows = localizedPath(import.meta.env.BASE_URL.replace(/\/?$/, "/"), loc
   @media(max-width:767px) {
     .hero { padding-block:2rem 4rem; }
     .hero-grid { gap:1.15rem; }
-    .hero-preview { grid-row:1; width:min(100%, 12.25rem); }
+    .hero-preview { grid-row:1; width:min(100%, 85vw, 23rem); }
     .hero-preview .take-caption { font-size:.65rem; margin-top:.4rem; }
     [data-hero-copy] h1 { font-size:clamp(2rem,7.8vw,2.8rem); line-height:1.06; max-width:15ch; }
     [data-hero-copy] .t-lead { margin-top:.65rem; font-size:.96rem; line-height:1.45; }
@@ -77,5 +77,5 @@ const windows = localizedPath(import.meta.env.BASE_URL.replace(/\/?$/, "/"), loc
     .hero-cta { gap:.55rem; }
     .hero-cta .phone-only { padding:.8rem 1rem; border:1px solid #777; color:#fff; }
   }
-  @media(max-width:379px) { .hero-preview { width:min(100%,10rem); } }
+
 </style>
