@@ -9,7 +9,7 @@ const req = (body: unknown, origin = ORIGIN) => new Request(NEWSLETTER_ORIGIN + 
   method: "POST", headers: { Origin: origin, "Content-Type": "text/plain", "CF-Connecting-IP": "203.0.113.1" }, body: typeof body === "string" ? body : JSON.stringify(body),
 });
 const body = { email: "Synthetic@Example.test", consent: true, locale: "it", version: NEWSLETTER_VERSION };
-type Mail = { to: string[]; subject: string; from: string; text: string; headers: Record<string, string>; html?: string };
+type Mail = { to: string[]; subject: string; from: string; text: string; headers: Record<string, string>; html: string; attachments: { content_id: string; content_type: string; content: string }[] };
 async function setup(status = 200) {
   const db = await sqliteD1(schema);
   const sent: Mail[] = [], keys: string[] = [];
@@ -27,16 +27,18 @@ async function setup(status = 200) {
   const rows = () => db.all("SELECT * FROM newsletter_signups");
   return { db, sent, keys, env, call, send, rows };
 }
-const link = (m: Mail, type: "confirm" | "unsubscribe") => m.text.split("\n").find(t => t.includes("/newsletter/" + type + "?"))!;
+const link = (m: Mail, type: "confirm" | "unsubscribe") => m.text.split("\n").find(t => t.includes("/newsletter/" + type + "/#"))!;
+const workerGet = (href: string, type: "confirm" | "unsubscribe") =>
+  new Request(NEWSLETTER_ORIGIN + "/newsletter/" + type + "?" + new URL(href).hash.slice(1));
 const form = (href: string, type: "confirm" | "unsubscribe") => {
-  const q = new URL(href).searchParams;
+  const q = new URLSearchParams(new URL(href).hash.slice(1));
   return new Request(NEWSLETTER_ORIGIN + "/newsletter/" + type, {
     method: "POST", body: new URLSearchParams({ token: q.get("token")!, lang: q.get("lang")! }),
   });
 };
 
 describe("newsletter separate opt-in", () => {
-  it("uses plain mail, explicit consent version, no profile fields and a pending record", async () => {
+  it("uses branded HTML and plain alternative, CID logo, explicit consent and a pending record", async () => {
     const s = await setup();
     const res = await s.send();
     expect(res.status).toBe(202);
@@ -46,12 +48,17 @@ describe("newsletter separate opt-in", () => {
     expect(m.to).toEqual(["synthetic@example.test"]);
     expect(m.subject).toContain("Conferma");
     expect(m.from).toBe("LinerFM <hello@linerfm.xyz>");
-    expect(m.html).toBeUndefined();
+    expect(m.html).toContain('src="cid:linerfm-logo"');
+    expect(m.html).not.toMatch(/<img[^>]+src="https:/);
+    expect(m.html).toContain("https://linerfm.xyz/newsletter/confirm/#token=");
+    expect(m.attachments[0]).toMatchObject({ content_id: "linerfm-logo", content_type: "image/png" });
+    expect(m.attachments[0].content.length).toBeGreaterThan(100);
+    expect(m.text).toContain("https://linerfm.xyz/newsletter/confirm/#token=");
     expect(m.text).not.toContain("Synthetic@Example.test");
     expect(m.headers["List-Unsubscribe-Post"]).toBe("List-Unsubscribe=One-Click");
     expect(link(m, "confirm")).not.toContain("synthetic@example.test");
     expect(s.rows()[0]).toMatchObject({ email: "synthetic@example.test", locale: "it", consent_version: NEWSLETTER_VERSION, request_ts: now, expires_ts: now + 2 * DAY, confirmed_ts: null, delivery: "sent" });
-    expect(s.rows()[0].confirm_hash).not.toBe(new URL(link(m, "confirm")).searchParams.get("token"));
+    expect(s.rows()[0].confirm_hash).not.toBe(new URLSearchParams(new URL(link(m, "confirm")).hash.slice(1)).get("token"));
     expect(Object.keys(s.rows()[0])).not.toContain("ip");
     expect(s.keys).toEqual(["newsletter:203.0.113.1"]);
     expect(await s.send(body, now + 60_000).then(r => r.status)).toBe(202);
@@ -61,13 +68,16 @@ describe("newsletter separate opt-in", () => {
   it("GET previews do not subscribe or unsubscribe; only valid POST does, then data deletes", async () => {
     const s = await setup(); await s.send();
     const m = s.sent[0], confirm = link(m, "confirm"), unsub = link(m, "unsubscribe");
-    const page = await s.call(new Request(confirm));
+    const page = await s.call(workerGet(confirm, "confirm"));
     expect(await page.text()).toContain("Conferma iscrizione");
     expect(page.headers.get("Referrer-Policy")).toBe("no-referrer");
     expect(s.rows()[0].confirmed_ts).toBeNull();
-    expect(await s.call(form(confirm, "confirm"), now + 1000).then(r => r.status)).toBe(200);
+    const posted = new Request(form(confirm, "confirm"), { headers: { Origin: ORIGIN, "Content-Type": "application/x-www-form-urlencoded" } });
+    const result = await s.call(posted, now + 1000);
+    expect(result.status).toBe(200);
+    expect(result.headers.get("Access-Control-Allow-Origin")).toBe(ORIGIN);
     expect(s.rows()[0]).toMatchObject({ confirmed_ts: now + 1000, confirm_hash: null, expires_ts: null });
-    await s.call(new Request(unsub)); expect(s.rows()).toHaveLength(1);
+    await s.call(workerGet(unsub, "unsubscribe")); expect(s.rows()).toHaveLength(1);
     const stopped = await s.call(form(unsub, "unsubscribe"), now + 2000);
     expect(await stopped.text()).toContain("Iscrizione annullata");
     expect(s.rows()).toHaveLength(0);
@@ -75,7 +85,7 @@ describe("newsletter separate opt-in", () => {
 
   it("RFC 8058 one-click unsubscribe POST works, is idempotent and stays available even if signups disabled", async () => {
     const s = await setup(); await s.send();
-    const m = s.sent[0], href = link(m, "unsubscribe");
+    const m = s.sent[0], href = m.headers["List-Unsubscribe"].slice(1,-1);
     await s.call(form(link(m, "confirm"), "confirm"));
     s.env.NEWSLETTER_ENABLED = "0";
     for (let i = 0; i < 2; i++) {
@@ -148,7 +158,7 @@ describe("newsletter separate opt-in", () => {
     for (const lang of ["en", "it", "es", "fr", "de"]) {
       expect(await s.send({ ...body, locale: lang, email: lang + "@example.test" }).then(r => r.status)).toBe(202);
       const m = s.sent.at(-1)!;
-      const res = await s.call(new Request(link(m, "confirm")));
+      const res = await s.call(workerGet(link(m, "confirm"), "confirm"));
       expect(await res.text()).toContain('lang="' + lang + '"');
     }
   });

@@ -1,0 +1,110 @@
+---
+interface Props { mode: "confirm" | "unsubscribe" }
+const { mode } = Astro.props;
+const base = (import.meta.env.BASE_URL as string).replace(/\/?$/, "/");
+---
+<!-- Intentionally not BaseLayout: no Metricool, TikTok, cookie banner, analytics or third-party requests. -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src https://linerfm-site-stats.piccoletto.workers.dev; form-action 'none'; base-uri 'none'" />
+  <title>LinerFM · Newsletter</title>
+  <link rel="icon" href={base+"favicon-32.png"} />
+</head>
+<body>
+  <main data-newsletter-action={mode}>
+    <header>
+      <img src={base+"apple-touch-icon.png"} alt="" width="44" height="44" />
+      <span class="brand">Liner<span>FM</span></span>
+    </header>
+    <div class="content">
+      <p class="eyebrow" data-eyebrow>LinerFM updates</p>
+      <h1 data-title>{mode === "confirm" ? "Confirm your subscription" : "Unsubscribe from LinerFM updates"}</h1>
+      <p data-copy>{mode === "confirm" ? "Receive occasional LinerFM updates, new styles and offers. You may unsubscribe at any time." : "Stop receiving LinerFM news and offers."}</p>
+      <button type="button" disabled data-submit>{mode === "confirm" ? "Confirm subscription" : "Unsubscribe"}</button>
+      <p hidden data-status role="status" aria-live="polite"></p>
+      <p hidden data-error role="alert"></p>
+      <noscript><p>Enable JavaScript to complete this request, or contact hello@linerfm.xyz.</p></noscript>
+    </div>
+    <footer><a href={base} data-home>Back to LinerFM</a><a href={base+"privacy/#newsletter"} data-privacy>Privacy policy</a></footer>
+  </main>
+</body>
+</html>
+<style is:global>
+  :root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#0a0a0a;color:#f5f6f5}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:grid;place-items:start center;padding:clamp(1rem,9vh,6rem) 1rem}
+  main{width:100%;max-width:560px;background:#141514;border:1px solid #333733;border-radius:20px;overflow:hidden}
+  header{display:flex;align-items:center;gap:12px;padding:28px 28px 14px}
+  header img{border-radius:10px}
+  .brand{font-size:23px;font-weight:750;letter-spacing:-.7px}.brand span,.eyebrow{color:#36d568}
+  .content{padding:6px 28px 32px}.eyebrow{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin:0 0 11px}
+  h1{font-size:clamp(1.7rem,5vw,2rem);line-height:1.17;letter-spacing:-.65px;margin:0 0 16px}
+  .content>p:not(.eyebrow){color:#d0d4d0;line-height:1.65;font-size:16px;margin:0 0 24px}
+  button{font:inherit;font-weight:750;background:#1db954;color:#07160b;border:0;border-radius:999px;cursor:pointer;min-height:48px;padding:15px 25px}
+  button:disabled{opacity:.55;cursor:not-allowed}
+  button:focus-visible,a:focus-visible{outline:2px solid #f5f6f5;outline-offset:4px}
+  [data-status],[data-error]{margin-top:20px!important;margin-bottom:0!important}
+  [data-error]{color:#ffb4b4!important}
+  footer{padding:20px 28px;border-top:1px solid #333733;display:flex;flex-wrap:wrap;gap:.8rem 1.4rem}
+  footer a{font-size:13px;color:#e0e5e0;text-underline-offset:.2em}
+  @media(max-width:420px){header,.content,footer{padding-left:20px;padding-right:20px}button{width:100%}}
+</style>
+<script>
+  import { NEWSLETTER_URL } from "../config/links";
+  const root = document.querySelector<HTMLElement>("[data-newsletter-action]")!;
+  const mode = root.dataset.newsletterAction === "confirm" ? "confirm" : "unsubscribe";
+  const messages = {
+    en: { eyebrow:"LinerFM updates", confirmTitle:"Confirm your subscription", confirmCopy:"Receive occasional LinerFM updates, new styles and offers. You may unsubscribe at any time.", confirm:"Confirm subscription", done:"You're subscribed. You can unsubscribe any time using the link in your emails.", unsubTitle:"Unsubscribe from LinerFM updates", unsubCopy:"Stop receiving LinerFM news and offers.", unsub:"Unsubscribe", unsubDone:"You are unsubscribed. We will not send you LinerFM updates or offers.", invalid:"This link is not valid or has expired. If you already confirmed or unsubscribed, no action is needed.", unavailable:"Please try again later or contact hello@linerfm.xyz.", working:"Working…", home:"Back to LinerFM", privacy:"Privacy policy" },
+    it: { eyebrow:"Novità LinerFM", confirmTitle:"Conferma l'iscrizione", confirmCopy:"Ricevi occasionalmente aggiornamenti, nuovi stili e offerte di LinerFM. Puoi disiscriverti in qualsiasi momento.", confirm:"Conferma iscrizione", done:"Iscrizione completata. Puoi disiscriverti quando vuoi dal link nelle email.", unsubTitle:"Disiscriviti dagli aggiornamenti di LinerFM", unsubCopy:"Non ricevere più notizie e offerte di LinerFM.", unsub:"Disiscriviti", unsubDone:"Iscrizione annullata. Non riceverai più aggiornamenti e offerte di LinerFM.", invalid:"Il link non è valido o è scaduto. Se hai già confermato o annullato l'iscrizione, non serve altro.", unavailable:"Riprova più tardi o scrivi a hello@linerfm.xyz.",working:"Attendi…",home:"Torna a LinerFM",privacy:"Informativa sulla privacy (EN)" },
+    es: { eyebrow:"Novedades de LinerFM", confirmTitle:"Confirma tu suscripción", confirmCopy:"Recibe ocasionalmente noticias, nuevos estilos y ofertas de LinerFM. Puedes darte de baja en cualquier momento.", confirm:"Confirmar suscripción", done:"Tu suscripción está confirmada. Puedes darte de baja con el enlace de los correos.", unsubTitle:"Cancelar suscripción de LinerFM", unsubCopy:"Deja de recibir novedades y ofertas de LinerFM.", unsub:"Cancelar suscripción", unsubDone:"Suscripción cancelada. No recibirás más novedades ni ofertas de LinerFM.", invalid:"Este enlace no es válido o ha caducado. Si ya confirmaste o cancelaste tu suscripción, no tienes que hacer nada.", unavailable:"Inténtalo más tarde o contacta con hello@linerfm.xyz.",working:"Procesando…",home:"Volver a LinerFM",privacy:"Política de privacidad (EN)" },
+    fr: { eyebrow:"Nouveautés LinerFM",confirmTitle:"Confirmez votre inscription",confirmCopy:"Recevez occasionnellement les nouveautés, les nouveaux styles et les offres de LinerFM. Désinscription à tout moment.",confirm:"Confirmer l'inscription",done:"Votre inscription est confirmée. Désinscription possible via le lien dans les e-mails.",unsubTitle:"Se désinscrire des nouveautés LinerFM",unsubCopy:"Ne recevez plus les nouveautés et les offres de LinerFM.",unsub:"Se désinscrire",unsubDone:"Vous êtes désinscrit. Vous ne recevrez plus les nouveautés ni les offres de LinerFM.",invalid:"Ce lien est invalide ou a expiré. Si vous avez déjà confirmé ou annulé votre inscription, vous n'avez rien à faire.",unavailable:"Réessayez plus tard ou contactez hello@linerfm.xyz.",working:"Patientez…",home:"Retour à LinerFM",privacy:"Politique de confidentialité (EN)" },
+    de: { eyebrow:"LinerFM-Updates",confirmTitle:"Bestätige dein Abonnement",confirmCopy:"Erhalte gelegentlich Neuigkeiten, neue Stile und Angebote von LinerFM. Du kannst dich jederzeit abmelden.",confirm:"Abonnement bestätigen",done:"Du bist angemeldet. Du kannst dich jederzeit über den Link in den E-Mails abmelden.",unsubTitle:"Von LinerFM-Updates abmelden",unsubCopy:"Keine Neuigkeiten und Angebote von LinerFM mehr erhalten.",unsub:"Abmelden",unsubDone:"Du bist abgemeldet. Du erhältst keine Neuigkeiten oder Angebote von LinerFM mehr.",invalid:"Dieser Link ist ungültig oder abgelaufen. Falls du dich bereits angemeldet oder abgemeldet hast, ist nichts weiter nötig.",unavailable:"Bitte versuche es später erneut oder kontaktiere hello@linerfm.xyz.",working:"Bitte warten…",home:"Zurück zu LinerFM",privacy:"Datenschutzerklärung (EN)" },
+  };
+  const args = new URLSearchParams(location.hash.slice(1));
+  let token = args.get("token") ?? "";
+  const requested = args.get("lang") ?? "en";
+  const lang = Object.prototype.hasOwnProperty.call(messages, requested) ? requested as keyof typeof messages : "en";
+  const copy = messages[lang];
+  // The fragment was never sent to GitHub Pages; remove it from this history entry too.
+  history.replaceState(null, "", location.pathname);
+  document.documentElement.lang = lang;
+  const set = (key: string, value: string) => { root.querySelector<HTMLElement>("[data-" + key + "]")!.textContent = value; };
+  set("eyebrow", copy.eyebrow); set("title", mode === "confirm" ? copy.confirmTitle : copy.unsubTitle); set("copy", mode === "confirm" ? copy.confirmCopy : copy.unsubCopy);
+  set("home", copy.home); set("privacy", copy.privacy);
+  const title = mode === "confirm" ? copy.confirmTitle : copy.unsubTitle;
+  document.title = title + " · LinerFM";
+  const button = root.querySelector<HTMLButtonElement>("[data-submit]")!;
+  const status = root.querySelector<HTMLElement>("[data-status]")!;
+  const error = root.querySelector<HTMLElement>("[data-error]")!;
+  const label = mode === "confirm" ? copy.confirm : copy.unsub;
+  button.textContent = label;
+  const showError = (text: string) => { error.hidden = false; error.textContent = text; };
+  if (!/^[a-f0-9]{64}$/.test(token)) showError(copy.invalid);
+  else {
+    button.disabled = false;
+    button.addEventListener("click", async () => {
+      if (button.disabled || !token) return;
+      button.disabled = true; button.textContent = copy.working; error.hidden = true;
+      try {
+        const response = await fetch(NEWSLETTER_URL + "/" + mode, {
+          method: "POST", credentials: "omit", referrerPolicy: "no-referrer",
+          body: new URLSearchParams({ token, lang }), signal: AbortSignal.timeout(15000),
+        });
+        if (response.status === 200) {
+          token = ""; button.hidden = true; status.hidden = false;
+          status.textContent = mode === "confirm" ? copy.done : copy.unsubDone;
+        } else if (response.status === 400) {
+          token = ""; button.hidden = true; showError(copy.invalid);
+        } else showError(copy.unavailable);
+      } catch { showError(copy.unavailable); }
+      finally { button.textContent = label; button.disabled = !token; }
+    });
+  }
+</script>
+

@@ -1,6 +1,7 @@
 // Optional marketing consent; deliberately unrelated to /lead, purchases, and app usage.
 // All data is kept in its own D1 tables. Confirmation and unsubscribe GETs never mutate state.
 import { normalizeEmail } from "./lead";
+import { NEWSLETTER_LOGO } from "./newsletter-logo";
 
 export const NEWSLETTER_VERSION = "2026-12-28-v1";
 export const NEWSLETTER_ORIGIN = "https://linerfm-site-stats.piccoletto.workers.dev";
@@ -10,44 +11,46 @@ const PRIVACY = "https://linerfm.xyz/privacy/#newsletter";
 const DAY = 86_400_000, HOUR = 3_600_000;
 const TOKEN = /^[a-f0-9]{64}$/;
 export const DAILY_MAX = 20; // reserve capacity for transactional license/download messages
-const strings = {
+export const newsletterCopy = {
   en: {
     subject: "Confirm your LinerFM newsletter subscription", intro: "You asked to receive occasional LinerFM news, new styles and offers. Confirm your choice here:",
-    expiry: "The confirmation link is valid for 48 hours. If you did not ask for this, ignore this email or cancel here:", privacy: "Privacy policy:",
+    expiry: "The confirmation link is valid for 48 hours. If you did not ask for this, ignore this email or cancel here:", expiryShort: "This link expires in 48 hours.", ignore: "Didn’t request this? You can ignore this email.", cancel: "Cancel this request", eyebrow: "LinerFM updates", privacy: "Privacy policy:",
     confirmTitle: "Confirm your subscription", confirmText: "Receive occasional LinerFM updates, new styles and offers. You may unsubscribe at any time.", confirm: "Confirm subscription",
     done: "You're subscribed. You can unsubscribe any time using the link in your emails.", invalid: "This confirmation link is no longer valid. If you already confirmed, no action is needed; otherwise request a new link.",
     unsubTitle: "Unsubscribe from LinerFM updates", unsubText: "Stop receiving LinerFM news and offers.", unsub: "Unsubscribe", unsubDone: "You are unsubscribed. We will not send you LinerFM updates or offers.", unavailable: "This service is temporarily unavailable. Please try again later.", home: "Back to LinerFM",
   },
   it: {
     subject: "Conferma gli aggiornamenti di LinerFM", intro: "Hai chiesto di ricevere occasionalmente notizie, nuovi stili e offerte di LinerFM. Conferma la tua scelta qui:",
-    expiry: "Il link di conferma è valido per 48 ore. Se non hai fatto questa richiesta, ignora l'email oppure annulla qui:", privacy: "Informativa sulla privacy:",
+    expiry: "Il link di conferma è valido per 48 ore. Se non hai fatto questa richiesta, ignora l'email oppure annulla qui:", expiryShort: "Il link scade tra 48 ore.", ignore: "Non hai fatto questa richiesta? Puoi ignorare l’email.", cancel: "Annulla la richiesta", eyebrow: "Novità LinerFM", privacy: "Informativa sulla privacy:",
     confirmTitle: "Conferma l'iscrizione", confirmText: "Ricevi occasionalmente aggiornamenti, nuovi stili e offerte di LinerFM. Puoi disiscriverti in qualsiasi momento.", confirm: "Conferma iscrizione",
     done: "Iscrizione completata. Puoi disiscriverti quando vuoi dal link nelle email.", invalid: "Il link di conferma non è più valido. Se hai già confermato, non serve altro; altrimenti richiedi un nuovo link.",
     unsubTitle: "Disiscriviti dagli aggiornamenti di LinerFM", unsubText: "Non ricevere più notizie e offerte di LinerFM.", unsub: "Disiscriviti", unsubDone: "Iscrizione annullata. Non riceverai più aggiornamenti e offerte di LinerFM.", unavailable: "Il servizio è temporaneamente non disponibile. Riprova più tardi.", home: "Torna a LinerFM",
   },
   es: {
     subject: "Confirma las novedades de LinerFM", intro: "Has solicitado recibir ocasionalmente noticias, nuevos estilos y ofertas de LinerFM. Confirma tu elección aquí:",
-    expiry: "El enlace de confirmación es válido durante 48 horas. Si no has solicitado esto, ignora el correo o cancela aquí:", privacy: "Política de privacidad:",
+    expiry: "El enlace de confirmación es válido durante 48 horas. Si no has solicitado esto, ignora el correo o cancela aquí:", expiryShort: "El enlace caduca en 48 horas.", ignore: "¿No has solicitado esto? Puedes ignorar este correo.", cancel: "Cancelar esta solicitud", eyebrow: "Novedades de LinerFM", privacy: "Política de privacidad:",
     confirmTitle: "Confirma tu suscripción", confirmText: "Recibe ocasionalmente noticias, nuevos estilos y ofertas de LinerFM. Puedes darte de baja en cualquier momento.", confirm: "Confirmar suscripción",
     done: "Tu suscripción está confirmada. Puedes darte de baja con el enlace de los correos.", invalid: "El enlace ya no es válido. Si ya confirmaste, no tienes que hacer nada; si no, solicita otro enlace.",
     unsubTitle: "Cancelar suscripción de LinerFM", unsubText: "Deja de recibir novedades y ofertas de LinerFM.", unsub: "Cancelar suscripción", unsubDone: "Suscripción cancelada. No recibirás más novedades ni ofertas de LinerFM.", unavailable: "Servicio no disponible temporalmente. Inténtalo más tarde.", home: "Volver a LinerFM",
   },
   fr: {
     subject: "Confirmez les nouveautés LinerFM", intro: "Vous avez demandé à recevoir occasionnellement les nouveautés, les nouveaux styles et les offres de LinerFM. Confirmez votre choix ici :",
-    expiry: "Le lien de confirmation est valable 48 heures. Si vous n'avez rien demandé, ignorez cet e-mail ou annulez ici :", privacy: "Politique de confidentialité :",
+    expiry: "Le lien de confirmation est valable 48 heures. Si vous n'avez rien demandé, ignorez cet e-mail ou annulez ici :", expiryShort: "Ce lien expire dans 48 heures.", ignore: "Vous n’avez rien demandé ? Vous pouvez ignorer cet e-mail.", cancel: "Annuler la demande", eyebrow: "Nouveautés LinerFM", privacy: "Politique de confidentialité :",
     confirmTitle: "Confirmez votre inscription", confirmText: "Recevez occasionnellement les nouveautés, les nouveaux styles et les offres de LinerFM. Désinscription à tout moment.", confirm: "Confirmer l'inscription",
     done: "Votre inscription est confirmée. Désinscription possible via le lien dans les e-mails.", invalid: "Ce lien n'est plus valide. Si vous avez déjà confirmé, aucune action n'est nécessaire ; sinon, demandez un nouveau lien.",
     unsubTitle: "Se désinscrire des nouveautés LinerFM", unsubText: "Ne recevez plus les nouveautés et les offres de LinerFM.", unsub: "Se désinscrire", unsubDone: "Vous êtes désinscrit. Vous ne recevrez plus les nouveautés ni les offres de LinerFM.", unavailable: "Service temporairement indisponible. Réessayez plus tard.", home: "Retour à LinerFM",
   },
   de: {
     subject: "Bestätige die LinerFM-Updates", intro: "Du möchtest gelegentlich Neuigkeiten, neue Stile und Angebote von LinerFM erhalten. Bestätige deine Auswahl hier:",
-    expiry: "Der Bestätigungslink gilt 48 Stunden. Wenn du das nicht angefordert hast, ignoriere die E-Mail oder melde dich hier ab:", privacy: "Datenschutzerklärung:",
+    expiry: "Der Bestätigungslink gilt 48 Stunden. Wenn du das nicht angefordert hast, ignoriere die E-Mail oder melde dich hier ab:", expiryShort: "Dieser Link läuft in 48 Stunden ab.", ignore: "Nicht angefordert? Du kannst diese E-Mail ignorieren.", cancel: "Anfrage abbrechen", eyebrow: "LinerFM-Updates", privacy: "Datenschutzerklärung:",
     confirmTitle: "Bestätige dein Abonnement", confirmText: "Erhalte gelegentlich Neuigkeiten, neue Stile und Angebote von LinerFM. Du kannst dich jederzeit abmelden.", confirm: "Abonnement bestätigen",
     done: "Du bist angemeldet. Du kannst dich jederzeit über den Link in den E-Mails abmelden.", invalid: "Dieser Link ist nicht mehr gültig. Falls du schon bestätigt hast, ist nichts weiter nötig; andernfalls fordere einen neuen Link an.",
     unsubTitle: "Von LinerFM-Updates abmelden", unsubText: "Keine Neuigkeiten und Angebote von LinerFM mehr erhalten.", unsub: "Abmelden", unsubDone: "Du bist abgemeldet. Du erhältst keine Neuigkeiten oder Angebote von LinerFM mehr.", unavailable: "Der Dienst ist vorübergehend nicht verfügbar. Bitte versuche es später erneut.", home: "Zurück zu LinerFM",
   },
 } as const;
-type Locale = keyof typeof strings;
+export type NewsletterLocale = keyof typeof newsletterCopy;
+type Locale = NewsletterLocale;
+const strings = newsletterCopy;
 const locale = (v: unknown): Locale | null => typeof v === "string" && Object.prototype.hasOwnProperty.call(strings, v) ? v as Locale : null;
 export interface NewsletterEnv {
   DB: D1Database; RESEND_API_KEY?: string; NEWSLETTER_ENABLED?: string;
@@ -75,6 +78,39 @@ async function readSmall(req: Request): Promise<string | null> {
       out += decoder.decode(value, { stream: true });
     }
   } catch { return null; }
+}
+
+/** Visible links stay on the branded website and the token is never transmitted in its URL.
+ * The email client one-click header is a direct Worker capability (RFC 8058).
+ * All images are embedded CID data; no remote image or tracking pixel is authored. */
+export function newsletterMail(l: Locale, confirmation: string, unsubscribe: string, workerOrigin = NEWSLETTER_ORIGIN) {
+  const c = strings[l];
+  const branded = (action: string, t: string) => "https://linerfm.xyz/newsletter/" + action + "/#token=" + t + "&lang=" + l;
+  const confirmUrl = branded("confirm", confirmation), unsubscribeUrl = branded("unsubscribe", unsubscribe);
+  const oneClick = workerOrigin + "/newsletter/unsubscribe?token=" + unsubscribe + "&lang=" + l;
+  const html = `<!doctype html><html lang="${l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><title>${escape(c.subject)}</title></head>
+<body style="margin:0;padding:0;background:#0a0a0a;color:#f5f6f5;-webkit-text-size-adjust:100%;font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#0a0a0a;"><tr><td align="center" style="padding:32px 16px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;background:#141514;border:1px solid #333733;border-radius:20px;overflow:hidden;">
+<tr><td style="padding:28px 28px 14px;">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td valign="middle"><img src="cid:linerfm-logo" width="44" height="44" alt="LinerFM logo" style="display:block;width:44px;height:44px;border:0;border-radius:10px;"></td><td valign="middle" style="padding-left:12px;font-size:23px;font-weight:750;letter-spacing:-.7px;color:#f5f6f5;white-space:nowrap;">Liner<span style="color:#36d568;">FM</span></td></tr></table>
+</td></tr>
+<tr><td style="padding:6px 28px 32px;">
+<p style="margin:0 0 11px;font-size:12px;line-height:1.6;font-weight:700;letter-spacing:1px;color:#36d568;text-transform:uppercase;">${escape(c.eyebrow)}</p>
+<h1 style="margin:0 0 16px;font-size:30px;line-height:1.17;font-weight:750;letter-spacing:-.65px;color:#f5f6f5;">${escape(c.confirmTitle)}</h1>
+<p style="margin:0 0 24px;font-size:16px;line-height:1.65;color:#d0d4d0;">${escape(c.confirmText)}</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="#1db954" style="background:#1db954;border-radius:999px;mso-padding-alt:15px 25px;"><a href="${escape(confirmUrl)}" style="display:inline-block;padding:15px 25px;font-size:16px;line-height:22px;font-weight:750;color:#07160b;text-decoration:none;border-radius:999px;">${escape(c.confirm)}</a></td></tr></table>
+<p style="margin:16px 0 0;color:#a6afa6;font-size:13px;line-height:1.55;">${escape(c.expiryShort)}</p>
+</td></tr><tr><td style="border-top:1px solid #333733;padding:22px 28px 26px;color:#a6afa6;font-size:13px;line-height:1.65;">
+<p style="margin:0 0 12px;">${escape(c.ignore)} <a href="${escape(unsubscribeUrl)}" style="color:#e0e5e0;text-decoration:underline;">${escape(c.cancel)}</a>.</p>
+<p style="margin:0;"><a href="${PRIVACY}" style="color:#e0e5e0;text-decoration:underline;">${escape(c.privacy.replace(/\s*:\s*$/,""))}</a> &nbsp;·&nbsp; <a href="https://linerfm.xyz/" style="color:#e0e5e0;text-decoration:underline;">linerfm.xyz</a></p>
+</td></tr></table></td></tr></table></body></html>`;
+  return {
+    subject: c.subject, html,
+    text: c.intro + "\n" + confirmUrl + "\n\n" + c.expiry + "\n" + unsubscribeUrl + "\n\n" + c.privacy + "\n" + PRIVACY + "\n\nLinerFM",
+    attachments: [{ filename: "linerfm-logo.png", content_type: "image/png", content_id: "linerfm-logo", content: NEWSLETTER_LOGO }],
+    headers: { "List-Unsubscribe": "<" + oneClick + ">", "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
+  };
 }
 
 const signup = async (req: Request, env: NewsletterEnv, now: number, fetchImpl: typeof fetch, linkOrigin: string): Promise<Response> => {
@@ -120,19 +156,12 @@ const signup = async (req: Request, env: NewsletterEnv, now: number, fetchImpl: 
     await env.DB.prepare("DELETE FROM newsletter_signups WHERE confirm_hash = ? AND confirmed_ts IS NULL").bind(confirmHash).run();
     return reply(429, origin);
   }
-  const c = strings[l];
-  const confirmUrl = linkOrigin + "/newsletter/confirm?token=" + confirmation + "&lang=" + l;
-  const unsubscribeUrl = linkOrigin + "/newsletter/unsubscribe?token=" + unsubscribe + "&lang=" + l;
   let sent = false;
   try {
     const res = await fetchImpl("https://api.resend.com/emails", {
       method: "POST", signal: AbortSignal.timeout(10000),
       headers: { Authorization: "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from: FROM, to: [email], reply_to: "hello@linerfm.xyz", subject: c.subject,
-        text: c.intro + "\n" + confirmUrl + "\n\n" + c.expiry + "\n" + unsubscribeUrl + "\n\n" + c.privacy + "\n" + PRIVACY + "\n\nLinerFM",
-        headers: { "List-Unsubscribe": "<" + unsubscribeUrl + ">", "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
-      }),
+      body: JSON.stringify({ from: FROM, to: [email], reply_to: "hello@linerfm.xyz", ...newsletterMail(l, confirmation, unsubscribe, linkOrigin) }),
     });
     sent = res.ok;
   } catch { /* No address, token, or provider error body in logs. */ }
@@ -172,7 +201,6 @@ async function action(req: Request, env: NewsletterEnv, now: number, url: URL, s
     await env.DB.prepare("DELETE FROM newsletter_signups WHERE unsubscribe_token = ?").bind(t).run();
     return page(l, title, "<p>" + escape(c.unsubDone) + "</p>");
   }
-  if (env.NEWSLETTER_ENABLED !== "1") return page(l, title, "<p>" + escape(c.unavailable) + "</p>", 503);
   const updated = await env.DB.prepare(
     `UPDATE newsletter_signups SET confirmed_ts = ?, confirm_hash = NULL, expires_ts = NULL
      WHERE confirm_hash = ? AND confirmed_ts IS NULL AND expires_ts > ? RETURNING confirmed_ts`
@@ -180,18 +208,27 @@ async function action(req: Request, env: NewsletterEnv, now: number, url: URL, s
   return page(l, title, "<p>" + escape(updated ? c.done : c.invalid) + "</p>", updated ? 200 : 400);
 }
 
+function actionCors(req: Request, response: Response): Response {
+  const origin = req.headers.get("Origin") ?? "";
+  if (req.method !== "POST" || !WEBSITE_ORIGINS.has(origin)) return response;
+  const h = new Headers(response.headers);
+  h.set("Access-Control-Allow-Origin", origin);
+  h.set("Vary", "Origin");
+  return new Response(response.body, { status: response.status, headers: h });
+}
+
 export async function handleNewsletter(req: Request, env: NewsletterEnv, now: number, fetchImpl: typeof fetch = fetch, linkOrigin = NEWSLETTER_ORIGIN): Promise<Response> {
   const url = new URL(req.url);
   try {
     if (url.pathname === "/newsletter" && req.method === "POST") return await signup(req, env, now, fetchImpl, linkOrigin);
-    if (url.pathname === "/newsletter/confirm") return await action(req, env, now, url, true);
-    if (url.pathname === "/newsletter/unsubscribe") return await action(req, env, now, url, false);
+    if (url.pathname === "/newsletter/confirm") return actionCors(req, await action(req, env, now, url, true));
+    if (url.pathname === "/newsletter/unsubscribe") return actionCors(req, await action(req, env, now, url, false));
     return new Response(null, { status: 404, headers });
   } catch {
     // Includes missing migration or unavailable D1, without leaking PII in logs or responses.
     if (url.pathname === "/newsletter") return reply(503, WEBSITE_ORIGINS.has(req.headers.get("Origin") ?? "") ? req.headers.get("Origin")! : "https://linerfm.xyz");
     const l = locale(url.searchParams.get("lang")) ?? "en", c = strings[l];
-    return page(l, url.pathname.endsWith("/confirm") ? c.confirmTitle : c.unsubTitle, "<p>" + escape(c.unavailable) + "</p>", 503);
+    return actionCors(req, page(l, url.pathname.endsWith("/confirm") ? c.confirmTitle : c.unsubTitle, "<p>" + escape(c.unavailable) + "</p>", 503));
   }
 }
 

@@ -6,7 +6,7 @@ const schema = readFileSync(new URL("../../stats/migrations/0007_newsletter_sign
 
 async function mock(page: Page, providerStatus = 200) {
   const db = await sqliteD1(schema);
-  const sent: { text: string; to: string[] }[] = [], posts: unknown[] = [];
+  const sent: { text: string; to: string[] }[] = [], posts: unknown[] = [], actions: { path: string; method: string; hasQuery: boolean }[] = [];
   const env = {
     DB: db.d1, RESEND_API_KEY: "synthetic-only", NEWSLETTER_ENABLED: "1",
     LEAD_LIMIT: { limit: async () => ({ success: true }) },
@@ -24,6 +24,7 @@ async function mock(page: Page, providerStatus = 200) {
       const headers = new Headers(incoming.headers()); headers.set("Origin", "https://linerfm.xyz"); headers.set("CF-Connecting-IP", "203.0.113.1");
       const data = incoming.postData();
       if (url.pathname === "/newsletter" && data) posts.push(JSON.parse(data));
+      if (url.pathname !== "/newsletter") actions.push({ path: url.pathname, method: incoming.method(), hasQuery: !!url.search });
       const response = await handleNewsletter(new Request(incoming.url(), {
         method: incoming.method(), headers, ...(data !== null ? { body: data } : {}),
       }), env, Date.UTC(2026, 11, 28, 12), fetchImpl);
@@ -35,9 +36,9 @@ async function mock(page: Page, providerStatus = 200) {
     if (url.hostname === "api.github.com") return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ tag_name: "v2.3.1", assets: [] }) });
     return r.abort();
   });
-  return { db, sent, posts };
+  return { db, sent, posts, actions };
 }
-const link = (text: string, type: string) => text.split("\n").find(t => t.includes("/newsletter/" + type + "?"))!;
+const link = (text: string, type: string) => text.split("\n").find(t => t.includes("/newsletter/" + type + "/#"))!;
 test("mobile: explicit consent, actual handler confirmation and unsubscribe, no real mail", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   const s = await mock(page);
@@ -56,16 +57,26 @@ test("mobile: explicit consent, actual handler confirmation and unsubscribe, no 
   expect(s.posts).toEqual([{ email: "synthetic@example.test", locale: "it", consent: true, version: NEWSLETTER_VERSION }]);
   expect(s.sent).toHaveLength(1);
   expect(s.db.all("SELECT confirmed_ts FROM newsletter_signups")).toEqual([{ confirmed_ts: null }]);
-  await page.goto(link(s.sent[0].text, "confirm"));
+  const confirm = new URL(link(s.sent[0].text, "confirm"));
+  expect(confirm.origin).toBe("https://linerfm.xyz");
+  expect(confirm.search).toBe("");
+  await page.goto(confirm.pathname + confirm.hash);
+  await expect(page).toHaveURL(/\/newsletter\/confirm\/$/);
+  expect(s.actions).toHaveLength(0);
   expect(s.db.all("SELECT confirmed_ts FROM newsletter_signups")).toEqual([{ confirmed_ts: null }]);
   await page.getByRole("button", { name: "Conferma iscrizione" }).click();
   await expect(page.getByText("Iscrizione completata.", { exact: false })).toBeVisible();
   expect(s.db.all("SELECT confirmed_ts FROM newsletter_signups")[0].confirmed_ts).not.toBeNull();
-  await page.goto(link(s.sent[0].text, "unsubscribe"));
+  const unsubscribe = new URL(link(s.sent[0].text, "unsubscribe"));
+  expect(unsubscribe.origin).toBe("https://linerfm.xyz");
+  await page.goto(unsubscribe.pathname + unsubscribe.hash);
+  await expect(page).toHaveURL(/\/newsletter\/unsubscribe\/$/);
+  expect(s.actions).toHaveLength(1);
   expect(s.db.all("SELECT confirmed_ts FROM newsletter_signups")).toHaveLength(1);
   await page.getByRole("button", { name: "Disiscriviti", exact: true }).click();
   await expect(page.getByText("Iscrizione annullata.", { exact: false })).toBeVisible();
   expect(s.db.all("SELECT confirmed_ts FROM newsletter_signups")).toHaveLength(0);
+  expect(s.actions).toEqual([{path:"/newsletter/confirm",method:"POST",hasQuery:false},{path:"/newsletter/unsubscribe",method:"POST",hasQuery:false}]);
 });
 test("provider failure keeps the form and does not claim signup succeeded", async ({ page }) => {
   const s = await mock(page, 500);
