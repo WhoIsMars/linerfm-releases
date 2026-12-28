@@ -25,6 +25,15 @@ for(const width of [320,390,414]) {
       const buyBox=(await page.locator("#top a.purchase-cta").boundingBox())!;
       expect(buyBox.y).toBeLessThan(width*2.7); // immediately after video & compact copy; sticky Buy is always accessible.
 
+      const heroDownload=page.locator("#top .hero-cta a.phone-only");
+      const alignment=await heroDownload.evaluate(e=>{ const cs=getComputedStyle(e); return [cs.display,cs.alignItems,cs.justifyContent,cs.textAlign]; });
+      expect(alignment).toEqual(["flex","center","center","center"]); // flex items are blockified by the browser
+      const centerDelta=await heroDownload.evaluate(e=>{ const r=document.createRange(); r.selectNodeContents(e); const a=r.getBoundingClientRect(), b=e.getBoundingClientRect(); return [Math.abs(a.x+a.width/2-b.x-b.width/2),Math.abs(a.y+a.height/2-b.y-b.height/2)]; });
+      expect(centerDelta[0]).toBeLessThan(2);
+      expect(centerDelta[1]).toBeLessThan(2);
+      const navBuy=page.locator("header a.nav-purchase");
+      const inlinePadding=await navBuy.evaluate(e=>parseFloat(getComputedStyle(e).paddingInlineStart));
+      expect(inlinePadding).toBeGreaterThan(width>=380?12:9);
       const dl=page.locator(".nav-download");
       expect((await dl.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       expect((await dl.boundingBox())!.x+(await dl.boundingBox())!.width).toBeLessThanOrEqual(width);
@@ -36,7 +45,7 @@ for(const width of [320,390,414]) {
       expect((await menu.boundingBox())!.x+(await menu.boundingBox())!.width).toBeLessThanOrEqual(width);
       expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
       await page.locator("[data-language-switcher] summary").click();
-      if(loc==="") await page.screenshot({path:"/tmp/linerfm-large-mobile-"+width+".png",animations:"disabled"});
+      if(loc==="") await page.screenshot({path:"/tmp/linerfm-mobile-cta-"+width+".png",animations:"disabled"});
     }
     await ctx.close();
   });
