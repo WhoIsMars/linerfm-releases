@@ -6,6 +6,7 @@
 // lette il giorno scritto in `compare.checked`. Mai dire che un altro "non ha" qualcosa:
 // solo che la sua pagina non lo dice.
 import BaseLayout from "../layouts/BaseLayout.astro";
+import DownloadButton from "./DownloadButton.tsx";
 import Nav from "./Nav.astro";
 import AmbientVideo from "./AmbientVideo.astro";
 import Footer from "./Footer.astro";
@@ -20,6 +21,7 @@ interface Compare {
   sources: { t: string; url: string }[];
 }
 interface Props {
+  directDownload?: boolean;
   title: string;
   description: string;
   eyebrow: string;
@@ -32,7 +34,7 @@ interface Props {
   compare?: Compare;
   faq: { q: string; a: string }[];
 }
-const { windowsGuide, title, description, eyebrow, h1, lead, clip, featuresTitle, features, compare, faq } = Astro.props;
+const { directDownload = false, windowsGuide, title, description, eyebrow, h1, lead, clip, featuresTitle, features, compare, faq } = Astro.props;
 const base = (import.meta.env.BASE_URL as string).replace(/\/?$/, "/");
 const faqLd = JSON.stringify({
   "@context": "https://schema.org",
@@ -49,8 +51,9 @@ const faqLd = JSON.stringify({
         <p class="text-sm text-fg-3">{eyebrow}</p>
         <h1 class="mt-2 text-4xl md:text-5xl font-semibold tracking-[-0.03em] text-balance">{h1}</h1>
         <p class="mt-5 text-lg text-fg-2 text-pretty">{lead}</p>
-        <div class="mt-8 flex flex-wrap gap-3">
-          <a href={`${base}#download`} class="btn-primary font-semibold px-6 py-3 rounded-control">Download</a>
+        <div class="mt-8 flex flex-wrap items-start gap-3">
+          {directDownload && <div class="desktop-only"><DownloadButton compact client:load /></div>}
+          <a href={`${base}#download`} class:list={["btn-primary font-semibold px-6 py-3 rounded-control", { "phone-only": directDownload }]}>Download</a>
           <a href={CHECKOUT_URL} class="lemonsqueezy-button btn-ghost font-semibold px-6 py-3 rounded-control">Buy · €13.49</a>
         </div>
         <p class="mt-4 text-sm text-fg-2">Try it for 3 minutes with your own song before you buy.</p>
