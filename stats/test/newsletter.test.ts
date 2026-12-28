@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanupNewsletter, DAILY_MAX, handleNewsletter, NEWSLETTER_ORIGIN, NEWSLETTER_VERSION } from "../src/newsletter";
+import { cleanupNewsletter, DAILY_MAX, handleNewsletter, NEWSLETTER_ORIGIN, NEWSLETTER_VERSION, newsletterMail } from "../src/newsletter";
 import schema from "../migrations/0007_newsletter_signups.sql?raw";
 import { sqliteD1 } from "./sqlite-d1";
 const now = Date.UTC(2026, 11, 28, 12);
@@ -164,3 +164,31 @@ describe("newsletter separate opt-in", () => {
   });
 });
 
+
+describe("newsletter email theme preferences", () => {
+  const rgb = (hex: string) => [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
+  const invert = (hex: string) => "#" + rgb(hex).map(v => (255-v).toString(16).padStart(2,"0")).join("");
+  const luminance = (hex: string) => rgb(hex).map(v => {
+    const x = v/255;
+    return x <= .04045 ? x/12.92 : ((x+.055)/1.055)**2.4;
+  }).reduce((a,v,i) => a+v*[.2126,.7152,.0722][i],0);
+  const contrast = (fg: string, bg: string) => (Math.max(luminance(fg),luminance(bg))+.05)/(Math.min(luminance(fg),luminance(bg))+.05);
+  it("uses a readable light inline fallback and a dark media enhancement, not forced dark hacks", () => {
+    const m = newsletterMail("en","a".repeat(64),"b".repeat(64));
+    expect(m.html).toContain('name="color-scheme" content="light dark"');
+    expect(m.html).toContain("@media (prefers-color-scheme: dark)");
+    expect(m.html).toContain("max-width:560px;background:#ffffff");
+    expect(m.html).toContain(".lf-card{background-color:#141514!important");
+    expect(m.html).not.toContain("mix-blend-mode");
+    expect(m.html).toContain('src="cid:linerfm-logo"');
+    expect(m.html).not.toMatch(/<img[^>]+src="https:/);
+    // AA contrast in both authored themes and in a conservative mathematical full-inversion
+    // approximation. Gmail's own transformation is not identical to this calculation.
+    const pairs = [["#171b18","#ffffff"],["#47534b","#ffffff"],["#526158","#ffffff"],["#137b3b","#ffffff"],["#25342a","#ffffff"],
+      ["#ffffff","#137b3b"],["#f5f6f5","#141514"],["#d0d4d0","#141514"],["#a6afa6","#141514"],["#52e67c","#141514"],["#e0e5e0","#141514"],["#07160b","#42dc75"]];
+    for (const [fg,bg] of pairs) {
+      expect(contrast(fg,bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(invert(fg),invert(bg))).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
