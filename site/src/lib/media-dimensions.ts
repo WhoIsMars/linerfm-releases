@@ -30,7 +30,8 @@ const SIZES: Record<string, MediaSize> = {
   "video/clip-screensaver.mp4": { width: 1200, height: 900 },
   "video/clip-search.mp4": { width: 1200, height: 900 },
   "video/clip-live-desktop.mp4": { width: 960, height: 960 },
-  "video/clip-windows.mp4": { width: 1020, height: 1138 },
+  // Desktop intero registrato su un PC Windows con la 2.3.1 (28/12/2026), senza la barra di Windows.
+  "video/clip-windows.mp4": { width: 1280, height: 684 },
   "screenshots/gatekeeper-1.png": { width: 1320, height: 800 },
   "screenshots/gatekeeper-2.png": { width: 586, height: 572 },
   "screenshots/gatekeeper-3.png": { width: 584, height: 702 },
