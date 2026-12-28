@@ -38,7 +38,7 @@ test("every future update is included in all storefronts and the license", async
   await page.route("https://**/*",route=>route.abort());
   for(const [locale, text] of Object.entries({"":"Every future update included","it/":"Tutti gli aggiornamenti futuri inclusi","fr/":"Toutes les futures mises à jour incluses","es/":"Todas las actualizaciones futuras incluidas","de/":"Alle zukünftigen Updates inklusive"})) {
     await page.goto("/"+locale);
-    for(const id of ["#top","#pricing","#faq"]) await expect(page.locator(id)).toContainText(text);
+    for(const id of ["#pricing","#faq"]) await expect(page.locator(id)).toContainText(text);
     await expect(page.locator("body")).not.toContainText("2.x");
   }
   await page.goto("/eula/");

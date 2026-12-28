@@ -13,9 +13,19 @@ test("no page promises free days, and the meta description says the price", asyn
     const text = await page.locator("body").innerText();
     expect(text, path).not.toMatch(/up to 7 days|days free|free for \d|try free|download free/i);
     expect(text, path).not.toMatch(/with (your )?Discord account/i);
-    expect(text, path).toMatch(/10 ?€ once/);
+    expect(text, path).toMatch(/€13\.49(,)? (once|one-time)/);
     const desc = await page.locator('meta[name="description"]').getAttribute("content");
     expect(desc ?? "", path).not.toMatch(/free trial|days free|up to 7/i);
+  }
+});
+
+// Dalla 2.3.0 la demo c'e': nessuna pagina deve piu' dire che si compra senza vedere niente.
+test("every search page offers the demo and none says to buy first", async ({ page }) => {
+  for (const path of ["/lyrics/", "/live-wallpaper/", "/screensaver/", "/now-playing-widget/", "/notch/", "/aesthetic-desktop-setup/", "/vs/ibaila/", "/vs/rainmeter/"]) {
+    await page.goto(path);
+    const text = await page.locator("body").innerText();
+    expect(text, path).toContain("Try it for 3 minutes with your own song before you buy.");
+    expect(text, path).not.toContain("There is no free trial");
   }
 });
 

@@ -33,9 +33,9 @@ for (const [label, viewport] of [["1440x900", { width: 1440, height: 900 }], ["3
       for (const s of list) expect(s.height, s.id).toBeGreaterThanOrEqual(viewport.height * 0.5);
     });
 
-    test("the hero says no account and the price in one line", async ({ page }) => {
+    test("the hero offers the demo, with no account", async ({ page }) => {
       await page.goto("/");
-      await expect(page.locator("#top").getByText("No account. €13.49 once, no subscription.")).toBeVisible();
+      await expect(page.locator("#top").getByText("Try it for 3 minutes with your own song. No account, no subscription.")).toBeVisible();
     });
 
     test("nothing is wider than the screen", async ({ page }) => {
@@ -141,12 +141,13 @@ test.describe("at 1440x900", () => {
     await expect(page.locator('#faq details[data-faq="power"] p')).toContainText("I have no battery numbers to quote");
   });
 
-  // Dal 19/11/2026 niente prova per i computer nuovi (1.7.2): la FAQ lo dice.
-  test("the FAQ says there is no free trial", async ({ page }) => {
+  // Dalla 2.3.0 (27/12/2026) c'e' la demo di 3 minuti (src-tauri/src/taste.rs), non una prova a giorni.
+  test("the FAQ offers the demo and says there is no longer trial", async ({ page }) => {
     await page.goto("/");
     const a = page.locator('#faq details[data-faq="trial"] p');
-    await expect(a).toContainText("No. LinerFM is €13.49 once");
-    await expect(a).toContainText("TikTok and Instagram");
+    await expect(a).toContainText("There is a 3-minute demo");
+    await expect(a).toContainText("once per computer");
+    await expect(a).toContainText("There is no free trial beyond that. LinerFM is €13.49 once");
     await expect(page.locator("#download")).not.toContainText("Discord opens in your browser");
   });
 
