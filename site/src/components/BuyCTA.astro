@@ -1,0 +1,16 @@
+---
+import { CHECKOUT_URL } from "../config/links";
+import { messages, type Locale } from "../i18n";
+interface Props { locale?: Locale; class?: string }
+const { locale = "en", class: extraClass = "" } = Astro.props;
+const copy = messages(locale);
+const [buyName, buyPrice] = copy.pricing.buy.split(" · ");
+---
+<a href={CHECKOUT_URL} class:list={["lemonsqueezy-button btn-primary purchase-cta inline-flex flex-col items-center justify-center rounded-full font-semibold px-5 py-3.5 text-center", extraClass]} aria-label={`${copy.nav.buy}, ${copy.hero.oneTime}`}>
+  <span>{buyName}</span>
+  <span class="purchase-price font-semibold text-xs mt-1 whitespace-nowrap">{buyPrice} <span aria-hidden="true">·</span> {copy.hero.oneTime}</span>
+</a>
+<style>
+  .purchase-cta { min-height:64px; line-height:1.15; }
+  .purchase-price { letter-spacing:.015em; }
+</style>

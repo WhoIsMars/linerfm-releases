@@ -7,7 +7,8 @@ import Nav from "./Nav.astro";
 import AmbientVideo from "./AmbientVideo.astro";
 import DownloadButton from "./DownloadButton.tsx";
 import Footer from "./Footer.astro";
-import { CHECKOUT_URL } from "../config/links";
+import BuyCTA from "./BuyCTA.astro";
+import LicenseValue from "./LicenseValue.astro";
 import { localizedPath, messages, type Locale } from "../i18n";
 
 interface Props { locale: Locale }
@@ -40,14 +41,20 @@ const faqLd = JSON.stringify({
         <p class="text-sm text-fg-3">{copy.footer.windows}</p>
         <h1 class="mt-2 text-4xl md:text-5xl font-semibold tracking-[-0.03em]">{copy.windows.heading}</h1>
         <p class="mt-5 text-lg text-fg-2">{copy.windows.lead}</p>
-        <div class="mt-8">
+        <div class="mt-6 flex flex-col items-start gap-2">
+          <BuyCTA locale={locale} />
+          <p class="text-sm font-semibold">{copy.hero.fullLicense} {copy.pricing.perkUpdates}</p>
+          <p class="text-sm text-fg-2">{copy.pricing.subscription}</p>
+        </div>
+        <div class="mt-4">
           <DownloadButton labels={{
             ...copy.installer,
             keyTitle: copy.windows.demoTitle,
             keyText: [copy.windows.play, copy.windows.start, copy.windows.demoA].join(" "),
-          }} downloadLabel={copy.nav.download} client:load preferWindows />
+          }} downloadLabel={copy.nav.download} client:load preferWindows secondary />
         </div>
-        <p class="mt-3 text-xs text-fg-3">{copy.windows.offer} <a href={CHECKOUT_URL} class="lemonsqueezy-button underline hover:text-fg">{copy.windows.buy}</a>.</p>
+        <p class="mt-3 text-sm text-fg-2">{copy.windows.offer} {copy.hero.offer}</p>
+        <LicenseValue locale={locale} compact />
       </div>
       <div class="panel p-2">
         <AmbientVideo

@@ -101,23 +101,22 @@ test("vs ibaila says iBaila also has words for songs with no lyrics, in beta", a
 test.describe("after the iBaila comparison (1280 px)", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test("the hero's filled button downloads, and Buy stays next to it", async ({ page }) => {
-    // 24/12: con Buy pieno (dal 16/12) i download sono scesi dal 43% al 24% delle visite.
+  test("the hero's primary action buys, and the direct download stays next to it", async ({ page }) => {
     await page.goto("/");
-    const filled = page.locator("#top .btn-primary").filter({ visible: true });
-    await expect(filled).toHaveCount(1);
-    await expect(filled).toContainText(/LinerFM|Download/);
-    await expect(filled).not.toContainText(/Buy/);
-    await expect(filled).not.toHaveClass(/lemonsqueezy-button/);
-    const buy = page.locator("#top a.lemonsqueezy-button:visible");
-    await expect(buy).toHaveCount(1);
+    const buy = page.locator("#top a.purchase-cta:visible");
+    await expect(buy).toHaveClass(/btn-primary/);
+    await expect(buy).toContainText("ONE-TIME PAYMENT");
     await expect(buy).toHaveAttribute("href", /^https:\/\/linerfm-license\.piccoletto\.workers\.dev\/buy/);
-    // 24/12: Download era rimasto grigio per una regola del 16/12, e lontano da Buy per la riga "Also for".
-    await expect(filled).toHaveCSS("background-color", "rgb(29, 185, 84)");
-    const d = (await filled.boundingBox())!, b = (await buy.boundingBox())!;
+    const download = page.locator("#top .hero-dl a.btn-ghost:visible").first();
+    await expect(download).toBeVisible();
+    await expect(download).toContainText(/LinerFM|Download/);
+    await expect(download).not.toHaveClass(/lemonsqueezy-button/);
+    await expect(buy).toHaveCSS("background-color", "rgb(29, 185, 84)");
+    const d = (await download.boundingBox())!, b = (await buy.boundingBox())!;
     expect(Math.abs(d.y - b.y)).toBeLessThanOrEqual(1);
     expect(Math.abs(d.height - b.height)).toBeLessThanOrEqual(1);
-    expect(b.x - (d.x + d.width)).toBeLessThanOrEqual(16);
+    expect(d.x - (b.x + b.width)).toBeGreaterThanOrEqual(0);
+    expect(d.x - (b.x + b.width)).toBeLessThanOrEqual(16);
   });
 
   test("Works with names the four sources and both systems", async ({ page }) => {
