@@ -43,7 +43,7 @@ const copy = {
       <div class="newsletter-icon" aria-hidden="true">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>
       </div>
-      <div>
+      <div class="newsletter-copy">
         <h2 id="newsletter-title">{copy.title}</h2>
         <p>{copy.description}</p>
       </div>
@@ -52,17 +52,13 @@ const copy = {
       data-endpoint={NEWSLETTER_URL} data-locale={locale} data-version="2026-12-28-v1"
       data-sending={copy.sending} data-sent={copy.sent} data-error={copy.error} data-limited={copy.limited}>
       <label for="newsletter-email" class="newsletter-label">{copy.email}</label>
-      <div class="newsletter-input-row">
-        <input id="newsletter-email" name="email" type="email" autocomplete="email" maxlength="254" required placeholder={copy.example} />
-        <button type="submit" class="newsletter-submit" disabled>{copy.button}</button>
-      </div>
-      <div class="newsletter-permissions">
-        <label class="newsletter-consent">
-          <input type="checkbox" name="consent" required />
-          <span>{copy.consent}</span>
-        </label>
-        <a href={base + "privacy/#newsletter"} class="newsletter-privacy">{copy.privacy}{locale !== "en" && " (EN)"}</a>
-      </div>
+      <input id="newsletter-email" name="email" type="email" autocomplete="email" maxlength="254" required placeholder={copy.example} />
+      <label class="newsletter-consent">
+        <input type="checkbox" name="consent" required />
+        <span>{copy.consent}</span>
+      </label>
+      <button type="submit" class="newsletter-submit btn-ghost" disabled>{copy.button}</button>
+      <a href={base + "privacy/#newsletter"} class="newsletter-privacy">{copy.privacy}{locale !== "en" && " (EN)"}</a>
       <p data-newsletter-status role="status" aria-live="polite" class="newsletter-status" hidden></p>
       <p data-newsletter-error role="alert" class="newsletter-error" hidden></p>
       <noscript><p class="newsletter-status">{copy.noJs}</p></noscript>
@@ -72,46 +68,65 @@ const copy = {
 <style>
   .newsletter-section { width:min(100%,1100px); margin-inline:auto; padding:2rem clamp(1rem,3vw,1.5rem); scroll-margin-top:5rem; }
   .newsletter-box { display:grid; grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr); align-items:center; gap:clamp(1.5rem,4vw,3rem); padding:clamp(1.3rem,3vw,2rem); background:#101010; border:1px solid #ffffff24; border-radius:1.25rem; }
-  .newsletter-intro { display:flex; align-items:flex-start; gap:.9rem; min-width:0; }
-  .newsletter-icon { display:grid; place-items:center; width:40px; height:40px; flex:none; color:#dfdfdf; background:#1b1b1b; border:1px solid #ffffff23; border-radius:.8rem; }
+  .newsletter-intro { --icon-size:112px; display:grid; grid-template-columns:var(--icon-size) minmax(0,1fr); align-items:center; gap:1rem; min-width:0; }
+  .newsletter-copy { display:flex; flex-direction:column; justify-content:center; }
+  .newsletter-icon { display:grid; place-items:center; width:var(--icon-size); height:var(--icon-size); color:#dfdfdf; background:#1b1b1b; border:1px solid #ffffff23; border-radius:1rem; }
+  .newsletter-icon svg { width:48%; height:48%; }
   .newsletter-intro h2 { font-size:clamp(1.45rem,2.4vw,1.85rem); font-weight:690; letter-spacing:-.03em; line-height:1.18; color:var(--color-fg); text-wrap:balance; margin:0; }
   .newsletter-intro p { margin:.6rem 0 0; color:var(--color-fg-2); font-size:.875rem; line-height:1.55; }
-  .newsletter-form { min-width:0; display:grid; gap:.5rem; }
-  .newsletter-label { font-size:.8rem; font-weight:600; color:var(--color-fg); }
-  .newsletter-input-row { display:flex; align-items:stretch; gap:.5rem; min-width:0; }
-  input[type=email] { flex:1 1 0; width:0; min-width:0; min-height:46px; padding:.7rem .85rem; border:1px solid #ffffff3d; border-radius:.7rem; background:#080808; color:var(--color-fg); font:inherit; font-size:1rem; }
+  .newsletter-form { min-width:0; display:grid; grid-template-columns:minmax(0,1fr) minmax(7.5rem, max-content); column-gap:.65rem; row-gap:.55rem; align-items:start; }
+  .newsletter-label { grid-column:1/-1; font-size:.8rem; font-weight:600; color:var(--color-fg); }
+  input[type=email] { grid-column:1; grid-row:2; align-self:stretch; width:100%; min-width:0; min-height:46px; padding:.7rem .85rem; border:2px solid #515151; border-radius:.7rem; background:#080808; color:var(--color-fg); font:inherit; font-size:1rem; }
   input[type=email]::placeholder { color:#9b9b9b; opacity:1; }
-  .newsletter-submit { flex:none; min-height:46px; padding:.65rem 1rem; border-radius:.7rem; font-size:.9rem; font-weight:650; color:#161616; background:#f2f2f2; border:1px solid #f2f2f2; cursor:pointer; transition:background .18s ease; }
-  .newsletter-submit:hover { background:#fff; }
-  .newsletter-permissions { display:flex; flex-wrap:wrap; align-items:flex-start; gap:.25rem .8rem; }
-  .newsletter-consent { display:flex; gap:.55rem; align-items:flex-start; cursor:pointer; font-size:.77rem; line-height:1.5; color:var(--color-fg-2); padding-block:.35rem .15rem; }
+  input[type=email]:focus { outline:none; box-shadow:none; border-color:var(--color-mint-300); }
+  .newsletter-submit { grid-column:2; grid-row:2; align-self:stretch; width:100%; min-height:46px; padding:.7rem 1rem; border-radius:999px; font-size:.9rem; font-weight:650; cursor:pointer; }
+  .newsletter-consent { grid-column:1; grid-row:3; display:flex; gap:.5rem; align-items:flex-start; cursor:pointer; font-size:.77rem; line-height:1.5; color:var(--color-fg-2); padding-block:.2rem .15rem; min-width:0; }
   .newsletter-consent input { accent-color:var(--color-green-500); height:18px; width:18px; flex:none; margin:0; }
-  .newsletter-privacy { align-self:center; font-size:.75rem; color:var(--color-fg-2); text-decoration:underline; text-underline-offset:3px; margin-left:calc(18px + .55rem); }
+  .newsletter-privacy { grid-column:2; grid-row:3; justify-self:center; text-align:center; font-size:.75rem; line-height:1.4; max-width:9rem; color:var(--color-fg-2); padding-top:.2rem; text-decoration:underline; text-underline-offset:3px; }
   .newsletter-privacy:hover { color:var(--color-fg); }
-  .newsletter-status,.newsletter-error { font-size:.8rem; line-height:1.45; color:var(--color-fg-2); margin:0; }
+  .newsletter-status,.newsletter-error { grid-column:1/-1; font-size:.8rem; line-height:1.45; color:var(--color-fg-2); margin:0; }
   .newsletter-error { color:#ffb4a9; }
-  input:focus-visible, button:focus-visible, a:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
+  input[type=checkbox]:focus-visible, button:focus-visible, a:focus-visible { outline:2px solid var(--color-mint-300); outline-offset:3px; }
   button:disabled { opacity:.55; cursor:not-allowed; }
-  @media(max-width:767px) {
+  @media(max-width:999px) {
     .newsletter-section { padding-block:1.5rem; }
     .newsletter-box { grid-template-columns:1fr; gap:1.25rem; padding:1.25rem; }
-    .newsletter-intro { gap:.7rem; }
-    .newsletter-icon { width:36px; height:36px; border-radius:.7rem; }
+    .newsletter-intro { --icon-size:64px; gap:.8rem; }
+    .newsletter-icon { border-radius:.85rem; }
     .newsletter-intro h2 { font-size:1.5rem; }
   }
   @media(max-width:390px) {
     .newsletter-box { padding:1rem; }
     .newsletter-intro p { font-size:.82rem; }
+    .newsletter-form { grid-template-columns:minmax(0,1fr) minmax(5.5rem,max-content); column-gap:.5rem; }
     .newsletter-submit { padding-inline:.7rem; font-size:.85rem; }
+    .newsletter-privacy { max-width:6.25rem; }
     input[type=email] { padding-inline:.65rem; }
   }
   @media(max-width:350px) {
-    .newsletter-input-row { flex-direction:column; }
-    input[type=email] { flex:auto; width:100%; }
-    .newsletter-submit { width:100%; }
+    .newsletter-intro { --icon-size:52px; gap:.65rem; }
+    .newsletter-form { grid-template-columns:minmax(0,1fr); }
+    input[type=email],.newsletter-consent,.newsletter-submit,.newsletter-privacy { grid-column:1; grid-row:auto; width:100%; }
+    .newsletter-privacy { max-width:none; }
   }
 </style>
 <script>
+  // Desktop envelope matches the complete title+description block; on narrow
+  // screens it stays compact. Read size only when the content box changes,
+  // not in a scroll handler. The limit prevents excessive width on long copy.
+  const intro = document.querySelector<HTMLElement>(".newsletter-intro");
+  const introCopy = intro?.querySelector<HTMLElement>(".newsletter-copy");
+  if (intro && introCopy && "ResizeObserver" in window) {
+    const wide = matchMedia("(min-width:1000px)");
+    const sizeIcon = () => {
+      if (!wide.matches) { intro.style.removeProperty("--icon-size"); return; }
+      const height = Math.min(152, Math.max(80, Math.round(introCopy.getBoundingClientRect().height)));
+      if (intro.style.getPropertyValue("--icon-size") !== height + "px") intro.style.setProperty("--icon-size", height + "px");
+    };
+    new ResizeObserver(sizeIcon).observe(introCopy);
+    wide.addEventListener("change", sizeIcon);
+    sizeIcon();
+  }
   const form = document.querySelector<HTMLFormElement>("form[data-newsletter]");
   if (form) {
     const email = form.querySelector<HTMLInputElement>("input[name=email]")!;
