@@ -14,6 +14,7 @@ import Community from "./Community.astro";
 import Faq from "./Faq.astro";
 import Download from "./Download.astro";
 import Footer from "./Footer.astro";
+import Newsletter from "./Newsletter.astro";
 import { localizedFeatureScreens } from "../data/home";
 import { messages, type Locale } from "../i18n";
 
@@ -78,6 +79,7 @@ const families = Object.entries(labels).filter(([id]) => id !== "edge-light" && 
 
     <Faq locale={locale} />
     <Download locale={locale} />
+    <Newsletter locale={locale} />
   </main>
   <Footer locale={locale} />
 </BaseLayout>
