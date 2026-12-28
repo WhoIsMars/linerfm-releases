@@ -56,3 +56,12 @@ test("while GitHub is unreachable, Windows still gets the Store button", async (
   await page.goto("/");
   await expect(page.locator("#top").getByRole("link", { name: /Download for Windows/ })).toHaveAttribute("href", STORE);
 });
+
+test("Windows page explains the demo after opening the Store", async ({ page }) => {
+  await page.route(STORE, route => route.fulfill({ status: 200, body: "" }));
+  await page.goto("/windows/");
+  await page.locator("main").getByRole("link", { name: /Download · Windows/ }).click();
+  const hint = page.locator("main [role=status]");
+  await expect(hint).toContainText("See it with your song");
+  await expect(hint).toContainText("3-minute");
+});

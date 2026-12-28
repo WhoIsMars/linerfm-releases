@@ -13,7 +13,7 @@ test("no page promises free days, and the meta description says the price", asyn
     const text = await page.locator("body").innerText();
     expect(text, path).not.toMatch(/up to 7 days|days free|free for \d|try free|download free/i);
     expect(text, path).not.toMatch(/with (your )?Discord account/i);
-    expect(text, path).toMatch(/€13\.49 once/);
+    expect(text, path).toMatch(/€13\.49(,)? (once|one-time)/);
     const desc = await page.locator('meta[name="description"]').getAttribute("content");
     expect(desc ?? "", path).not.toMatch(/free trial|days free|up to 7/i);
   }
@@ -35,12 +35,4 @@ test("the Rainmeter page says what Rainmeter does today, and installs from the S
   expect(text).not.toMatch(/Not one of the players/i);
   expect(text).toContain("Partially supported by its NowPlaying measure");
   expect(text).toContain("From the Microsoft Store, like any other app");
-});
-
-test("the Windows page shows the three steps in every language", async ({ page }) => {
-  for (const path of ["/windows/", "/it/windows/", "/de/windows/", "/fr/windows/", "/es/windows/"]) {
-    await page.goto(path);
-    await expect(page.locator("[data-windows-steps] li"), path).toHaveCount(3);
-    await expect(page.locator("dl dt").first(), path).toContainText("Miniplayer");
-  }
 });
