@@ -75,7 +75,8 @@ const windows = localizedPath(import.meta.env.BASE_URL.replace(/\/?$/, "/"), loc
     [data-hero-copy] .t-lead { margin-top:.65rem; font-size:.96rem; line-height:1.45; }
     [data-hero-copy] [data-reveal][style="--i:4"] { margin-top:.95rem; }
     .hero-cta { gap:.55rem; }
-    .hero-cta .phone-only { padding:.8rem 1rem; border:1px solid #777; color:#fff; }
+    .hero-cta .phone-only { display:inline-flex; align-items:center; justify-content:center; text-align:center; padding:.8rem 1rem; border:1px solid #777; color:#fff; }
   }
 
+  :global(:root.ua-mobile) .hero-cta .phone-only { display:inline-flex; align-items:center; justify-content:center; text-align:center; }
 </style>

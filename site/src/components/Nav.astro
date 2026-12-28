@@ -44,12 +44,12 @@ const home = localizedPath(base, locale);
     .nav-home { gap:.2rem; flex:none; }
     .nav-actions { gap:.15rem; min-width:0; }
     .nav-discord { display:flex; color:#eee; justify-content:center; width:44px; height:44px; flex:none; }
-    .nav-purchase { font-size:.72rem; min-height:44px; display:flex; align-items:center; padding-inline:.5rem; }
+    .nav-purchase { font-size:.72rem; min-height:44px; display:flex; align-items:center; padding-inline:.82rem; justify-content:center; }
     .nav-download { border:1px solid #666; color:#fff; min-height:44px; min-width:44px; justify-content:center; padding:.4rem .5rem; font-size:.72rem; }
     .nav-actions :global([data-language-switcher] summary) { padding-inline:.15rem; min-width:36px; }
 
   }
   @media(min-width:380px) and (max-width:449px) { .nav-wordmark { display:inline; font-size:.8rem; } }
 
-  @media(max-width:379px) { .nav-download { padding:.35rem; } }
+  @media(max-width:379px) { .nav-purchase { padding-inline:.65rem; } .nav-download { padding:.35rem; } }
 </style>
