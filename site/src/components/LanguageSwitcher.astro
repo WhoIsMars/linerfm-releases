@@ -7,13 +7,13 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const label = messages(locale).nav.language;
 ---
 <details class="language-switcher relative text-sm text-fg-2" data-language-switcher>
-  <summary class="flex cursor-pointer items-center gap-1 list-none py-2 hover:text-fg" aria-label={`${label}: ${languages[locale]}`}>
+  <summary class="flex cursor-pointer items-center justify-center gap-1 list-none min-h-[44px] px-1 hover:text-fg" aria-label={`${label}: ${languages[locale]}`}>
     {locale.toUpperCase()}
     <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
       <path d="m4 6 4 4 4-4" />
     </svg>
   </summary>
-  <ul class="absolute right-0 top-full mt-2 min-w-32 rounded-control border border-control bg-panel-2 p-1 shadow-lg">
+  <ul class="language-menu absolute right-0 top-full mt-2 min-w-32 rounded-control p-1">
     {locales.map((code) => (
       <li>
         <a
@@ -30,6 +30,20 @@ const label = messages(locale).nav.language;
 
 <style>
   summary::-webkit-details-marker { display: none; }
+  .language-menu { background:#151515; color:#f6f6f6; border:1px solid #444; box-shadow:0 14px 36px #000b; z-index:100; }
+  .language-menu a { color:#eee; }
+  .language-menu a:hover,.language-menu a:focus-visible { background:#333; color:#fff; }
+  .language-menu a[aria-current="page"] { color:#7bf5a4; background:#262626; }
   a::after { display: none; }
   [aria-current="page"] { color: var(--color-fg); font-weight: 600; }
 </style>
+
+<script>
+  document.querySelectorAll<HTMLDetailsElement>("[data-language-switcher]").forEach(details => {
+    const trigger = details.querySelector("summary");
+    document.addEventListener("pointerdown", ev => { if (!details.contains(ev.target as Node)) details.open = false; });
+    details.addEventListener("keydown", ev => {
+      if (ev.key === "Escape" && details.open) { details.open = false; trigger?.focus(); }
+    });
+  });
+</script>

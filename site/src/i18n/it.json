@@ -7,6 +7,7 @@
     "skip": "Vai al contenuto principale",
     "main": "Navigazione principale",
     "home": "Pagina iniziale di LinerFM",
+    "backToTop": "Torna all’inizio",
     "language": "Lingua",
     "features": "Funzioni",
     "news": "Novità",
@@ -45,6 +46,8 @@
   },
   "value": {
     "title": "Tutto incluso in una licenza a vita",
+    "combinations": "1.000+ combinazioni desktop",
+    "mix": "Combina testi, animazioni ai bordi ed effetti ambientali. Un solo pagamento sblocca tutto.",
     "lyrics": "stili di testo",
     "widgets": "temi widget",
     "lights": "luci animate",

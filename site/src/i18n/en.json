@@ -7,6 +7,7 @@
     "skip": "Skip to main content",
     "main": "Main",
     "home": "LinerFM home",
+    "backToTop": "Back to top",
     "language": "Language",
     "features": "Features",
     "news": "What's new",
@@ -45,6 +46,8 @@
   },
   "value": {
     "title": "Everything in one lifetime license",
+    "combinations": "1,000+ desktop combinations",
+    "mix": "Mix lyrics, edge animations and ambient effects. One payment unlocks them all.",
     "lyrics": "lyric styles",
     "widgets": "widget themes",
     "lights": "edge animations",
