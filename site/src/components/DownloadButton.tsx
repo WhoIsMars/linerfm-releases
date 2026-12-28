@@ -44,8 +44,23 @@ export default function DownloadButton({ preferWindows = false, compact = false,
     </a>
   );
 
+  // Keep the Windows page usable while the release API is slow or unavailable.
+  if ((preferWindows && !dmgs) || (onWindows && failed)) {
+    return (
+      <div className="flex flex-col items-center gap-3">
+        {store}
+        <p className="text-xs text-fg-3">
+          {labels.noStore}{" "}
+          <a href={RELEASES_LATEST_URL} onClick={() => track("download", "github-page")} className="underline underline-offset-4 hover:text-fg">
+            {labels.fallback}
+          </a>
+        </p>
+        <InstallHint arch={clicked} labels={labels} />
+      </div>
+    );
+  }
+
   if (failed) {
-    if (onWindows) return store;
     return (
       <a href={RELEASES_LATEST_URL} onClick={() => track("download", "github-page")} className="btn-primary inline-flex items-center font-semibold px-7 py-3.5 rounded-control">
         {labels.fallback}

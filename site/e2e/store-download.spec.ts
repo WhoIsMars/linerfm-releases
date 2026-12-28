@@ -65,3 +65,25 @@ test("Windows page explains the demo after opening the Store", async ({ page }) 
   await expect(hint).toContainText("See it with your song");
   await expect(hint).toContainText("3-minute");
 });
+
+for (const [path, section] of [["/", "#top"], ["/windows/", "main"]] as const) {
+  test(`${path} keeps a secondary GitHub link when the release API fails`, async ({ page }) => {
+    await page.route("**/api.github.com/**", route => route.fulfill({ status: 503 }));
+    await page.goto(path);
+    const area = page.locator(section);
+    await expect(area.locator("a.btn-primary").first()).toHaveAttribute("href", STORE);
+    const fallback = area.getByRole("link", { name: "Download the latest release on GitHub" });
+    await expect(fallback).toHaveAttribute("href", "https://github.com/WhoIsMars/linerfm-releases/releases/latest");
+    await expect(area.locator('a[href$=".exe"]')).toHaveCount(0);
+    await expect(fallback).not.toHaveClass(/btn-primary/);
+  });
+}
+
+test("Mac retains its primary GitHub fallback on release API failure", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "userAgent", { value: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)" }));
+  await page.route("**/api.github.com/**", route => route.fulfill({ status: 503 }));
+  await page.goto("/");
+  const fallback = page.locator("#top").getByRole("link", { name: "Download the latest release on GitHub" });
+  await expect(fallback).toHaveClass(/btn-primary/);
+  await expect(fallback).toHaveAttribute("href", "https://github.com/WhoIsMars/linerfm-releases/releases/latest");
+});
