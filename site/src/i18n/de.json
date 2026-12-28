@@ -7,6 +7,7 @@
     "skip": "Zum Hauptinhalt springen",
     "main": "Hauptnavigation",
     "home": "LinerFM-Startseite",
+    "backToTop": "Nach oben",
     "language": "Sprache",
     "features": "Funktionen",
     "news": "Neuigkeiten",
@@ -45,6 +46,8 @@
   },
   "value": {
     "title": "Alles in einer lebenslangen Lizenz",
+    "combinations": "Über 1.000 Desktop-Kombinationen",
+    "mix": "Kombiniere Songtexte, Randanimationen und Umgebungseffekte. Eine Zahlung schaltet alles frei.",
     "lyrics": "Songtext-Stile",
     "widgets": "Widget-Designs",
     "lights": "Lichtanimationen",

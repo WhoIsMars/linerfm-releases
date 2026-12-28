@@ -26,7 +26,7 @@ const windows = localizedPath(import.meta.env.BASE_URL.replace(/\/?$/, "/"), loc
     <div class="hero-glow hero-glow--a"></div>
     <div class="hero-glow hero-glow--b"></div>
   </div>
-  <div class="relative max-w-[1240px] w-full mx-auto px-5 sm:px-6 grid lg:grid-cols-[1.15fr_1fr] gap-14 lg:gap-16 items-center lg:items-start">
+  <div class="hero-grid relative max-w-[1240px] w-full mx-auto px-5 sm:px-6 grid lg:grid-cols-[1.15fr_1fr] gap-14 lg:gap-16 items-center lg:items-start">
     <div class="text-center lg:text-left" data-hero-copy>
       <h1 id="hero-title" class="t-display mx-auto lg:mx-0 max-w-[12ch]" data-words data-words-now>{copy.hero.title} <span class="text-halo">{copy.hero.halo}</span></h1>
       <p class="t-lead mt-7 mx-auto lg:mx-0 max-w-[40ch]" data-reveal style="--i:3">{copy.hero.lead}</p>
@@ -51,7 +51,7 @@ const windows = localizedPath(import.meta.env.BASE_URL.replace(/\/?$/, "/"), loc
       </p>
     </div>
 
-    <figure class="take m-0">
+    <figure class="hero-preview take m-0">
       <LitFrame kind="phone" glow={["#45bfea", "#ea9c69"]} ratio="720 / 1000" class="lf--hero">
       <AmbientVideo
         src="media/hero.mp4"
@@ -64,3 +64,18 @@ const windows = localizedPath(import.meta.env.BASE_URL.replace(/\/?$/, "/"), loc
     </figure>
   </div>
 </section>
+
+<style>
+  @media(max-width:767px) {
+    .hero { padding-block:2rem 4rem; }
+    .hero-grid { gap:1.15rem; }
+    .hero-preview { grid-row:1; width:min(100%, 12.25rem); }
+    .hero-preview .take-caption { font-size:.65rem; margin-top:.4rem; }
+    [data-hero-copy] h1 { font-size:clamp(2rem,7.8vw,2.8rem); line-height:1.06; max-width:15ch; }
+    [data-hero-copy] .t-lead { margin-top:.65rem; font-size:.96rem; line-height:1.45; }
+    [data-hero-copy] [data-reveal][style="--i:4"] { margin-top:.95rem; }
+    .hero-cta { gap:.55rem; }
+    .hero-cta .phone-only { padding:.8rem 1rem; border:1px solid #777; color:#fff; }
+  }
+  @media(max-width:379px) { .hero-preview { width:min(100%,10rem); } }
+</style>

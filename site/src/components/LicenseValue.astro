@@ -22,6 +22,11 @@ const groups = [
 ---
 <div class:list={["license-value", {"license-value--compact": compact}]} aria-label={copy.title} data-license-value>
   <h2>{copy.title}</h2>
+  {/* 2.3.1 desktop/style.ts resolves lyricsStyle, edgeFx and ambient independently;
+       DesktopStage renders all three together. 34 × 16 × 7 non-off ambient presets
+       already exceed 1,000, without counting fonts, colors, covers or extra displays. */}
+  <p class="license-combinations">{copy.combinations}</p>
+  <p class="license-mix">{copy.mix}</p>
   <ul class="license-counts" aria-label={copy.title}>
     {metrics.map(m => <li><b>{m.n}</b><span>{m.label}</span></li>)}
   </ul>
@@ -41,6 +46,8 @@ const groups = [
 <style>
   .license-value { text-align:left; width:min(100%,36rem); margin:1.35rem auto 0; padding:1rem; border:1px solid var(--color-hairline); background:rgba(255,255,255,.025); border-radius:1rem; }
   .license-value h2 { font-size:.86rem; font-weight:650; color:var(--color-fg); line-height:1.25; }
+  .license-combinations { color:var(--color-fg); font-size:clamp(1.35rem,3vw,1.8rem); font-weight:750; letter-spacing:-.04em; line-height:1.15; margin:.28rem 0; }
+  .license-mix { color:var(--color-fg-2); font-size:.75rem; line-height:1.4; }
   .license-counts { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.45rem; margin:.75rem 0; }
   .license-counts li { padding:.35rem .2rem .4rem; border-bottom:1px solid var(--color-hairline); line-height:1.15; display:flex; flex-direction:column; gap:.3rem; }
   .license-counts b { font-size:1.45rem; font-weight:650; color:var(--color-fg); font-variant-numeric:tabular-nums; }
