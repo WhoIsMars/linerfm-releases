@@ -88,22 +88,22 @@ export function newsletterMail(l: Locale, confirmation: string, unsubscribe: str
   const branded = (action: string, t: string) => "https://linerfm.xyz/newsletter/" + action + "/#token=" + t + "&lang=" + l;
   const confirmUrl = branded("confirm", confirmation), unsubscribeUrl = branded("unsubscribe", unsubscribe);
   const oneClick = workerOrigin + "/newsletter/unsubscribe?token=" + unsubscribe + "&lang=" + l;
-  const html = `<!doctype html><html lang="${l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><title>${escape(c.subject)}</title></head>
-<body style="margin:0;padding:0;background:#0a0a0a;color:#f5f6f5;-webkit-text-size-adjust:100%;font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#0a0a0a;"><tr><td align="center" style="padding:32px 16px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;background:#141514;border:1px solid #333733;border-radius:20px;overflow:hidden;">
+  const html = `<!doctype html><html lang="${l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><style>@media (prefers-color-scheme: dark) { .lf-bg{background-color:#0a0a0a!important;color:#f5f6f5!important}.lf-card{background-color:#141514!important;border-color:#333733!important}.lf-title{color:#f5f6f5!important}.lf-body-copy{color:#d0d4d0!important}.lf-accent{color:#52e67c!important}.lf-muted{color:#a6afa6!important}.lf-divider{border-color:#333733!important}.lf-link{color:#e0e5e0!important}.lf-cta-bg{background-color:#42dc75!important}.lf-cta-link{color:#07160b!important} }</style><title>${escape(c.subject)}</title></head>
+<body class="lf-bg" style="margin:0;padding:0;background:#f2f4f2;color:#171b18;-webkit-text-size-adjust:100%;font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;">
+<table class="lf-bg" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f2f4f2;"><tr><td align="center" style="padding:32px 16px;">
+<table class="lf-card" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;background:#ffffff;border:1px solid #d5ded5;border-radius:20px;overflow:hidden;">
 <tr><td style="padding:28px 28px 14px;">
-<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td valign="middle"><img src="cid:linerfm-logo" width="44" height="44" alt="LinerFM logo" style="display:block;width:44px;height:44px;border:0;border-radius:10px;"></td><td valign="middle" style="padding-left:12px;font-size:23px;font-weight:750;letter-spacing:-.7px;color:#f5f6f5;white-space:nowrap;">Liner<span style="color:#36d568;">FM</span></td></tr></table>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td valign="middle"><img src="cid:linerfm-logo" width="44" height="44" alt="LinerFM logo" style="display:block;width:44px;height:44px;border:0;border-radius:10px;"></td><td class="lf-title" valign="middle" style="padding-left:12px;font-size:23px;font-weight:750;letter-spacing:-.7px;color:#171b18;white-space:nowrap;">Liner<span class="lf-accent" style="color:#137b3b;">FM</span></td></tr></table>
 </td></tr>
 <tr><td style="padding:6px 28px 32px;">
-<p style="margin:0 0 11px;font-size:12px;line-height:1.6;font-weight:700;letter-spacing:1px;color:#36d568;text-transform:uppercase;">${escape(c.eyebrow)}</p>
-<h1 style="margin:0 0 16px;font-size:30px;line-height:1.17;font-weight:750;letter-spacing:-.65px;color:#f5f6f5;">${escape(c.confirmTitle)}</h1>
-<p style="margin:0 0 24px;font-size:16px;line-height:1.65;color:#d0d4d0;">${escape(c.confirmText)}</p>
-<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="#1db954" style="background:#1db954;border-radius:999px;mso-padding-alt:15px 25px;"><a href="${escape(confirmUrl)}" style="display:inline-block;padding:15px 25px;font-size:16px;line-height:22px;font-weight:750;color:#07160b;text-decoration:none;border-radius:999px;">${escape(c.confirm)}</a></td></tr></table>
-<p style="margin:16px 0 0;color:#a6afa6;font-size:13px;line-height:1.55;">${escape(c.expiryShort)}</p>
-</td></tr><tr><td style="border-top:1px solid #333733;padding:22px 28px 26px;color:#a6afa6;font-size:13px;line-height:1.65;">
-<p style="margin:0 0 12px;">${escape(c.ignore)} <a href="${escape(unsubscribeUrl)}" style="color:#e0e5e0;text-decoration:underline;">${escape(c.cancel)}</a>.</p>
-<p style="margin:0;"><a href="${PRIVACY}" style="color:#e0e5e0;text-decoration:underline;">${escape(c.privacy.replace(/\s*:\s*$/,""))}</a> &nbsp;·&nbsp; <a href="https://linerfm.xyz/" style="color:#e0e5e0;text-decoration:underline;">linerfm.xyz</a></p>
+<p class="lf-accent" style="margin:0 0 11px;font-size:12px;line-height:1.6;font-weight:700;letter-spacing:1px;color:#137b3b;text-transform:uppercase;">${escape(c.eyebrow)}</p>
+<h1 class="lf-title" style="margin:0 0 16px;font-size:30px;line-height:1.17;font-weight:750;letter-spacing:-.65px;color:#171b18;">${escape(c.confirmTitle)}</h1>
+<p class="lf-body-copy" style="margin:0 0 24px;font-size:16px;line-height:1.65;color:#47534b;">${escape(c.confirmText)}</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td class="lf-cta-bg" align="center" bgcolor="#137b3b" style="background:#137b3b;border-radius:999px;mso-padding-alt:15px 25px;"><a class="lf-cta-link" href="${escape(confirmUrl)}" style="display:inline-block;padding:15px 25px;font-size:16px;line-height:22px;font-weight:750;color:#ffffff;text-decoration:none;border-radius:999px;">${escape(c.confirm)}</a></td></tr></table>
+<p class="lf-muted" style="margin:16px 0 0;color:#526158;font-size:13px;line-height:1.55;">${escape(c.expiryShort)}</p>
+</td></tr><tr><td class="lf-divider lf-muted" style="border-top:1px solid #d5ded5;padding:22px 28px 26px;color:#526158;font-size:13px;line-height:1.65;">
+<p style="margin:0 0 12px;">${escape(c.ignore)} <a class="lf-link" href="${escape(unsubscribeUrl)}" style="color:#25342a;text-decoration:underline;">${escape(c.cancel)}</a>.</p>
+<p style="margin:0;"><a class="lf-link" href="${PRIVACY}" style="color:#25342a;text-decoration:underline;">${escape(c.privacy.replace(/\s*:\s*$/,""))}</a> &nbsp;·&nbsp; <a class="lf-link" href="https://linerfm.xyz/" style="color:#25342a;text-decoration:underline;">linerfm.xyz</a></p>
 </td></tr></table></td></tr></table></body></html>`;
   return {
     subject: c.subject, html,
