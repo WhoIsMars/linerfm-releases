@@ -21,7 +21,7 @@ async function mock(page: Page, providerStatus = 200) {
       if (!url.pathname.startsWith("/newsletter")) return r.fulfill({ status: 204, headers: { "Access-Control-Allow-Origin": "*" } });
       // Browser preview runs on localhost. Forward to the actual handler as the production
       // website origin and use SQLite + a fake Resend. No real network request is performed.
-      const headers = { ...incoming.headers(), Origin: "https://linerfm.xyz", "CF-Connecting-IP": "203.0.113.1" };
+      const headers = new Headers(incoming.headers()); headers.set("Origin", "https://linerfm.xyz"); headers.set("CF-Connecting-IP", "203.0.113.1");
       const data = incoming.postData();
       if (url.pathname === "/newsletter" && data) posts.push(JSON.parse(data));
       const response = await handleNewsletter(new Request(incoming.url(), {
@@ -68,12 +68,13 @@ test("mobile: explicit consent, actual handler confirmation and unsubscribe, no 
   expect(s.db.all("SELECT confirmed_ts FROM newsletter_signups")).toHaveLength(0);
 });
 test("provider failure keeps the form and does not claim signup succeeded", async ({ page }) => {
-  await mock(page, 500);
+  const s = await mock(page, 500);
   await page.goto("/#newsletter");
   const section = page.locator("#newsletter");
   await section.getByRole("textbox", { name: "Email address" }).fill("synthetic@example.test");
   await section.getByRole("checkbox").check(); await section.getByRole("button", { name: "Sign up" }).click();
   await expect(section.getByRole("alert")).toContainText("couldn't send");
+  expect(s.sent).toHaveLength(1);
   await expect(section.getByRole("textbox", { name: "Email address" })).toHaveValue("synthetic@example.test");
   await expect(section.getByRole("status")).toBeHidden();
 });

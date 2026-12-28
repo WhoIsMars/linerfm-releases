@@ -12,7 +12,7 @@ const TOKEN = /^[a-f0-9]{64}$/;
 export const DAILY_MAX = 20; // reserve capacity for transactional license/download messages
 const strings = {
   en: {
-    subject: "Confirm your LinerFM updates", intro: "You asked to receive occasional LinerFM news, new styles and offers. Confirm your choice here:",
+    subject: "Confirm your LinerFM newsletter subscription", intro: "You asked to receive occasional LinerFM news, new styles and offers. Confirm your choice here:",
     expiry: "The confirmation link is valid for 48 hours. If you did not ask for this, ignore this email or cancel here:", privacy: "Privacy policy:",
     confirmTitle: "Confirm your subscription", confirmText: "Receive occasional LinerFM updates, new styles and offers. You may unsubscribe at any time.", confirm: "Confirm subscription",
     done: "You're subscribed. You can unsubscribe any time using the link in your emails.", invalid: "This confirmation link is no longer valid. If you already confirmed, no action is needed; otherwise request a new link.",
@@ -77,7 +77,7 @@ async function readSmall(req: Request): Promise<string | null> {
   } catch { return null; }
 }
 
-const signup = async (req: Request, env: NewsletterEnv, now: number, fetchImpl: typeof fetch): Promise<Response> => {
+const signup = async (req: Request, env: NewsletterEnv, now: number, fetchImpl: typeof fetch, linkOrigin: string): Promise<Response> => {
   const origin = req.headers.get("Origin") ?? "";
   if (!WEBSITE_ORIGINS.has(origin)) return reply(403, "https://linerfm.xyz");
   // No form ever reports success or stores addresses if the sender or limiter is not configured.
@@ -121,8 +121,8 @@ const signup = async (req: Request, env: NewsletterEnv, now: number, fetchImpl: 
     return reply(429, origin);
   }
   const c = strings[l];
-  const confirmUrl = NEWSLETTER_ORIGIN + "/newsletter/confirm?token=" + confirmation + "&lang=" + l;
-  const unsubscribeUrl = NEWSLETTER_ORIGIN + "/newsletter/unsubscribe?token=" + unsubscribe + "&lang=" + l;
+  const confirmUrl = linkOrigin + "/newsletter/confirm?token=" + confirmation + "&lang=" + l;
+  const unsubscribeUrl = linkOrigin + "/newsletter/unsubscribe?token=" + unsubscribe + "&lang=" + l;
   let sent = false;
   try {
     const res = await fetchImpl("https://api.resend.com/emails", {
@@ -180,10 +180,10 @@ async function action(req: Request, env: NewsletterEnv, now: number, url: URL, s
   return page(l, title, "<p>" + escape(updated ? c.done : c.invalid) + "</p>", updated ? 200 : 400);
 }
 
-export async function handleNewsletter(req: Request, env: NewsletterEnv, now: number, fetchImpl: typeof fetch = fetch): Promise<Response> {
+export async function handleNewsletter(req: Request, env: NewsletterEnv, now: number, fetchImpl: typeof fetch = fetch, linkOrigin = NEWSLETTER_ORIGIN): Promise<Response> {
   const url = new URL(req.url);
   try {
-    if (url.pathname === "/newsletter" && req.method === "POST") return await signup(req, env, now, fetchImpl);
+    if (url.pathname === "/newsletter" && req.method === "POST") return await signup(req, env, now, fetchImpl, linkOrigin);
     if (url.pathname === "/newsletter/confirm") return await action(req, env, now, url, true);
     if (url.pathname === "/newsletter/unsubscribe") return await action(req, env, now, url, false);
     return new Response(null, { status: 404, headers });
