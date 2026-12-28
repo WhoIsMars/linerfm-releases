@@ -23,8 +23,8 @@ crons = ["0 */6 * * *"]
 # le email da telefono oltre 30 giorni. Per riaccenderli: "on" e npx wrangler deploy.
 [vars]
 NOTIFY_NUMBERS = "off"
-# Enable only after verifying the sender, disabled domain tracking, and confirmation/unsubscribe preview.
-NEWSLETTER_ENABLED = "0"
+# Verified actual HTML delivery (no remote pixel or rewritten links) and live branded confirm/unsubscribe; switch off to pause signup.
+NEWSLETTER_ENABLED = "1"
 
 # Limite per IP su POST /lead (src/lead.ts): 5 richieste al minuto. L'IP fa solo da chiave, non si salva.
 # namespace_id è un numero scelto da noi, unico nell'account.
