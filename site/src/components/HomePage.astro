@@ -91,7 +91,7 @@ const families = Object.entries(labels).filter(([id]) => id !== "edge-light" && 
     for (const panel of panels) panel.hidden = panel.dataset.panel !== id;
     choices.forEach(button => button.setAttribute("aria-pressed", String(button.getAttribute("aria-controls") === id)));
   }
-  const links = document.querySelectorAll<HTMLAnchorElement>('#pricing a[href^="#"]');
+  const links = document.querySelectorAll<HTMLAnchorElement>('#pricing a[href^="#"], #top .license-value a[href^="#"]');
   const destinations = new Set(Array.from(links, link => link.hash.slice(1)));
   function visitDemo(id: string) {
     if (!destinations.has(id)) return;
@@ -120,13 +120,18 @@ const families = Object.entries(labels).filter(([id]) => id !== "edge-light" && 
 </script>
 
 <style>
-  main :global(.hero) { padding-block:clamp(5rem,9vw,8rem) 4rem; }
+  main :global(.hero) { padding-block:clamp(3rem,5vw,5rem) 4rem; }
+  @media(min-width:1024px) {
+    main :global(.hero h1) { font-size:clamp(3.35rem,4.9vw,4.8rem); max-width:13ch; }
+    main :global(.hero [data-hero-copy] > .mt-9) { margin-top:1.55rem; }
+  }
   /* Su computer i pezzi di DownloadButton entrano nella stessa riga di Buy: i due pulsanti stanno
      accanto e "Also for" va a capo sotto, invece di allargare la colonna del Download. */
   @media (min-width:768px) {
     :global(:root:not(.ua-mobile) .hero-dl), :global(:root:not(.ua-mobile) .hero-dl > astro-island), :global(:root:not(.ua-mobile) .hero-dl > astro-island > div) { display:contents; }
     :global(.hero-cta > a), :global(.hero-dl > astro-island > a), :global(.hero-dl > astro-island > div > a) { min-height:70px; min-width:13.5rem; justify-content:center; }
-    :global(.hero-cta > a) { order:1; }
+    :global(.hero-cta > .purchase-cta) { order:0; }
+    :global(.hero-dl > astro-island > a), :global(.hero-dl > astro-island > div > a) { order:1; }
     :global(.hero-dl > astro-island > div > :not(a)) { order:2; flex-basis:100%; }
   }
   main :global(#search), main :global(#edge-light) { padding-block:clamp(2rem,4vw,4rem); }
@@ -157,7 +162,11 @@ const families = Object.entries(labels).filter(([id]) => id !== "edge-light" && 
   main :global(.section), main :global(#colors) { padding-block:clamp(3rem,6vw,5.5rem); }
   @media(max-width:640px) {
     .picker { gap:.35rem; }
-    main :global(.hero a.lemonsqueezy-button) { min-height:54px; padding-inline:1.35rem; }
+    main :global(.hero) { padding-top:clamp(2rem,7vw,3rem); }
+    main :global(.hero .t-lead) { margin-top:1rem; }
+    main :global(.hero [data-hero-copy] > .mt-9) { margin-top:1.3rem; gap:.55rem; }
+    main :global(.hero .purchase-cta) { min-height:56px; padding-inline:1.1rem; }
+    main :global(.hero .hero-cta) { gap:.6rem; }
     main :global(.hero .phone-only.btn-ghost) { padding-inline:1rem; }
     .picker button { font-size:.86rem; padding:.6rem .76rem; }
     #explore :global(.feature > div) { padding-inline:0; }

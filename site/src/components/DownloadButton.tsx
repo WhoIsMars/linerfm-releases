@@ -11,6 +11,7 @@ import { heroChoice } from "../lib/hero-download";
 interface Props {
   preferWindows?: boolean;
   compact?: boolean;
+  secondary?: boolean;
   labels?: typeof english;
   downloadLabel?: string;
 }
@@ -18,7 +19,7 @@ interface Props {
 // Lo Store si apre in un'altra scheda: qui restano i passi e il pulsante per la chiave (InstallHint).
 const newTab = { target: "_blank", rel: "noopener" };
 
-export default function DownloadButton({ preferWindows = false, compact = false, labels = english, downloadLabel = "Download" }: Props) {
+export default function DownloadButton({ preferWindows = false, compact = false, secondary = false, labels = english, downloadLabel = "Download" }: Props) {
   const [dmgs, setDmgs] = useState<MacDmgs | null>(null);
   const [exe, setExe] = useState<DmgInfo | null>(null);
   // Chi arriva da Windows, o sta sulla pagina /windows, vede per primo l'installer Windows.
@@ -26,6 +27,7 @@ export default function DownloadButton({ preferWindows = false, compact = false,
   const [failed, setFailed] = useState(false);
   // Build scaricata: dopo il click compaiono i passi del primo avvio per quel sistema.
   const [clicked, setClicked] = useState<string | null>(null);
+  const emphasis = secondary ? "btn-ghost" : "btn-primary";
 
   useEffect(() => {
     let alive = true;
@@ -38,7 +40,7 @@ export default function DownloadButton({ preferWindows = false, compact = false,
 
   // Lo Store non dipende dalla risposta di GitHub: su Windows il pulsante c'è subito.
   const store = (
-    <a href={MS_STORE_URL} target="_blank" rel="noopener" onClick={() => { track("download", "windows-store"); setClicked("windows-store"); }} className="btn-primary inline-flex flex-col items-center font-semibold text-base px-7 py-3.5 rounded-full">
+    <a href={MS_STORE_URL} target="_blank" rel="noopener" onClick={() => { track("download", "windows-store"); setClicked("windows-store"); }} className={`${emphasis} inline-flex flex-col items-center font-semibold text-base px-7 py-3.5 rounded-full`}>
       <span>{labels.windows}</span>
       <span className="text-xs font-normal opacity-80 mt-0.5">{labels.store}</span>
     </a>
@@ -62,7 +64,7 @@ export default function DownloadButton({ preferWindows = false, compact = false,
 
   if (failed) {
     return (
-      <a href={RELEASES_LATEST_URL} onClick={() => track("download", "github-page")} className="btn-primary inline-flex items-center font-semibold px-7 py-3.5 rounded-control">
+      <a href={RELEASES_LATEST_URL} onClick={() => track("download", "github-page")} className={`${emphasis} inline-flex items-center font-semibold px-7 py-3.5 rounded-control`}>
         {labels.fallback}
       </a>
     );
@@ -72,7 +74,7 @@ export default function DownloadButton({ preferWindows = false, compact = false,
     if (onWindows && compact) return store;
     if (compact) {
       return (
-        <a href={RELEASES_LATEST_URL} onClick={() => track("download", "github-page")} className="btn-primary inline-flex items-center font-semibold text-base px-7 py-3.5 rounded-full">
+        <a href={RELEASES_LATEST_URL} onClick={() => track("download", "github-page")} className={`${emphasis} inline-flex items-center font-semibold text-base px-7 py-3.5 rounded-full`}>
           {labels.product}
         </a>
       );
@@ -89,7 +91,7 @@ export default function DownloadButton({ preferWindows = false, compact = false,
     const sub = primary.arch === "windows-store" ? labels.store : primary.info ? `v${primary.info.version} · ${formatBytes(primary.info.size)}` : labels.latest;
     return (
       <div className="flex flex-col items-center gap-3">
-        <a href={primary.href} {...(primary.href === MS_STORE_URL ? newTab : {})} onClick={() => { track("download", primary.arch); setClicked(primary.arch); }} className="btn-primary inline-flex flex-col items-center font-semibold text-base px-7 py-3.5 rounded-full">
+        <a href={primary.href} {...(primary.href === MS_STORE_URL ? newTab : {})} onClick={() => { track("download", primary.arch); setClicked(primary.arch); }} className={`${emphasis} inline-flex flex-col items-center font-semibold text-base px-7 py-3.5 rounded-full`}>
           <span>{primary.label}</span>
           <span className="text-xs font-normal opacity-80 mt-0.5">{sub}</span>
         </a>
@@ -111,7 +113,7 @@ export default function DownloadButton({ preferWindows = false, compact = false,
 
   const Btn = ({ label, arch, info, primary, href = info?.url ?? RELEASES_LATEST_URL, sub = info ? `v${info.version} · ${formatBytes(info.size)}` : labels.latest }: { label: string; arch: string; info: MacDmgs["intel"]; primary?: boolean; href?: string; sub?: string }) => {
     return (
-      <a href={href} {...(href === MS_STORE_URL ? newTab : {})} onClick={() => { track("download", arch); setClicked(arch); }} className={`${primary ? "btn-primary" : "btn-ghost"} inline-flex flex-col items-center font-semibold px-7 py-3.5 rounded-control`}>
+      <a href={href} {...(href === MS_STORE_URL ? newTab : {})} onClick={() => { track("download", arch); setClicked(arch); }} className={`${primary ? emphasis : "btn-ghost"} inline-flex flex-col items-center font-semibold px-7 py-3.5 rounded-control`}>
         <span>{downloadLabel} · {label}</span>
         <span className="text-xs font-normal opacity-80 mt-0.5">{sub}</span>
       </a>

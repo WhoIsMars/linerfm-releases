@@ -5,7 +5,9 @@ import { localizedPath, messages, type Locale } from "../i18n";
 // accanto, la ripresa vera del desktop che diventa la canzone (telefono dell'owner).
 // Dal 28/12/2026 cinque canzoni in 10 s (riprese r26 del 23/11): si vede che il desktop cambia con la canzone.
 // Dal 19/11/2026 niente prova per i computer nuovi (1.7.2): il pulsante scarica, la licenza si compra.
-import { CHECKOUT_URL, SOCIAL_LINKS } from "../config/links";
+import { SOCIAL_LINKS } from "../config/links";
+import BuyCTA from "./BuyCTA.astro";
+import LicenseValue from "./LicenseValue.astro";
 import AmbientVideo from "./AmbientVideo.astro";
 import LitFrame from "./LitFrame.astro";
 import DownloadButton from "./DownloadButton.tsx";
@@ -13,8 +15,6 @@ interface Props { locale?: Locale }
 const { locale = "en" } = Astro.props;
 const copy = messages(locale);
 const windows = localizedPath(import.meta.env.BASE_URL.replace(/\/?$/, "/"), locale, "windows/");
-// "Buy LinerFM · €13.49": su computer va su due righe, come il pulsante del download accanto.
-const [buyName, buyPrice] = copy.pricing.buy.split(" · ");
 
 ---
 {/* Seconda passata (24/10): dietro, i solchi di un vinile che respirano e due aloni nei colori della
@@ -26,24 +26,23 @@ const [buyName, buyPrice] = copy.pricing.buy.split(" · ");
     <div class="hero-glow hero-glow--a"></div>
     <div class="hero-glow hero-glow--b"></div>
   </div>
-  <div class="relative max-w-[1240px] w-full mx-auto px-5 sm:px-6 grid lg:grid-cols-[1.15fr_1fr] gap-14 lg:gap-16 items-center">
+  <div class="relative max-w-[1240px] w-full mx-auto px-5 sm:px-6 grid lg:grid-cols-[1.15fr_1fr] gap-14 lg:gap-16 items-center lg:items-start">
     <div class="text-center lg:text-left" data-hero-copy>
       <h1 id="hero-title" class="t-display mx-auto lg:mx-0 max-w-[12ch]" data-words data-words-now>{copy.hero.title} <span class="text-halo">{copy.hero.halo}</span></h1>
       <p class="t-lead mt-7 mx-auto lg:mx-0 max-w-[40ch]" data-reveal style="--i:3">{copy.hero.lead}</p>
-      {/* Solo su telefono: l'app non si installa li', il pulsante porta ai download. */}
-      <p class="phone-only mt-4 mx-auto max-w-sm text-fg-2 text-sm leading-snug text-pretty">{copy.hero.phone}</p>
       <div class="mt-9 flex flex-col items-center lg:items-start gap-3" data-reveal style="--i:4">
         <div class="hero-cta flex flex-wrap justify-center lg:justify-start items-stretch gap-3">
-          {/* 24/12/2026: di nuovo Download pieno. Dal 16/12, con Buy pieno, i download sono scesi
-              dal 43% al 24% delle visite, e le vendite passano quasi tutte dall'app installata. */}
-          <div class="desktop-only hero-dl"><DownloadButton labels={locale === "en" ? undefined : copy.installer} downloadLabel={copy.nav.download} compact client:load /></div>
-          <a href="#download" class="phone-only btn-primary font-semibold px-6 py-3.5 rounded-full">{copy.nav.download}</a>
-          <a href={CHECKOUT_URL} class="lemonsqueezy-button btn-ghost inline-flex md:flex-col items-center justify-center gap-x-1.5 rounded-full font-semibold px-6 py-3.5">
-            <span>{buyName}</span> <span class="md:text-xs md:font-normal md:opacity-80 md:mt-0.5">{buyPrice}</span>
-          </a>
+          {/* Buy first, without hiding the direct installer or the 3-minute demo. */}
+          <BuyCTA locale={locale} />
+          <div class="desktop-only hero-dl"><DownloadButton labels={locale === "en" ? undefined : copy.installer} downloadLabel={copy.nav.download} compact secondary client:load /></div>
+          <a href="#download" class="phone-only btn-ghost font-semibold px-5 py-3.5 rounded-full">{copy.nav.download}</a>
         </div>
-        <p class="text-[0.9375rem] font-medium text-fg">{copy.hero.offer}</p>
+        <p class="text-sm font-semibold text-fg" data-purchase-note>{copy.hero.fullLicense} {copy.pricing.perkUpdates}</p>
+        <p class="text-sm text-fg-2">{copy.hero.offer}</p>
       </div>
+      {/* Solo su telefono: l'app non si installa li', il pulsante porta ai download. */}
+      <p class="phone-only mt-4 mx-auto max-w-sm text-fg-2 text-sm leading-snug text-pretty">{copy.hero.phone}</p>
+      <LicenseValue locale={locale} />
       <a href={windows} class="mt-4 inline-block text-sm text-fg-2 underline underline-offset-4 hover:text-fg">{copy.hero.windowsGuide}</a>
       <p class="mt-4 text-xs text-fg-3" data-reveal style="--i:5">{copy.hero.platforms}</p>
       {/* I profili: chi arriva da un reel cerca la community e il resto dei video (23/10). */}

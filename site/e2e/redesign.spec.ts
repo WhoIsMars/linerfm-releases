@@ -67,17 +67,18 @@ test.describe("at 1440x900", () => {
       await expect(s.locator("h2")).toHaveCount(1);
       await expect(s.locator("video, img")).toHaveCount(1);
     }
-    for (const id of ["lyrics", "source"]) await expect(page.locator(`#${id}`)).toHaveCount(0);
+    await expect(page.locator("#lyrics video")).toHaveCount(1);
+    await expect(page.locator("#source")).toHaveCount(0);
   });
 
   // Owner, 24/10 16:35: le quattro feature grosse con la loro sezione, un media vero e i nomi veri.
   test("widget, notch, screensaver and AI playlists each have a section, a real capture and their real names", async ({ page }) => {
     await page.goto("/");
     const want: Record<string, { video: string; chips: string[] }> = {
-      widget: { video: "media/widget.mp4", chips: ["Glass", "Cinematic", "Minimal", "Compact", "Terminal"] },
+      widget: { video: "media/widget.mp4", chips: ["Glass", "Cinematic", "Minimal", "Compact", "Pill", "Receipt", "Tape", "Terminal", "Click wheel", "Mini TV"] },
       notch: { video: "media/notch.mp4", chips: ["Artwork", "Onyx", "Glass", "Vinyl", "Midnight"] },
-      screensaver: { video: "media/screensaver.mp4", chips: ["Artwork", "Onyx", "Glass", "Vinyl", "Midnight"] },
-      "ai-playlists": { video: "media/ai.mp4", chips: ["Create playlist", "Find playlist", "Add tracks", "Optimize"] },
+      screensaver: { video: "media/screensaver.mp4", chips: ["Artwork", "Onyx", "Glass", "Vinyl", "Midnight", "Flip"] },
+      "ai-playlists": { video: "media/ai.mp4", chips: ["ChatGPT", "Claude", "Create playlist", "Find playlist", "Add tracks", "Optimize", "Copy to…", "Align playlists"] },
     };
     for (const [id, w] of Object.entries(want)) {
       const s = page.locator(`section#${id}`);
@@ -135,10 +136,10 @@ test.describe("at 1440x900", () => {
 
   // 28/10/2026: la settima domanda e' Discord. Dalla 1.3.0 la prova non parte senza, e chi apriva
   // l'app si fermava alla schermata "Link Discord" senza sapere cosa sarebbe successo al clic.
-  test("the FAQ is short: seven questions, the battery one without numbers", async ({ page }) => {
+  test("the FAQ covers purchase and safety, with measured widget figures and battery limits", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator("#faq details")).toHaveCount(7);
-    await expect(page.locator('#faq details[data-faq="power"] p')).toContainText("I have no battery numbers to quote");
+    await expect(page.locator("#faq details")).toHaveCount(10);
+    await expect(page.locator('#faq details[data-faq="power"] p')).toContainText("Battery life and Windows are not measured yet");
   });
 
   // Dalla 2.3.0 (27/12/2026) c'e' la demo di 3 minuti (src-tauri/src/taste.rs), non una prova a giorni.

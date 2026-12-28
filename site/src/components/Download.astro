@@ -1,7 +1,7 @@
 ---
 import { messages, type Locale } from "../i18n";
 import DownloadButton from "./DownloadButton.tsx";
-import { CHECKOUT_URL } from "../config/links";
+import BuyCTA from "./BuyCTA.astro";
 import LeadForm from "./LeadForm.astro";
 import { mediaSize } from "../lib/media-dimensions";
 
@@ -31,13 +31,14 @@ const setup = [
     <h2 id="download-title" class="t-display mx-auto max-w-[13ch]" data-words>{copy.download.title} <span class="text-halo">{copy.download.halo}</span></h2>
     <p class="t-lead mt-5 mx-auto max-w-[44ch]" data-reveal style="--i:1">{copy.download.lead}</p>
 
-    <a href={CHECKOUT_URL} class="lemonsqueezy-button btn-ghost inline-flex relative mt-7 rounded-full px-9 py-4 font-semibold text-lg">{copy.pricing.buy}</a>
+    <BuyCTA locale={locale} class="relative mt-7 px-7" />
+    <p class="mt-2 text-sm text-fg-2">{copy.pricing.subscription} {copy.pricing.perkUpdates}</p>
     <p class="phone-only mt-4 text-sm text-fg-2">{copy.hero.phone}</p>
     {/* 25/10: da telefono anche l'email per ricevere il link, sopra i pulsanti che restano. */}
     <LeadForm locale={locale} id="lead-download" class="mt-6" />
 
     <div class="mt-9 flex justify-center" data-reveal style="--i:2">
-      <DownloadButton labels={locale === "en" ? undefined : copy.installer} downloadLabel={copy.nav.download} client:visible />
+      <DownloadButton labels={locale === "en" ? undefined : copy.installer} downloadLabel={copy.nav.download} secondary client:visible />
     </div>
     {/* dal 19/11/2026 niente prova per i computer nuovi (1.7.2): la riga della prova a gradini e' tolta */}
     {/* 23/12/2026: 272 computer in 30 giorni hanno aperto l'app senza sapere che serve la chiave. */}

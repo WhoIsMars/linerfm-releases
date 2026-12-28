@@ -56,6 +56,8 @@ test.describe("on a phone (375 px, iPhone)", () => {
   test("#download shows the installers and the first launch steps, as on a computer", async ({ page }) => {
     await page.goto("/#download");
     const dl = page.locator("#download");
+    await dl.locator("#setup-guide summary").click();
+    await expect(dl.locator("#setup-guide")).toHaveAttribute("open", "");
     await expect(dl.getByText("First launch on macOS")).toBeVisible();
     await expect(dl.getByText("First launch on Windows")).toBeVisible();
     await expect(dl.getByText("Not sure? Apple menu", { exact: false })).toBeVisible();
@@ -80,7 +82,7 @@ test.describe("on a desktop (1280 px, Mac)", () => {
 
   // Conversione 21/10: il pulsante "Try free" mandava 9.105 px piu' in basso, dove i pulsanti
   // compaiono dopo un caricamento. Ora il pulsante dell'hero scarica la build di questo computer.
-  test("the hero's main button downloads the Mac build, without the phone line", async ({ page }) => {
+  test("the hero keeps the secondary Mac installer direct, without the phone line", async ({ page }) => {
     await page.route("**/api.github.com/**", (r) => r.fulfill({
       status: 200, contentType: "application/json",
       body: JSON.stringify({ tag_name: "v1.1.1", html_url: "https://github.com/WhoIsMars/linerfm-releases/releases/tag/v1.1.1", assets: [
@@ -113,6 +115,8 @@ test.describe("on a desktop (1280 px, Mac)", () => {
   test("#download keeps the installers' place and both first launch guides", async ({ page }) => {
     await page.goto("/#download");
     const dl = page.locator("#download");
+    await dl.locator("#setup-guide summary").click();
+    await expect(dl.locator("#setup-guide")).toHaveAttribute("open", "");
     await expect(dl.getByText("First launch on macOS")).toBeVisible();
     await expect(dl.getByText("First launch on Windows")).toBeVisible();
     await expect(dl.getByText("Not sure? Apple menu", { exact: false })).toBeVisible();

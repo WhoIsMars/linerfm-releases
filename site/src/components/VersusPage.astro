@@ -10,7 +10,8 @@ import Nav from "./Nav.astro";
 import AmbientVideo from "./AmbientVideo.astro";
 import LitFrame from "./LitFrame.astro";
 import Footer from "./Footer.astro";
-import { CHECKOUT_URL } from "../config/links";
+import BuyCTA from "./BuyCTA.astro";
+import LicenseValue from "./LicenseValue.astro";
 import { FEATURE_SCREENS } from "../data/home";
 import { NOT_ON_PAGE } from "../data/versus";
 import { mediaSize } from "../lib/media-dimensions";
@@ -84,11 +85,13 @@ const faqLd = JSON.stringify({
           ))}
         </ul>
         <div class="mt-8 flex flex-wrap gap-3">
-          <a href={CHECKOUT_URL} class="lemonsqueezy-button btn-primary font-semibold px-6 py-3 rounded-control">Buy · €13.49</a>
-          <a href={`${base}#download`} class="btn-ghost font-semibold px-6 py-3 rounded-control">Download</a>
+          <BuyCTA />
+          <a href={`${base}#download`} class="btn-ghost font-semibold px-6 py-3.5 rounded-full">Download</a>
         </div>
-        <p class="mt-4 text-sm text-fg-2">Try it for 3 minutes with your own song before you buy.</p>
-        <p class="mt-1 text-xs text-fg-3">Mac &amp; Windows · No account · €13.49 once (about $15)</p>
+        <p class="mt-4 text-sm font-semibold">The full app requires a license. Every future update included.</p>
+        <p class="mt-1 text-sm text-fg-2">Try it for 3 minutes with your own song before you buy.</p>
+        <p class="mt-1 text-xs text-fg-3">Mac &amp; Windows · No account · No subscription · €13.49 once (about $15)</p>
+        <LicenseValue compact />
       </div>
       <LitFrame glow={hero.glow} kind={hero.kind} ratio={hero.ratio}>
         <AmbientVideo src={hero.video} poster={hero.video.replace(/\.mp4$/, ".jpg")} description={hero.alt} />

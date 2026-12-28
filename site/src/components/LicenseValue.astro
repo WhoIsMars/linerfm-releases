@@ -1,0 +1,70 @@
+---
+import { lyricStyles, edgeAnimations } from "../data/gallery";
+import { FEATURE_SCREENS } from "../data/home";
+import { messages, type Locale } from "../i18n";
+interface Props { locale?: Locale; compact?: boolean }
+const { locale = "en", compact = false } = Astro.props;
+const copy = messages(locale).value;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const count = (id: string) => FEATURE_SCREENS.find(s => s.id === id)?.chips?.length ?? 0;
+const metrics = [
+  { n: lyricStyles.length, label: copy.lyrics },
+  { n: count("widget"), label: copy.widgets },
+  { n: edgeAnimations.length, label: copy.lights },
+  { n: count("looks"), label: copy.covers },
+];
+const groups = [
+  { id: "lyric-styles", image: "lyric-styles.jpg", title: copy.desktopTitle, desc: copy.desktop },
+  { id: "widget", image: "widget.jpg", title: copy.controlsTitle, desc: copy.controls },
+  { id: "screensaver", image: "screensaver.jpg", title: copy.screenTitle, desc: copy.screen },
+  { id: "ai-playlists", image: "ai.jpg", title: copy.aiTitle, desc: copy.ai },
+];
+---
+<div class:list={["license-value", {"license-value--compact": compact}]} aria-label={copy.title} data-license-value>
+  <h2>{copy.title}</h2>
+  <ul class="license-counts" aria-label={copy.title}>
+    {metrics.map(m => <li><b>{m.n}</b><span>{m.label}</span></li>)}
+  </ul>
+  <div class="license-groups">
+    {groups.map(g => compact ? (
+      <div class="license-card"><span><strong>{g.title}</strong><small>{g.desc}</small></span></div>
+    ) : (
+      <a class="license-card" href={"#" + g.id}>
+        <img src={base + "media/" + g.image} alt="" loading="lazy" decoding="async" width="92" height="58" />
+        <span><strong>{g.title}</strong><small>{g.desc}</small></span>
+      </a>
+    ))}
+  </div>
+  <p class="license-sound"><strong>{copy.soundTitle}:</strong> {copy.sound}</p>
+  <p class="license-requirements">{copy.requirements}</p>
+</div>
+<style>
+  .license-value { text-align:left; width:min(100%,36rem); margin:1.35rem auto 0; padding:1rem; border:1px solid var(--color-hairline); background:rgba(255,255,255,.025); border-radius:1rem; }
+  .license-value h2 { font-size:.86rem; font-weight:650; color:var(--color-fg); line-height:1.25; }
+  .license-counts { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.45rem; margin:.75rem 0; }
+  .license-counts li { padding:.35rem .2rem .4rem; border-bottom:1px solid var(--color-hairline); line-height:1.15; display:flex; flex-direction:column; gap:.3rem; }
+  .license-counts b { font-size:1.45rem; font-weight:650; color:var(--color-fg); font-variant-numeric:tabular-nums; }
+  .license-counts span { font-size:.68rem; color:var(--color-fg-2); overflow-wrap:anywhere; }
+  .license-groups { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }
+  .license-card { display:flex; align-items:flex-start; gap:.5rem; min-width:0; color:var(--color-fg); border-radius:.4rem; }
+  a.license-card:hover strong { text-decoration:underline; text-underline-offset:3px; }
+  .license-card img { aspect-ratio:92/58; width:4.25rem; height:auto; flex:none; object-fit:cover; background:var(--color-panel-2); border-radius:.3rem; border:1px solid var(--color-hairline); }
+  .license-card strong { display:block; font-size:.76rem; font-weight:650; line-height:1.25; }
+  .license-card small,.license-sound,.license-requirements { display:block; font-size:.7rem; line-height:1.45; color:var(--color-fg-2); }
+  .license-card small { margin-top:.15rem; }
+  .license-sound { border-top:1px solid var(--color-hairline); padding-top:.55rem; margin-top:.65rem; }
+  .license-sound strong { color:var(--color-fg); }
+  .license-requirements { margin-top:.45rem; color:var(--color-fg-2); }
+  .license-value--compact { margin-left:0; }
+  .license-value--compact .license-card { padding:.2rem 0; }
+  @media(min-width:1024px) { .license-value { margin-left:0; } }
+  @media(max-width:639px) {
+    .license-value { padding:.85rem; margin-top:1.1rem; }
+    .license-groups { grid-template-columns:1fr; gap:.65rem; }
+    .license-card img { width:5.5rem; }
+    .license-card strong { font-size:.82rem; }
+    .license-card small,.license-sound,.license-requirements { font-size:.75rem; }
+    .license-counts span { font-size:.67rem; }
+  }
+  @media(max-width:350px) { .license-counts { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+</style>

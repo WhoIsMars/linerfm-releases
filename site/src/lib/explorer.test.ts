@@ -17,10 +17,20 @@ it("places the new looks inside their playable families", () => {
     expect(screen?.cues?.map(c => c.label)).toEqual(expect.arrayContaining(labels));
   }
 });
-it("offers checkout in each purchasing area, filled only next to the price", () => {
-  for (const name of ["Nav", "Hero", "Pricing", "Download"]) {
+it("offers a primary Buy action and keeps direct download secondary on entry pages", () => {
+  const button = readFileSync("src/components/BuyCTA.astro", "utf8");
+  expect(button).toContain("href={CHECKOUT_URL}");
+  expect(button).toContain("lemonsqueezy-button btn-primary");
+  expect(button).toContain("copy.hero.oneTime");
+  for (const name of ["Hero", "Download", "LandingPage", "WindowsPage", "VersusPage"]) {
     const source = readFileSync("src/components/" + name + ".astro", "utf8");
-    expect(source).toMatch(/href=\{CHECKOUT_URL\} class="lemonsqueezy-button/);
-    expect(/class="lemonsqueezy-button btn-primary/.test(source)).toBe(name === "Pricing");
+    expect(source).toContain("<BuyCTA");
+    expect(source).toMatch(/secondary|btn-ghost/);
   }
+  for (const name of ["Nav", "Pricing"]) {
+    const source = readFileSync("src/components/" + name + ".astro", "utf8");
+    expect(source).toMatch(/href=\{CHECKOUT_URL\} class="lemonsqueezy-button btn-primary/);
+  }
+  const hero = readFileSync("src/components/Hero.astro", "utf8");
+  expect(hero.indexOf("<BuyCTA")).toBeLessThan(hero.indexOf("<DownloadButton"));
 });
