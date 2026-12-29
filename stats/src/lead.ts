@@ -16,7 +16,7 @@ export const LINK_TEXT = `Hi,
 here is the link to download LinerFM on your Mac or PC:
 https://linerfm.xyz/?src=email#download
 
-It's free for 3 days with no card and no account, and up to 7 days if you link Discord and post about it. Open it on your computer and pick Mac or Windows.
+Open it on your computer and choose Mac or Windows. Try LinerFM for 3 minutes with your own music, with no card or account. The full app requires a one-time paid license, with no subscription. The website shows the current price.
 
 LinerFM`;
 
