@@ -48,7 +48,10 @@ const windows = localizedPath(base, locale, "windows/");
       </div>
       <LicenseValue locale={locale} />
       <a href={windows} class="windows-proof mt-4" data-windows-proof>
+        <picture>
+        <source type="image/webp" srcset={base + "video/clip-windows-thumb.webp"} />
         <img src={base + "video/clip-windows.jpg"} alt={copy.hero.windowsProofAlt} width="1280" height="684" loading="lazy" decoding="async" />
+        </picture>
         <span><strong>{copy.hero.windowsProofTitle}</strong><small>{copy.hero.windowsProofText}</small><span class="windows-proof-link">{copy.hero.windowsGuide} <span aria-hidden="true">↗</span></span></span>
       </a>
       <p class="mt-4 text-xs text-fg-3" data-reveal style="--i:5">{copy.hero.platforms}</p>
