@@ -3,7 +3,7 @@ import "../styles/global.css";
 import BackToTop from "../components/BackToTop.astro";
 import ConsentBanner from "../components/ConsentBanner.astro";
 import { isMobileUA } from "../lib/device";
-import { weekOfferEnd } from "../lib/week-offer";
+import { weekOfferStart, weekOfferEnd, yearEndOfferEnd } from "../lib/week-offer";
 import { SITE_VERIFICATION, X_URL, INSTAGRAM_URL, TIKTOK_URL, YOUTUBE_URL } from "../config/links";
 import { localizedPath, locales, messages, type Locale, type LocalizedPage } from "../i18n";
 
@@ -122,7 +122,7 @@ const og = new URL(`${base}${ogImage.replace(/^\//, "")}`, Astro.site ?? "http:/
   </head>
   <body>
     <a class="skip-link" href="#main-content">{copy.nav.skip}</a>
-    {showOffer && <aside id="week-offer" hidden aria-labelledby="week-offer-label">
+    {showOffer && <aside id="week-offer" hidden aria-labelledby="week-offer-label" data-start={weekOfferStart} data-end={weekOfferEnd} data-year-end={yearEndOfferEnd}>
       <div class="offer-ribbon">
         <p class="offer-kicker"><span id="week-offer-label" data-year-end={copy.pricing.offerYearEnd} data-new-year={copy.pricing.offerLabel}>{copy.pricing.offerYearEnd}</span><b class="offer-badge">−26%</b></p>
         <p class="offer-amount"><span class="sr-only">{copy.pricing.offerRegular}</span><s>{copy.pricing.price}</s><strong>{locale === "en" ? "€9.99" : "9,99 €"}</strong><span class="offer-once">{copy.pricing.once}</span></p>
@@ -132,8 +132,24 @@ const og = new URL(`${base}${ogImage.replace(/^\//, "")}`, Astro.site ?? "http:/
         </div>
       </div>
     </aside>}
+    {showOffer && <script is:inline>
+      // Inline before the rest of the body is parsed: reserve the *actual* ribbon
+      // height only during the canonical offer window, without a late layout jump.
+      (() => {
+        const ribbon = document.getElementById("week-offer");
+        const now = Date.now(), start = Number(ribbon.dataset.start), end = Number(ribbon.dataset.end);
+        if (now < start || now >= end) return;
+        const seconds = Math.ceil((end-now)/1000);
+        const parts = [Math.floor(seconds/86400),Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60];
+        ribbon.querySelectorAll("[data-week-offer-countdown] b").forEach((el,i) => el.textContent = String(parts[i]).padStart(2,"0"));
+        const title = ribbon.querySelector("#week-offer-label");
+        title.textContent = now < Number(ribbon.dataset.yearEnd) ? title.dataset.yearEnd : title.dataset.newYear;
+        ribbon.hidden = false;
+        document.documentElement.style.setProperty("--offer-stack-height", ribbon.offsetHeight+"px");
+      })();
+    </script>}
     <style>
-      #week-offer:not([hidden]) { display:block; padding:5px 12px 9px; color:#f5fff7; }
+      #week-offer:not([hidden]) { display:block; position:sticky; top:0; z-index:41; padding:5px 12px 9px; color:#f5fff7; }
       .offer-ribbon { position:relative; isolation:isolate; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px 20px; overflow:hidden; width:min(1060px,100%); margin-inline:auto; padding:10px 20px; border:1px solid #355544; border-radius:17px; background:radial-gradient(ellipse at 50% 180%,#1d4a2d 0%,transparent 57%),linear-gradient(115deg,#121a15,#0a130e 50%,#111b15); box-shadow:inset 0 1px 0 #ffffff0f,0 6px 24px #0005; }
       .offer-ribbon::before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(110deg, transparent 38%, #aaffc818 49%, transparent 60%); transform:translateX(-130%); pointer-events:none; }
       .offer-kicker,.offer-amount,.offer-deadline { margin:0; display:flex; align-items:center; gap:8px; }

@@ -51,6 +51,17 @@ export function mountWeekOffer() {
   let timer: number | undefined;
   let wasActive: boolean | undefined;
   let wasLemonAvailable: boolean | undefined;
+  const syncRibbonHeight = () => {
+    if (!banner || banner.hidden) {
+      document.documentElement.style.removeProperty("--offer-stack-height");
+      return;
+    }
+    const value = banner.offsetHeight + "px";
+    if (document.documentElement.style.getPropertyValue("--offer-stack-height") !== value)
+      document.documentElement.style.setProperty("--offer-stack-height", value);
+  };
+  if(banner && "ResizeObserver" in window) new ResizeObserver(syncRibbonHeight).observe(banner);
+  else if(banner) window.addEventListener("resize", syncRibbonHeight, {passive:true});
   function update() {
     window.clearTimeout(timer);
     const now = Date.now();
@@ -119,7 +130,7 @@ export function mountWeekOffer() {
         timer.title=navDeadline;
       }else if(timer.textContent)timer.textContent="";
     }
-    if (banner && active !== wasActive) banner.hidden = !active;
+    if (banner && active !== wasActive) { banner.hidden = !active; syncRibbonHeight(); }
     wasActive = active;
 
     const lemonAvailable = now < lemonEnd;
