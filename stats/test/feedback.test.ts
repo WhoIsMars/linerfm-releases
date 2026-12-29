@@ -89,6 +89,12 @@ describe("authenticated private inbox and expiration",()=>{
   expect(content).not.toContain("<script>");expect(content).not.toContain("<a href='https://evil.example/");
   expect(content).toContain("synthetic@example.test");expect(content).not.toContain("EXPIRED MESSAGE");
   const actual=await worker.fetch(inbox(auth),s.env);expect(actual.status).toBe(200);
+  const control=await worker.fetch(new Request(ROOT+"/dashboard",{headers:{Authorization:auth}}),s.env);
+  expect(control.status).toBe(200);
+  expect(await control.text()).toContain('href="/dashboard/feedback-inbox"');
+  const anonymousControl=await worker.fetch(new Request(ROOT+"/dashboard"),s.env);
+  expect(anonymousControl.status).toBe(401);
+  expect(await anonymousControl.text()).not.toContain("feedback-inbox");
  });
  it("honors the existing 90-day cutoff even with feedback disabled and the actual scheduled route",async()=>{
   const s=await setup();
