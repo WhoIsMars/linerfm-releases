@@ -15,6 +15,7 @@ for (const [locale,price,once] of languages) {
       const mobile=viewport.width<500;
       const ctx=await browser.newContext({viewport,isMobile:mobile,hasTouch:mobile,userAgent:mobile?PHONE:undefined});
       const page=await ctx.newPage();
+      await page.clock.setFixedTime(new Date("2026-12-28T12:00:00Z")); // Regular price before the offer.
       await page.addInitScript(()=>localStorage.setItem("linerfm.tt-consent","denied"));
       await page.emulateMedia({reducedMotion:"reduce"});
       await page.route("https://**/*",route=>route.abort());

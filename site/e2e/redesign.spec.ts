@@ -144,6 +144,7 @@ test.describe("at 1440x900", () => {
 
   // Dalla 2.3.0 (27/12/2026) c'e' la demo di 3 minuti (src-tauri/src/taste.rs), non una prova a giorni.
   test("the FAQ offers the demo and says there is no longer trial", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-12-28T12:00:00Z")); // Regular price before the offer.
     await page.goto("/");
     const a = page.locator('#faq details[data-faq="trial"] p');
     await expect(a).toContainText("There is a 3-minute demo");

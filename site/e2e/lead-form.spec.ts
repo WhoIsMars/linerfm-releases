@@ -50,6 +50,7 @@ test.describe("on a phone (375 px, iPhone)", () => {
 
   test("the first screen is unchanged: Download and Buy, no email box", async ({ page }) => {
     await mockWorker(page);
+    await page.clock.setFixedTime(new Date("2026-12-28T12:00:00Z")); // Regular price before the offer.
     await page.goto("/");
     const hero = page.locator("#top");
     await expect(hero.getByRole("link", { name: "Download", exact: true })).toBeVisible();
