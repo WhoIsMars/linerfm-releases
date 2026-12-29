@@ -1,6 +1,6 @@
 ---
 import { messages, type Locale } from "../i18n";
-import { DISCORD_URL } from "../config/links";
+import { DISCORD_URL, MS_STORE_URL } from "../config/links";
 // Prima le obiezioni che fermano un download (sicurezza, avvisi, prova, rimborsi), poi il resto.
 // 23/10 (confronto con iBaila): le paure che fermano un download (microfono, permessi, consumo) hanno
 // una risposta ciascuna, subito dopo gli avvisi di sicurezza. Ogni frase e' verificata nel repo dell'app:
@@ -22,8 +22,20 @@ const { locale = "en" } = Astro.props;
 const copy = messages(locale);
 const [contactStart, contactEnd] = copy.faq.contact.split("{link}");
 const faqIds = ["safe", "warning-mac", "warning-windows", "included", "gift", "microphone", "permissions", "power", "trial", "refunds"] as const;
+// The same localized question/answer strings are rendered below. No separate claims.
+const faqLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  inLanguage: locale,
+  mainEntity: faqIds.map((id) => ({
+    "@type": "Question",
+    name: copy.faq[`${id}Q`],
+    acceptedAnswer: { "@type": "Answer", text: copy.faq[`${id}A`] },
+  })),
+});
 
 ---
+<script type="application/ld+json" set:html={faqLd} />
 <section id="faq" class="section" aria-labelledby="faq-title">
   <div class="max-w-[1240px] w-full mx-auto px-5 sm:px-6 grid md:grid-cols-[1fr_1.5fr] gap-12 md:gap-20">
     <div class="md:sticky md:top-28 self-start">
@@ -38,9 +50,16 @@ const faqIds = ["safe", "warning-mac", "warning-windows", "included", "gift", "m
             {copy.faq[`${id}Q`]}
             <span class="faq-item__plus" aria-hidden="true">+</span>
           </summary>
-          <p class="mt-3 text-[0.9375rem] text-fg-3 leading-relaxed max-w-[60ch]">{copy.faq[`${id}A`]}</p>
+          <p class="mt-3 text-[0.9375rem] text-fg-3 leading-relaxed max-w-[60ch]">{copy.faq[`${id}A`]}{id === "warning-windows" && <> <a href={MS_STORE_URL} target="_blank" rel="noopener" data-faq-store class="underline underline-offset-2 hover:text-fg">{copy.installer.store}</a>.</>}</p>
         </details>
       ))}
     </div>
   </div>
 </section>
+
+<script>
+  import { track } from "../lib/stats";
+  document.querySelectorAll<HTMLAnchorElement>("a[data-faq-store]").forEach((a) => {
+    a.addEventListener("click", () => track("download", "windows-store"));
+  });
+</script>
