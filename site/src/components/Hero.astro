@@ -37,7 +37,7 @@ const windows = localizedPath(base, locale, "windows/");
           {/* Buy first, without hiding the direct installer or the 3-minute demo. */}
           <BuyCTA locale={locale} />
           <div class="desktop-only hero-dl"><DownloadButton labels={locale === "en" ? undefined : copy.installer} downloadLabel={copy.nav.download} compact secondary client:load /></div>
-          <a href="#download" class="phone-only btn-ghost font-semibold px-5 py-3.5 rounded-full">{copy.nav.download}</a>
+          <a href="#lead-download-panel" class="phone-only btn-ghost hero-mail font-semibold px-5 py-3.5 rounded-full" aria-label={copy.lead.cta+" · "+copy.lead.toComputer} data-mobile-email-link><span>{copy.lead.cta}</span><small>{copy.lead.toComputer}</small></a>
         </div>
         {/* Solo su telefono: prima delle scorciatoie di pagamento, chiarire su quale dispositivo si installa l'app. */}
         <p class="phone-only mx-auto max-w-sm text-fg-2 text-sm leading-snug text-pretty">{copy.hero.phone}</p>
@@ -85,6 +85,8 @@ const windows = localizedPath(base, locale, "windows/");
   @media(min-width:1024px) { .windows-proof { margin-left:0; } }
   @media(max-width:359px) { .windows-proof { grid-template-columns:minmax(0, 6.3rem) minmax(0,1fr); gap:.6rem; padding:.65rem; } }
 
+  .hero-mail { min-height:64px; flex-direction:column; gap:4px; line-height:1.15; font-size:.92rem; }
+  .hero-mail small { color:var(--color-fg-2); font-size:.73rem; font-weight:500; }
   @media(max-width:767px) {
     .hero { padding-block:2rem 4rem; }
     .hero-grid { gap:1.15rem; }
@@ -94,7 +96,7 @@ const windows = localizedPath(base, locale, "windows/");
     [data-hero-copy] .t-lead { margin-top:.65rem; font-size:.96rem; line-height:1.45; }
     [data-hero-copy] [data-reveal][style="--i:4"] { margin-top:.95rem; }
     .hero-cta { gap:.55rem; }
-    .hero-cta .phone-only { display:inline-flex; align-items:center; justify-content:center; text-align:center; padding:.8rem 1rem; border:1px solid #777; color:#fff; }
+    .hero-cta .phone-only { display:inline-flex; align-items:center; justify-content:center; text-align:center; padding:.75rem .85rem; border:1px solid #777; color:#fff; }
   }
 
   :global(:root.ua-mobile) .hero-cta .phone-only { display:inline-flex; align-items:center; justify-content:center; text-align:center; }

@@ -23,7 +23,7 @@
     "title": "Tu escritorio cobra vida",
     "halo": "con cada canción.",
     "lead": "Una sola aplicación de escritorio musical para Mac y Windows: fondos animados, letras sincronizadas, widgets personalizables, notch o barra superior, salvapantallas, listas con IA y efectos de sonido en Mac.",
-    "phone": "LinerFM funciona en Mac y Windows. Abre esta página en tu ordenador para instalarlo.",
+    "phone": "LinerFM funciona en Mac y Windows. Envíate el enlace por correo para abrirlo en tu ordenador.",
     "offer": "Pruébalo 3 minutos con tu propia canción. Sin cuenta ni suscripción.",
     "oneTime": "PAGO ÚNICO",
     "fullLicense": "La aplicación completa requiere una licencia.",
@@ -216,9 +216,13 @@
     "intel": "Mac con Intel"
   },
   "lead": {
+    "cta": "Enviar enlace",
+    "toComputer": "A Mac o PC",
+    "panelTitle": "Envía el enlace de descarga a tu ordenador",
+    "panelHint": "Abre el correo en tu Mac o PC con Windows y elige el instalador.",
     "label": "Tu correo electrónico",
     "send": "Envíame el enlace para Mac o PC",
-    "privacy": "Solo te enviaremos el enlace de descarga.",
+    "privacy": "Solo te enviaremos el enlace de descarga. Sin boletín.",
     "ok": "Recibido. Te enviaremos el enlace por correo. Ábrelo en tu Mac o PC.",
     "invalid": "Introduce una dirección de correo válida.",
     "limit": "Demasiados intentos. Espera un minuto y vuelve a intentarlo.",

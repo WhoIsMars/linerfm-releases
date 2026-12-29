@@ -8,7 +8,7 @@ const IPHONE_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleW
 const IPAD_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";
 const MAC_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36";
 const BUTTON = "Email me the link for my Mac or PC";
-const LINE = "We email you the download link, nothing else.";
+const LINE = "We email you the download link, nothing else. No newsletter.";
 const RELEASE = {
   tag_name: "v1.2.4", html_url: "https://github.com/WhoIsMars/linerfm-releases/releases/tag/v1.2.4", assets: [
     { name: "LinerFM_1.2.4_aarch64.dmg", size: 34700000, browser_download_url: "https://example.test/LinerFM_1.2.4_aarch64.dmg" },
@@ -48,12 +48,12 @@ test.describe("on a phone (375 px, iPhone)", () => {
     expect((await box.boundingBox())!.y).toBeLessThan((await install.boundingBox())!.y);
   });
 
-  test("the first screen is unchanged: Download and Buy, no email box", async ({ page }) => {
+  test("the first screen has Email link and Buy, no email box", async ({ page }) => {
     await mockWorker(page);
     await page.clock.setFixedTime(new Date("2026-12-28T12:00:00Z")); // Regular price before the offer.
     await page.goto("/");
     const hero = page.locator("#top");
-    await expect(hero.getByRole("link", { name: "Download", exact: true })).toBeVisible();
+    await expect(hero.getByRole("link", { name: "Email link · To Mac or PC", exact: true })).toBeVisible();
     await expect(hero.getByRole("link", { name: "Buy · €13.49" })).toBeVisible();
     await expect(hero.getByRole("textbox", { name: "Your email" })).toHaveCount(0);
   });

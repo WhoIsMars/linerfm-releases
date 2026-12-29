@@ -23,7 +23,7 @@
     "title": "Sul desktop prende vita",
     "halo": "la musica che ascolti.",
     "lead": "Un’unica app musicale per il desktop di Mac e Windows: sfondi dinamici, testi sincronizzati, widget personalizzabili, notch o barra superiore, screensaver, playlist IA ed effetti audio su Mac.",
-    "phone": "LinerFM funziona su Mac e Windows. Apri questa pagina sul computer per installarlo.",
+    "phone": "LinerFM funziona su Mac e Windows. Mandati il link via email per aprirlo sul computer.",
     "offer": "Provalo per 3 minuti con la tua canzone. Senza account né abbonamento.",
     "oneTime": "PAGAMENTO UNA TANTUM",
     "fullLicense": "L’app completa richiede una licenza.",
@@ -216,9 +216,13 @@
     "intel": "Mac con Intel"
   },
   "lead": {
+    "cta": "Invia link",
+    "toComputer": "Al Mac o PC",
+    "panelTitle": "Invia il link di download al computer",
+    "panelHint": "Apri l’email sul tuo Mac o PC Windows e scegli il programma di installazione.",
     "label": "La tua email",
     "send": "Mandami il link per Mac o PC",
-    "privacy": "Ti mandiamo solo il link per scaricare l’app.",
+    "privacy": "Ti mandiamo solo il link per scaricare l’app. Nessuna newsletter.",
     "ok": "Ricevuto. Ti manderemo il link via email. Aprilo sul tuo Mac o PC.",
     "invalid": "Inserisci un indirizzo email valido.",
     "limit": "Troppi tentativi. Aspetta un minuto e riprova.",
