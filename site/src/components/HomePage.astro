@@ -15,6 +15,7 @@ import Faq from "./Faq.astro";
 import Download from "./Download.astro";
 import Footer from "./Footer.astro";
 import Newsletter from "./Newsletter.astro";
+import FeedbackTeaser from "./FeedbackTeaser.astro";
 import { localizedFeatureScreens } from "../data/home";
 import { messages, type Locale } from "../i18n";
 
@@ -76,6 +77,7 @@ const families = Object.entries(labels).filter(([id]) => id !== "edge-light" && 
     <FeatureScreen locale={locale} screen={shown.find(screen => screen.id === "search")!} />
     <Pricing locale={locale} />
     <Community locale={locale} />
+    <FeedbackTeaser locale={locale} />
 
     <Faq locale={locale} />
     <Download locale={locale} />

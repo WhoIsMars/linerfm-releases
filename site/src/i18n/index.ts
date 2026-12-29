@@ -23,7 +23,7 @@ export function messages(locale: Locale): Messages {
 
 export const locales = Object.keys(languages) as Locale[];
 
-export type LocalizedPage = "" | "windows/";
+export type LocalizedPage = "" | "windows/" | "feedback/";
 
 export function localizedPath(base: string, locale: Locale, page: LocalizedPage = ""): string {
   const languagePath = locale === "en" ? "" : `${locale}/`;

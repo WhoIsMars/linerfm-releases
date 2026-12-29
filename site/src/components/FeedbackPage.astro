@@ -1,0 +1,123 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import LanguageSwitcher from "./LanguageSwitcher.astro";
+import { feedbackCopy } from "../lib/feedback-copy";
+import { localizedPath, type Locale } from "../i18n";
+import { DISCORD_URL } from "../config/links";
+interface Props { locale: Locale }
+const {locale} = Astro.props;
+const c=feedbackCopy[locale];
+const base=import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const home=localizedPath(base,locale);
+const endpoint="https://linerfm-site-stats.piccoletto.workers.dev/feedback";
+---
+<BaseLayout locale={locale} localizedPage="feedback/" title={c.eyebrow+" | LinerFM"} description={c.lead} noindex privateForm>
+  <header class="feedback-header">
+    <a class="brand-link" href={home} aria-label={c.back}><img src={base+"favicon-32.png"} width="24" height="24" alt="" />Liner<span>FM</span></a>
+    <LanguageSwitcher locale={locale} page="feedback/" />
+  </header>
+  <main id="main-content" class="feedback-main ph-no-capture">
+    <div class="feedback-intro">
+      <a class="back-link" href={home}>&larr; {c.back}</a>
+      <p class="feedback-eyebrow">{c.eyebrow}</p>
+      <h1>{c.title}</h1>
+      <p class="feedback-lead">{c.lead}</p>
+      <div class="feedback-note">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3 4 6v6c0 4 4 7 8 9 4-2 8-5 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+        <div><p>{c.privateNote}</p><p class="mt-3">{c.retention}</p><a class="privacy-link" href={base+"privacy/#feedback"}>{c.privacy}{locale!=="en"?" (EN)":""}</a></div>
+      </div>
+    </div>
+    <div class="feedback-card">
+      <form method="post" action="#" data-feedback-form class="ph-no-capture" data-endpoint={endpoint} data-locale={locale} data-messages={JSON.stringify({sending:c.sending,send:c.send,invalid:c.invalid,limited:c.limited,failed:c.failed})}>
+        <div data-feedback-fields>
+          <div class="field-grid">
+            <label>{c.category}
+              <select name="category" required>
+                <option value="" disabled selected>{c.choose}</option><option value="idea">{c.idea}</option><option value="bug">{c.bug}</option><option value="general">{c.general}</option>
+              </select>
+            </label>
+            <label>{c.platform}
+              <select name="platform"><option value="">{c.unspecified}</option><option value="mac">{c.mac}</option><option value="windows">{c.windows}</option></select>
+            </label>
+          </div>
+          <label class="message-label" for="feedback-message">{c.message}</label>
+          <textarea id="feedback-message" name="message" rows="6" required minlength="5" maxlength="2000" placeholder={c.placeholder} aria-describedby="feedback-limit"></textarea>
+          <div class="limit"><span id="feedback-limit">{c.limit}</span><span aria-hidden="true" data-feedback-count>0/2000</span></div>
+          <label class="email-label" for="feedback-email">{c.email}</label>
+          <input id="feedback-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" placeholder={c.emailPlaceholder} aria-describedby="feedback-email-help" />
+          <p id="feedback-email-help" class="field-help">{c.emailHelp}</p>
+          <label class="feedback-honeypot" aria-hidden="true">Website<input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
+          <p data-feedback-error role="alert" hidden class="feedback-error"></p>
+          <button type="submit" class="btn-primary feedback-submit" disabled>{c.send}</button>
+          <p data-feedback-nojs class="field-help">{c.nojs}</p>
+        </div>
+        <div class="feedback-success" data-feedback-success hidden tabindex="-1">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="24" cy="24" r="20"/><path d="m15 24 6 6 12-12"/></svg>
+          <p role="status">{c.success}</p>
+          <p class="field-help">{c.receipt}</p>
+          <code data-feedback-receipt></code>
+          <button type="button" class="btn-ghost feedback-submit" data-feedback-again>{c.again}</button>
+        </div>
+      </form>
+    </div>
+    <div class="support">
+        <h2>{c.support}</h2><p>{c.supportText}</p>
+        <div class="support-links"><a href="mailto:hello@linerfm.xyz">hello@linerfm.xyz</a><a href={DISCORD_URL} rel="noreferrer">Discord ↗</a></div>
+      </div>
+  </main>
+</BaseLayout>
+<style>
+.feedback-header{width:min(980px,100%);margin:0 auto;padding:20px 24px;display:flex;justify-content:space-between;align-items:center}
+.brand-link{display:flex;align-items:center;gap:7px;min-height:44px;font-weight:700;font-size:1.15rem;letter-spacing:-.03em}.brand-link span{color:var(--color-green-500);margin-left:-7px}
+.feedback-main{width:min(980px,100%);margin:0 auto;padding:clamp(2rem,7vw,5rem) 24px 4rem;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);grid-template-areas:"intro card" "support card";align-items:start;column-gap:clamp(2rem,6vw,4.5rem);row-gap:1rem}
+.feedback-intro{grid-area:intro}.back-link{display:inline-flex;color:var(--color-fg-2);min-height:44px;align-items:center;font-size:.8rem;margin-bottom:.75rem}
+.feedback-eyebrow{font-size:.75rem;color:#a6e9b9;font-weight:650;letter-spacing:.07em;text-transform:uppercase}
+h1{font-size:clamp(2.4rem,5.5vw,4.6rem);font-weight:730;letter-spacing:-.055em;line-height:1.03;text-wrap:balance;margin:.6rem 0 1.15rem}
+.feedback-lead{font-size:1.05rem;line-height:1.55;color:var(--color-fg-2)}
+.feedback-note{display:grid;grid-template-columns:24px minmax(0,1fr);gap:.8rem;border-top:1px solid var(--color-hairline);padding-top:1.35rem;margin-top:1.7rem;color:var(--color-fg-2);font-size:.86rem;line-height:1.6}.feedback-note svg{color:#a7e4ba}
+.privacy-link,.support-links a{display:inline-flex;min-height:44px;align-items:center;text-decoration:underline;text-underline-offset:3px;color:var(--color-fg)}
+.support{grid-area:support;border-top:1px solid var(--color-hairline);margin-top:.7rem;padding-top:1.1rem}.support h2{color:var(--color-fg);font-weight:650;font-size:.9rem}.support p{font-size:.85rem;color:var(--color-fg-2);line-height:1.5;margin-top:.4rem}.support-links{display:flex;flex-wrap:wrap;gap:1rem;font-size:.8rem}
+.feedback-card{grid-area:card;margin-top:3rem;padding:clamp(1rem,3vw,1.7rem);border:1px solid var(--color-hairline);background:#121212;border-radius:20px;box-shadow:0 12px 60px #0005}
+.field-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.85rem}.feedback-card label{display:block;color:var(--color-fg);font-size:.85rem;font-weight:600;line-height:1.4}
+.feedback-card input,.feedback-card textarea,.feedback-card select{display:block;width:100%;margin-top:.45rem;background:#090909;color:#f2f4f2;border:1px solid #676767;border-radius:10px;padding:.7rem .75rem;min-height:46px;font-size:1rem;font-family:inherit;outline:none}
+.feedback-card textarea{min-height:146px;resize:vertical;line-height:1.5}.feedback-card select{padding-right:1rem;color-scheme:dark;appearance:auto}.feedback-card input:focus,.feedback-card textarea:focus,.feedback-card select:focus{border-color:#9ff0bd;box-shadow:0 0 0 1px #9ff0bd}
+.message-label,.email-label{margin-top:1.2rem}.limit{display:flex;justify-content:space-between;gap:.5rem;color:var(--color-fg-3);font-size:.71rem;margin-top:.35rem}.field-help{color:var(--color-fg-2);font-size:.75rem;line-height:1.5;margin-top:.5rem}
+.feedback-honeypot{position:absolute!important;left:-10000px!important;width:1px;height:1px;overflow:hidden}.feedback-error{margin-top:1rem;color:#ffb4b4;font-size:.85rem}.feedback-submit{width:100%;min-height:48px;border-radius:999px;margin-top:1.2rem;padding:.75rem 1rem;font-weight:650}
+.feedback-submit:disabled{opacity:.55;cursor:not-allowed}.feedback-success{text-align:center;padding:1.3rem .1rem}.feedback-success svg{margin:0 auto 1rem;color:#a7edbb}.feedback-success [role=status]{font-size:1.1rem;font-weight:650;line-height:1.5}.feedback-success code{display:block;margin:.75rem auto;color:#eee;font-size:.76rem;overflow-wrap:anywhere;padding:.6rem;border:1px solid var(--color-hairline);border-radius:8px;user-select:all}
+[hidden]{display:none!important}.feedback-success:focus{outline:none}
+@media(max-width:767px){.feedback-header{padding:9px 18px}.feedback-main{grid-template-columns:1fr;grid-template-areas:"intro" "card" "support";padding:1.25rem 18px 3rem;gap:1.35rem}.feedback-card{margin-top:0}.feedback-note{margin-top:1.2rem;padding-top:1rem}.support{margin-top:0}.back-link{margin-bottom:.25rem}h1{font-size:clamp(2rem,8vw,3rem)}}
+@media(max-width:380px){.field-grid{grid-template-columns:1fr}}
+</style>
+<script>
+  const form=document.querySelector<HTMLFormElement>("[data-feedback-form]");
+  if(form){
+    const fields=form.querySelector<HTMLElement>("[data-feedback-fields]")!;
+    const message=form.querySelector<HTMLTextAreaElement>("textarea")!;
+    const button=form.querySelector<HTMLButtonElement>("button[type=submit]")!;
+    const error=form.querySelector<HTMLElement>("[data-feedback-error]")!;
+    const success=form.querySelector<HTMLElement>("[data-feedback-success]")!;
+    const receipt=form.querySelector<HTMLElement>("[data-feedback-receipt]")!;
+    const count=form.querySelector<HTMLElement>("[data-feedback-count]")!;
+    const labels=JSON.parse(form.dataset.messages!);
+    const updateCount=()=>{count.textContent=message.value.length+"/2000";};
+    message.addEventListener("input",updateCount);
+    form.querySelector("[data-feedback-again]")!.addEventListener("click",()=>{success.hidden=true;receipt.textContent="";fields.hidden=false;form.reset();updateCount();form.querySelector("select")!.focus();});
+    button.disabled=false;
+    form.querySelector<HTMLElement>("[data-feedback-nojs]")!.hidden=true;
+    form.addEventListener("submit",async(ev)=>{
+      ev.preventDefault();error.hidden=true;
+      const data=new FormData(form);
+      const payload={category:data.get("category"),platform:data.get("platform"),locale:form.dataset.locale,message:String(data.get("message")??"").trim(),email:String(data.get("email")??"").trim(),website:data.get("website")};
+      if(!form.reportValidity()||payload.message.length<5||payload.message.length>2000){error.textContent=labels.invalid;error.hidden=false;return;}
+      button.disabled=true;button.textContent=labels.sending;
+      try{
+        const res=await fetch(form.dataset.endpoint!,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(payload),credentials:"omit",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(12000)});
+        if(res.status!==201){error.textContent=res.status===429?labels.limited:res.status===400?labels.invalid:labels.failed;error.hidden=false;return;}
+        const response=await res.json();
+        if(typeof response.receipt!=="string"||!(/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/).test(response.receipt))throw new Error("invalid receipt");
+        receipt.textContent=response.receipt;form.reset();updateCount();fields.hidden=true;success.hidden=false;success.focus();
+      }catch{error.textContent=labels.failed;error.hidden=false;}
+      finally{button.disabled=false;button.textContent=labels.send;}
+    });
+  }
+</script>

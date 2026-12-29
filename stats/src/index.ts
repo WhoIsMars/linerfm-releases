@@ -5,11 +5,14 @@ import { handleDashOnline, type Env as DashEnv } from "./dash-online";
 import { handleScheduled, type NotifyEnv } from "./notify";
 import { handleNewsletter, cleanupNewsletter, type NewsletterEnv } from "./newsletter";
 
-type Env = DashEnv & NotifyEnv & LeadEnv & NewsletterEnv;
+import { handleFeedback, handleFeedbackInbox, cleanupFeedback, type FeedbackEnv } from "./feedback";
+type Env = DashEnv & NotifyEnv & LeadEnv & NewsletterEnv & FeedbackEnv;
 
 export default {
   async fetch(req: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
     const url = new URL(req.url);
+    if (url.pathname === "/feedback") return handleFeedback(req, env, Date.now());
+    if (url.pathname === "/dashboard/feedback-inbox" || url.pathname === "/dashboard/feedback-inbox/") return handleFeedbackInbox(req, env, Date.now());
     if (url.pathname === "/newsletter" || url.pathname.startsWith("/newsletter/")) return handleNewsletter(req, env, Date.now());
     if (url.pathname === "/dashboard" || url.pathname.startsWith("/dashboard/")) {
       // la pagina nuova (dash-online.ts); le vecchie schede a /dashboard?tab=..., il link ?k= e il "Togli" restano lì
@@ -28,6 +31,6 @@ export default {
   },
   // cron "0 */6 * * *" (wrangler.toml): riepilogo numeri su #metrics
   async scheduled(event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
-    ctx.waitUntil(Promise.all([handleScheduled(env, event.scheduledTime), cleanupNewsletter(env, event.scheduledTime)]));
+    ctx.waitUntil(Promise.all([handleScheduled(env, event.scheduledTime), cleanupNewsletter(env, event.scheduledTime), cleanupFeedback(env, event.scheduledTime)]));
   },
 };
