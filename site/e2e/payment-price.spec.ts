@@ -3,6 +3,7 @@ import { test, expect } from "@playwright/test";
 for (const width of [320, 390, 1280]) {
   test("price and buy links at " + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 820 });
+    await page.clock.setFixedTime(new Date("2026-12-28T12:00:00Z")); // Regular price before the offer.
     await page.goto("/");
     const card = page.locator(".price-card");
     await card.scrollIntoViewIfNeeded();

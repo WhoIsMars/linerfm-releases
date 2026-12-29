@@ -16,6 +16,17 @@ interface Props {
 }
 const { locale = "en", localizedPage } = Astro.props;
 const copy = messages(locale);
+const deadlines = {
+  en: "Offer ends Jan 5, 2027 at 08:00 UTC",
+  it: "Fino al 5 gennaio 2027 alle 09:00 CET",
+  de: "Bis 5. Januar 2027 um 09:00 MEZ",
+  es: "Hasta el 5 de enero de 2027 a las 08:00 UTC",
+  fr: "Jusqu’au 5 janvier 2027 à 09:00 CET",
+};
+const showOffer = !noOfferPath(Astro.url.pathname);
+function noOfferPath(path: string) {
+  return /\/(?:privacy|thanks|newsletter|bye|changelog|tt)(?:\/|$)/.test(path);
+}
 const {
   title = copy.meta.title,
   description = copy.meta.description,
@@ -81,7 +92,21 @@ const og = new URL(`${base}${ogImage.replace(/^\//, "")}`, Astro.site ?? "http:/
   </head>
   <body>
     <a class="skip-link" href="#main-content">{copy.nav.skip}</a>
+    {showOffer && <aside id="week-offer" hidden>
+      <s>{locale === "en" ? "€13.49" : "13,49 €"}</s>
+      <strong>{locale === "en" ? "€9.99" : "9,99 €"}</strong>
+      <span>{deadlines[locale]}</span>
+    </aside>}
+    <style>
+      #week-offer:not([hidden]) { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px 12px; padding:9px 14px; background:#16271f; color:#f5fff7; font-size:14px; text-align:center; }
+      #week-offer s { color:#c2d0c8; }
+      #week-offer strong { color:#99f5ba; font-size:17px; }
+    </style>
     <slot />
+    <script>
+      import { mountWeekOffer } from "../lib/week-offer";
+      mountWeekOffer();
+    </script>
     <script>
       import { track, rememberedSrc, rememberedSid, checkoutAttribution } from "../lib/stats";
       track("view");

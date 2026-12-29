@@ -53,6 +53,7 @@ test.describe("the FAQ answers the fears that stop a download", () => {
 
 test.describe("pricing is four clear rows, no trial first", () => {
   test("four rows, in this order", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-12-28T12:00:00Z")); // Regular price before the offer.
     await page.goto("/");
     const rows = page.locator("#pricing ul > li");
     await expect(rows).toHaveCount(4);

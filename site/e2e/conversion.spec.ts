@@ -43,6 +43,7 @@ test.describe("on a phone (375 px, iPhone)", () => {
   test.use({ viewport: { width: 375, height: 667 }, userAgent: IPHONE_UA, isMobile: true, hasTouch: true });
 
   test("says it is a computer app in the first screen, and keeps Download and Buy", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-12-28T12:00:00Z")); // Regular price before the offer.
     await page.goto("/");
     const hero = page.locator("#top");
     const line = hero.getByText(PHONE_LINE);
@@ -91,6 +92,7 @@ test.describe("on a desktop (1280 px, Mac)", () => {
         { name: "LinerFM_1.1.1_x64-setup.exe", size: 31400000, browser_download_url: "https://example.test/LinerFM_1.1.1_x64-setup.exe" },
       ] }),
     }));
+    await page.clock.setFixedTime(new Date("2026-12-28T12:00:00Z")); // Regular price before the offer.
     await page.goto("/");
     const hero = page.locator("#top");
     const main = hero.getByRole("link", { name: /Download for Mac/ });
