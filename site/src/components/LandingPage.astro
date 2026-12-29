@@ -32,12 +32,13 @@ interface Props {
   lead: string;
   clip: { src: string; webm?: string; alt: string };
   windowsGuide?: string;
+  relatedGuide?: { label: string; path: string };
   featuresTitle: string;
   features: Item[];
   compare?: Compare;
   faq: { q: string; a: string }[];
 }
-const { directDownload = false, windowsGuide, title, description, eyebrow, h1, lead, clip, featuresTitle, features, compare, faq } = Astro.props;
+const { directDownload = false, windowsGuide, relatedGuide, title, description, eyebrow, h1, lead, clip, featuresTitle, features, compare, faq } = Astro.props;
 const base = (import.meta.env.BASE_URL as string).replace(/\/?$/, "/");
 const faqLd = JSON.stringify({
   "@context": "https://schema.org",
@@ -127,6 +128,7 @@ const faqLd = JSON.stringify({
           </div>
         ))}
       </dl>
+      {relatedGuide && <p class="mt-8 text-sm text-fg-3">Related guide: <a class="underline hover:text-fg" href={`${base}${relatedGuide.path}`}>{relatedGuide.label}</a>.</p>}
       <p class="mt-8 text-sm text-fg-3"><a href={base} class="underline hover:text-fg">See everything LinerFM does</a>.</p>
     </section>
   </main>
