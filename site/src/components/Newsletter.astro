@@ -52,7 +52,7 @@ const copy = {
       data-endpoint={NEWSLETTER_URL} data-locale={locale} data-version="2026-12-28-v1"
       data-sending={copy.sending} data-sent={copy.sent} data-error={copy.error} data-limited={copy.limited}>
       <label for="newsletter-email" class="newsletter-label">{copy.email}</label>
-      <input id="newsletter-email" name="email" type="email" autocomplete="email" maxlength="254" required placeholder={copy.example} />
+      <input id="newsletter-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" required placeholder={copy.example} />
       <label class="newsletter-consent">
         <input type="checkbox" name="consent" required />
         <span>{copy.consent}</span>

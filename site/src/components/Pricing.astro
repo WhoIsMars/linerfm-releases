@@ -1,6 +1,6 @@
 ---
 import { messages, type Locale } from "../i18n";
-import { CHECKOUT_URL, DISCORD_URL } from "../config/links";
+import { CHECKOUT_URL, DISCORD_URL, MS_STORE_URL } from "../config/links";
 import CheckoutShortcuts from "./CheckoutShortcuts.astro";
 // "No account. Pay once." (24/10/2026, owner: iBaila lo dice e noi no). A sinistra le due promesse
 // in grande, a destra la scheda del prezzo con le quattro righe di sempre, la prima riga dice che non c'e' prova.
@@ -31,6 +31,22 @@ const perks = [perkTrial, perkUpdates, perkLicense, perkHistory];
       <p class="mt-6 text-sm text-fg-3 max-w-[40ch] mx-auto lg:mx-0" data-reveal style="--i:2">
         {makerStart}<a href={DISCORD_URL} data-discord="pricing" class="underline underline-offset-4 hover:text-fg">Discord</a>{makerEnd}
       </p>
+      <div class="mt-5 max-w-[42ch] mx-auto lg:mx-0 text-sm text-fg-2" data-support-proof>
+        <p class="font-medium text-fg">{copy.pricing.supportTitle}</p>
+        <div class="mt-2 flex flex-wrap justify-center lg:justify-start gap-x-4 gap-y-2 text-xs">
+          <a href="mailto:hello@linerfm.xyz" class="underline underline-offset-4 hover:text-fg">{copy.pricing.supportEmail}</a>
+          <a href={MS_STORE_URL} class="underline underline-offset-4 hover:text-fg">{copy.pricing.storeProof}</a>
+          <a href={base + "changelog/"} class="underline underline-offset-4 hover:text-fg" hreflang="en">{copy.pricing.releaseProof}{locale !== "en" && ` (${copy.nav.english})`}</a>
+        </div>
+      </div>
+      <aside class="community-proof mt-6 mx-auto lg:mx-0" aria-labelledby="community-proof-title" data-community-proof>
+        <h3 id="community-proof-title">{copy.pricing.communityTitle}</h3>
+        <div class="community-quotes">
+          <blockquote lang="en">“The sidebar feature is amazing btw!”</blockquote>
+          <blockquote lang="en">“me and my friend […] love this plugin”</blockquote>
+        </div>
+        <p>{copy.pricing.communityDisclosure}</p>
+      </aside>
       <p class="mt-5 text-sm text-fg-2 max-w-[42ch] mx-auto lg:mx-0">
         {copy.pricing.whyPay} {copy.pricing.compareWith}
         <a href={`${base}vs/rainmeter/`} class="underline underline-offset-4 hover:text-fg" hreflang="en">Rainmeter</a> ·
@@ -83,3 +99,11 @@ const perks = [perkTrial, perkUpdates, perkLicense, perkHistory];
     </div>
   </div>
 </section>
+
+<style>
+  .community-proof { text-align:left; max-width:32rem; padding:.9rem 1rem; border:1px solid var(--color-hairline); border-radius:1rem; background:rgba(255,255,255,.025); }
+  .community-proof h3 { font-size:.8rem; color:var(--color-fg-2); font-weight:600; }
+  .community-quotes { display:grid; gap:.65rem; margin:.75rem 0; }
+  .community-quotes blockquote { border-left:2px solid #707070; padding-left:.75rem; font-size:.88rem; font-weight:550; color:var(--color-fg); line-height:1.55; }
+  .community-proof > p { font-size:.7rem; color:var(--color-fg-2); line-height:1.4; }
+</style>
