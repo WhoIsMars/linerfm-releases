@@ -33,8 +33,10 @@ for (const locale of locales) test(`${locale}: real Windows capture, meaningful 
   await expect(proof.locator("img")).toHaveAttribute("src","/video/clip-windows.jpg");
   await expect(proof.locator("img")).toHaveAttribute("alt",messages.hero.windowsProofAlt);
   await proof.scrollIntoViewIfNeeded();
-  await expect.poll(()=>proof.locator("img").evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth===1280)).toBe(true);
-  const alts=await page.locator("#top [data-license-value] img").evaluateAll(images=>images.map(img=>img.getAttribute("alt")));
+  await expect.poll(()=>proof.locator("img").evaluate((img:HTMLImageElement)=>img.complete&&img.currentSrc.endsWith("/video/clip-windows-thumb.webp")&&img.naturalWidth===640)).toBe(true);
+  const photos=page.locator("#top [data-license-value] img");
+  for(const image of await photos.all()){await image.scrollIntoViewIfNeeded();await expect.poll(()=>image.evaluate((img:HTMLImageElement)=>img.complete&&img.currentSrc.endsWith("-thumb.webp")&&img.naturalWidth===320)).toBe(true);expect(await image.evaluate(img=>img.getBoundingClientRect().width)).toBeLessThanOrEqual(92);}
+  const alts=await photos.evaluateAll(images=>images.map(img=>img.getAttribute("alt")));
   expect(alts).toEqual([messages.value.desktopAlt,messages.value.controlsAlt,messages.value.screenAlt,messages.value.aiAlt]);
   const community=page.locator("[data-community-proof]");
   await expect(community.getByRole("heading")).toHaveText(messages.pricing.communityTitle);
