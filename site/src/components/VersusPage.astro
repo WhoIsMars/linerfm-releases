@@ -11,6 +11,7 @@ import AmbientVideo from "./AmbientVideo.astro";
 import LitFrame from "./LitFrame.astro";
 import Footer from "./Footer.astro";
 import BuyCTA from "./BuyCTA.astro";
+import { messages } from "../i18n";
 import LicenseValue from "./LicenseValue.astro";
 import { FEATURE_SCREENS } from "../data/home";
 import { NOT_ON_PAGE } from "../data/versus";
@@ -89,6 +90,7 @@ const faqLd = JSON.stringify({
           <a href={`${base}#download`} class="btn-ghost font-semibold px-6 py-3.5 rounded-full">Download</a>
         </div>
         <p class="mt-4 text-sm font-semibold">The full app requires a license. Every future update included.</p>
+        <p class="mt-1 text-xs leading-snug text-fg-2" data-checkout-trust>{messages("en").hero.checkoutTrust}</p>
         <p class="mt-1 text-sm text-fg-2">Try it for 3 minutes with your own song before you buy.</p>
         <p class="mt-1 text-xs text-fg-3">Mac &amp; Windows · No account · No subscription · €13.49 once (about $15)</p>
         <LicenseValue compact />

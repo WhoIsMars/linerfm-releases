@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "LinerFM: widget de Spotify y letras sincronizadas para Mac y Windows",
-    "description": "Un reproductor en el notch, letras sincronizadas, fondos animados, un widget que sigue las portadas y listas con IA para Spotify, Apple Music y YouTube Music. Para Mac y Windows. 13,49 € en un solo pago."
+    "description": "Fondos animados, letras sincronizadas y widgets de música para Spotify y otros servicios en Mac y Windows. Pago único, sin suscripción. Demo de 3 minutos."
   },
   "nav": {
     "skip": "Ir al contenido principal",
@@ -19,11 +19,12 @@
     "windowsGuide": "Configura el widget de Spotify en Windows 11 o 10",
     "title": "Tu escritorio cobra vida",
     "halo": "con cada canción.",
-    "lead": "Fondos animados, letras sincronizadas, widgets personalizables, notch, salvapantallas, listas con IA y efectos de sonido en Mac.",
+    "lead": "Una sola aplicación de escritorio musical para Mac y Windows: fondos animados, letras sincronizadas, widgets personalizables, notch o barra superior, salvapantallas, listas con IA y efectos de sonido en Mac.",
     "phone": "LinerFM funciona en Mac y Windows. Abre esta página en tu ordenador para instalarlo.",
     "offer": "Pruébalo 3 minutos con tu propia canción. Sin cuenta ni suscripción.",
     "oneTime": "PAGO ÚNICO",
     "fullLicense": "La aplicación completa requiere una licencia.",
+    "checkoutTrust": "Pago seguro con Stripe o Lemon Squeezy. Clave de licencia por correo.",
     "ready": "¿Ya lo tienes claro?",
     "platforms": "Spotify, Apple Music, YouTube Music y SoundCloud · Mac y Windows",
     "alt": "Grabado con un teléfono: un MacBook y un monitor sobre un escritorio a oscuras. La canción cambia, de Mr. Blue Sky a Do I Wanna Know?, Feel Good Inc. y otras, y cada una repinta el fondo, las portadas y la letra en ambas pantallas.",
@@ -84,9 +85,9 @@
     "perkLicense": "Un ordenador a la vez, Mac o Windows. Puedes transferir la licencia cuando quieras.",
     "perkHistory": "Funciona en tu ordenador, sin cuenta, y no guardamos tu historial de escucha.",
     "buy": "Comprar LinerFM · 13,49 €",
-    "checkout": "Pago seguro. Revisa el total antes de pagar.",
+    "checkout": "Pago seguro con Stripe (tarjeta o cartera digital) o Lemon Squeezy (PayPal o tarjeta), según disponibilidad. Revisa los impuestos y el total antes de pagar.",
     "paid": "Se requiere una licencia. No hay plan gratuito.",
-    "gift": "¿Es un regalo? La clave llega por correo, normalmente en un minuto. Reenvíala y listo.",
+    "gift": "La clave de licencia se envía al correo que uses al pagar. ¿Es un regalo? Reenvía la clave.",
     "refunds": "Las compras son definitivas y no se ofrecen reembolsos. {link}.",
     "terms": "Condiciones completas (EULA)"
   },

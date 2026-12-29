@@ -33,6 +33,7 @@ const setup = [
 
     <BuyCTA locale={locale} class="relative mt-7 px-7" />
     <p class="mt-2 text-sm text-fg-2">{copy.pricing.subscription} {copy.pricing.perkUpdates}</p>
+    <p class="mt-1 text-xs leading-snug text-fg-2" data-checkout-trust>{copy.hero.checkoutTrust}</p>
     <p class="phone-only mt-4 text-sm text-fg-2">{copy.hero.phone}</p>
     {/* 25/10: da telefono anche l'email per ricevere il link, sopra i pulsanti che restano. */}
     <LeadForm locale={locale} id="lead-download" class="mt-6" />
