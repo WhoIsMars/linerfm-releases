@@ -90,6 +90,7 @@
     "whyPay": "Un bureau qui réagit à la musique, sans assembler séparément skins, outils de paroles et widgets du lecteur.",
     "compareWith": "Comparez avec",
     "offerLabel": "Offre du Nouvel An",
+    "offerYearEnd": "Offre de fin d’année",
     "offerRegular": "Prix habituel :",
     "countdownDays": "j",
     "countdownHours": "h",
@@ -177,8 +178,11 @@
     "macTitle": "Premier lancement sur macOS",
     "macLead": "Apple n’a pas encore notarisé LinerFM. Autorisez son ouverture au premier lancement :",
     "macStep1": "Ouvrez le .dmg et glissez LinerFM dans Applications.",
+    "macAlt1": "Image disque de LinerFM : icône de l’app à côté du dossier Applications.",
     "macStep2": "Un avertissement de sécurité apparaît au premier lancement, car Apple n’a pas encore notarisé l’app.",
+    "macAlt2": "Alerte macOS en italien : LinerFM n’a pas été ouverte, Apple n’ayant pas pu la vérifier.",
     "macStep3": "Dans Réglages Système, ouvrez Confidentialité et sécurité et cliquez sur « Ouvrir quand même ».",
+    "macAlt3": "Confirmation macOS en italien, avec le bouton Ouvrir quand même.",
     "terminal": "Vous préférez le Terminal ? Exécutez :",
     "windowsTitle": "Premier lancement sur Windows",
     "windowsLead": "Depuis le Microsoft Store, l’installation se fait comme pour toute autre app, sans avertissement. Avec le .exe, SmartScreen peut afficher un avertissement. Cliquez sur « Informations complémentaires », puis « Exécuter quand même ».",
@@ -339,7 +343,7 @@
     "discord": "statut Discord"
   },
   "windows": {
-    "title": "Widget Spotify pour Windows 10 et 11, avec paroles sur le bureau | LinerFM",
+    "title": "Widget Spotify pour Windows 10 et 11 | LinerFM",
     "description": "Widget Spotify pour Windows 10 et 11. Essayez la démo de 3 minutes en plein écran avec votre musique, la pochette et les paroles synchronisées si disponibles.",
     "heading": "Un widget Spotify pour votre bureau Windows",
     "lead": "Réduisez Spotify. À chaque morceau, le widget et le fond d’écran reprennent la nouvelle pochette. Avant d’acheter, essayez la démo de 3 minutes en plein écran avec votre musique.",

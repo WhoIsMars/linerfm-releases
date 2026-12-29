@@ -124,7 +124,7 @@ const og = new URL(`${base}${ogImage.replace(/^\//, "")}`, Astro.site ?? "http:/
     <a class="skip-link" href="#main-content">{copy.nav.skip}</a>
     {showOffer && <aside id="week-offer" hidden aria-labelledby="week-offer-label">
       <div class="offer-ribbon">
-        <p class="offer-kicker"><span id="week-offer-label">{copy.pricing.offerLabel}</span><b class="offer-badge">−26%</b></p>
+        <p class="offer-kicker"><span id="week-offer-label" data-year-end={copy.pricing.offerYearEnd} data-new-year={copy.pricing.offerLabel}>{copy.pricing.offerYearEnd}</span><b class="offer-badge">−26%</b></p>
         <p class="offer-amount"><span class="sr-only">{copy.pricing.offerRegular}</span><s>{copy.pricing.price}</s><strong>{locale === "en" ? "€9.99" : "9,99 €"}</strong><span class="offer-once">{copy.pricing.once}</span></p>
         <div class="offer-end">
           <p class="offer-countdown" data-week-offer-countdown aria-hidden="true">{[copy.pricing.countdownDays,copy.pricing.countdownHours,copy.pricing.countdownMinutes,copy.pricing.countdownSeconds].map((unit) => <span><b>00</b><small>{unit}</small></span>)}</p>

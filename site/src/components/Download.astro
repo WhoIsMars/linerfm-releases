@@ -11,9 +11,9 @@ const { locale = "en" } = Astro.props;
 const copy = messages(locale);
 
 const steps = [
-  { t: copy.download.macStep1, file: "gatekeeper-1.png" },
-  { t: copy.download.macStep2, file: "gatekeeper-2.png" },
-  { t: copy.download.macStep3, file: "gatekeeper-3.png" },
+  { t: copy.download.macStep1, alt: copy.download.macAlt1, file: "gatekeeper-1.png" },
+  { t: copy.download.macStep2, alt: copy.download.macAlt2, file: "gatekeeper-2.png" },
+  { t: copy.download.macStep3, alt: copy.download.macAlt3, file: "gatekeeper-3.png" },
 ];
 const setup = [
   { t: copy.nav.download, d: copy.download.setupBuild },
@@ -66,15 +66,17 @@ const setup = [
         <ol class="mt-5 grid sm:grid-cols-3 gap-3">
           {steps.map((s, i) => (
             <li class="rounded-control border border-hairline overflow-hidden">
-              {/* alt vuoto per scelta: lo screenshot illustra il passo scritto sotto. */}
+              <picture>
+              <source type="image/webp" srcset={`${base}screenshots/${s.file.replace(/\.png$/, ".webp")}`} />
               <img
                 src={`${base}screenshots/${s.file}`}
-                alt=""
+                alt={s.alt}
                 width={mediaSize(`screenshots/${s.file}`)?.width}
                 height={mediaSize(`screenshots/${s.file}`)?.height}
                 class="shot-tall block"
                 loading="lazy"
               />
+              </picture>
               <p class="p-3 text-xs text-fg-2"><span class="text-fg font-semibold tabular-nums">{i + 1}.</span> {s.t}</p>
             </li>
           ))}
