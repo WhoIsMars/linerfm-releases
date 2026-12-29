@@ -33,7 +33,27 @@ test("Mac guide serves an evergreen, indexable article with responsive real imag
       await image.scrollIntoViewIfNeeded();
       await expect.poll(()=>image.evaluate((el:HTMLImageElement)=>el.naturalWidth)).toBeGreaterThan(0);
     }
+    const banner = page.locator("#week-offer");
+    await expect(banner).toBeVisible();
+    await expect(banner.locator("[data-week-offer-countdown] b")).toHaveText(["06","23","59","00"]);
+    await expect(banner.locator("time")).toHaveAttribute("datetime","2027-01-05T08:00:00.000Z");
+    const shortcuts = page.locator("main [data-checkout-shortcuts] a[data-direct-checkout]");
+    await expect(shortcuts).toHaveCount(2);
+    for (const [index, provider] of ["stripe","lemon"].entries()) {
+      const button = shortcuts.nth(index);
+      await expect(button).toBeVisible();
+      const url = new URL((await button.getAttribute("href"))!);
+      expect(url.origin + url.pathname).toBe(CHECKOUT_URL);
+      expect(url.searchParams.get("provider")).toBe(provider);
+      expect(url.searchParams.get("offer")).toBe("week999");
+      expect(url.searchParams.get("checkout[custom][src]")).toBe("hc28_blog_visualizer");
+      expect(await button.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0 && r.right<=innerWidth;})).toBe(true);
+    }
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+    await page.locator("main [data-checkout-shortcuts]").scrollIntoViewIfNeeded();
+    await page.locator("#try-title ~ .panel").screenshot({path:`/tmp/linerfm-mac-guide-purchase-${width}.png`,animations:"disabled"});
+    await page.evaluate(()=>window.scrollTo(0,0));
+    await page.screenshot({path:`/tmp/linerfm-mac-guide-rc-${width}.png`,animations:"disabled"});
     if (width!==320) { await page.evaluate(()=>window.scrollTo(0,0)); await page.screenshot({path:`/tmp/linerfm-mac-guide-${width}.png`,animations:"disabled",fullPage:true}); }
   }
   const buy = page.locator("main a.purchase-cta");
@@ -48,6 +68,8 @@ test("Mac guide serves an evergreen, indexable article with responsive real imag
   await page.evaluate(()=>window.dispatchEvent(new Event("pageshow")));
   await expect(buy).toContainText("€13.49");
   await expect(buy).not.toContainText("€9.99");
+  await expect(page.locator("#week-offer")).toBeHidden();
+  for(const button of await page.locator("main [data-direct-checkout]").all()) expect(new URL((await button.getAttribute("href"))!).searchParams.has("offer")).toBe(false);
 });
 
 test("The guide is discoverable in relevant product guides and localized footer", async ({page}) => {

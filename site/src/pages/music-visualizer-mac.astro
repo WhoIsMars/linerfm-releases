@@ -3,6 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
 import BuyCTA from "../components/BuyCTA.astro";
+import CheckoutShortcuts from "../components/CheckoutShortcuts.astro";
 import { messages } from "../i18n";
 const base = (import.meta.env.BASE_URL as string).replace(/\/?$/, "/");
 const title = "Music Visualizer for Mac: Built-in vs Desktop Effects | LinerFM";
@@ -78,6 +79,7 @@ const goals = [
           <h3 class="text-xl font-semibold">One license. Make the desktop yours.</h3>
           <p class="text-fg-2 mt-3 leading-relaxed">The full app requires a paid one-time license, with no subscription and future updates included. It activates on one computer at a time; you can move your license between computers. LinerFM supports macOS 11 or later on Apple Silicon and Intel, and Windows 10/11.</p>
           <div class="mt-6 flex flex-wrap items-center gap-3"><BuyCTA /><a href={`${base}#download`} class="btn-ghost font-semibold px-6 py-3.5 rounded-full">Try the 3-minute demo</a></div>
+          <CheckoutShortcuts class="mt-3" />
           <p class="mt-4 text-xs leading-snug text-fg-2" data-checkout-trust>{messages("en").hero.checkoutTrust}</p>
         </div>
         <p>See more <a href={`${base}aesthetic-desktop-setup/`}>aesthetic desk setup ideas</a>, or <a href={base}>everything LinerFM does</a>.</p>
@@ -90,7 +92,7 @@ const goals = [
   .guide-section { max-width: 760px; margin: 0 auto; padding-top: 3.5rem; scroll-margin-top: 6rem; }
   .guide-section h2 { font-size: clamp(1.5rem,3vw,2rem); line-height: 1.18; letter-spacing: -.025em; font-weight: 650; text-wrap: balance; }
   .guide-section > p { margin-top: 1rem; line-height: 1.7; color: var(--color-fg-2); }
-  .guide-section a:not(.btn-primary):not(.btn-ghost) { text-decoration: underline; text-underline-offset: .2em; }
+  .guide-section a:not(.btn-primary):not(.btn-ghost):not([data-direct-checkout]) { text-decoration: underline; text-underline-offset: .2em; }
   .guide-section a:hover { color: var(--color-fg); }
   .guide-index { display:inline-block; margin-right:.25rem; font-size:.75rem; color:var(--color-fg-3); font-variant-numeric:tabular-nums; }
   kbd { font: inherit; border: 1px solid var(--color-hairline); padding: .08em .3em; border-radius: .23em; }
