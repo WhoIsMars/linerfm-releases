@@ -1,0 +1,24 @@
+---
+import { feedbackCopy } from "../lib/feedback-copy";
+import { localizedPath, type Locale } from "../i18n";
+interface Props {locale:Locale}
+const {locale}=Astro.props;
+const c=feedbackCopy[locale];
+const href=localizedPath(import.meta.env.BASE_URL.replace(/\/?$/,"/"),locale,"feedback/");
+---
+<section class="feedback-teaser" id="feedback" aria-labelledby="feedback-teaser-title">
+  <div class="feedback-teaser-inner">
+    <div class="feedback-teaser-mark" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7l-6 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M8 9h8M8 13h5"/></svg></div>
+    <div><h2 id="feedback-teaser-title">{c.title}</h2><p>{c.intro}</p></div>
+    <a href={href} class="btn-ghost feedback-link">{c.link} <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+<style>
+.feedback-teaser{width:min(1100px,100%);margin:0 auto;padding:1.55rem clamp(1rem,3vw,1.5rem);scroll-margin-top:6rem}
+.feedback-teaser-inner{display:grid;grid-template-columns:58px minmax(0,1fr) auto;align-items:center;gap:1rem;padding:1.3rem 1.5rem; border:1px solid var(--color-hairline);border-radius:1.25rem;background:#111}
+.feedback-teaser-mark{width:58px;height:58px;display:grid;place-items:center;background:#1a1a1a;border:1px solid #333;border-radius:14px;color:#ddd}
+.feedback-teaser h2{color:var(--color-fg);font-weight:680;letter-spacing:-.02em;font-size:clamp(1.15rem,2.4vw,1.5rem);line-height:1.15}
+.feedback-teaser p{font-size:.85rem;color:var(--color-fg-2);line-height:1.45;margin-top:.35rem}
+.feedback-link{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:44px;padding:.7rem 1rem;border-radius:999px;font-weight:650;font-size:.86rem;text-align:center;white-space:nowrap}
+@media(max-width:639px){.feedback-teaser-inner{grid-template-columns:46px minmax(0,1fr);padding:1rem;gap:.8rem}.feedback-teaser-mark{width:46px;height:46px}.feedback-link{grid-column:1/-1;width:100%;margin-top:.15rem}}
+</style>

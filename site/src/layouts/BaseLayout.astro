@@ -12,10 +12,11 @@ interface Props {
   description?: string;
   ogImage?: string;
   noindex?: boolean;
+  privateForm?: boolean;
   locale?: Locale;
   localizedPage?: LocalizedPage;
 }
-const { locale = "en", localizedPage } = Astro.props;
+const { locale = "en", localizedPage, privateForm = false } = Astro.props;
 const copy = messages(locale);
 const deadlines = {
   en: "Offer ends Jan 5, 2027 at 08:00 UTC",
@@ -33,7 +34,7 @@ const shortDeadlines = {
   es: "5 ene 2027 · 08:00 UTC",
   fr: "5 janv. 2027 · 09:00 CET",
 };
-const showOffer = !noOfferPath(Astro.url.pathname);
+const showOffer = !privateForm && !noOfferPath(Astro.url.pathname);
 // SoftwareApplication price belongs on product/feature/comparison pages, not ancillary
 // privacy, post-purchase, changelog or legal-terms pages. Their Buy controls still update.
 const showAppLd = showOffer && !/\/eula(?:\/|$)/.test(Astro.url.pathname);
@@ -83,11 +84,12 @@ const uaScript = `document.documentElement.classList.toggle("ua-mobile",(${isMob
 const og = new URL(`${base}${ogImage.replace(/^\//, "")}`, Astro.site ?? "http://localhost").href;
 ---
 <!doctype html>
-<html lang={locale}>
+<html lang={locale} data-private-form={privateForm ? "" : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
+    {privateForm && <meta name="referrer" content="no-referrer" />}
     <meta name="theme-color" content="#050505" />
     <script is:inline set:html={uaScript} />
     <link rel="icon" type="image/png" sizes="32x32" href={`${base}favicon-32.png`} />
@@ -116,7 +118,7 @@ const og = new URL(`${base}${ogImage.replace(/^\//, "")}`, Astro.site ?? "http:/
     {showAppLd && <script type="application/ld+json" set:html={appLd} />}
     <script type="application/ld+json" set:html={organizationLd} />
     {/* Metricool: visite del sito accanto ai social, stesso pannello (owner, 24/10/2026). */}
-    <script is:inline>function loadScript(a){var b=document.getElementsByTagName("head")[0],c=document.createElement("script");c.type="text/javascript",c.src="https://tracker.metricool.com/resources/be.js",c.onreadystatechange=a,c.onload=a,b.appendChild(c)}loadScript(function(){beTracker.t({hash:"a870b2b3705cba7bc947b520ecc38ca9"})});</script>
+    {!privateForm && <script is:inline>function loadScript(a){var b=document.getElementsByTagName("head")[0],c=document.createElement("script");c.type="text/javascript",c.src="https://tracker.metricool.com/resources/be.js",c.onreadystatechange=a,c.onload=a,b.appendChild(c)}loadScript(function(){beTracker.t({hash:"a870b2b3705cba7bc947b520ecc38ca9"})});</script>}
   </head>
   <body>
     <a class="skip-link" href="#main-content">{copy.nav.skip}</a>
@@ -183,6 +185,7 @@ const og = new URL(`${base}${ogImage.replace(/^\//, "")}`, Astro.site ?? "http:/
     <script>
       import { track, rememberedSrc, rememberedSid, checkoutAttribution } from "../lib/stats";
       import { CHECKOUT_LINK_SELECTOR } from "../config/links";
+      if (!document.documentElement.hasAttribute("data-private-form")) {
       track("view");
       // Ogni Buy porta all'ordine il canale della visita (?src=) e l'id della scheda; il clic conta come "checkout".
       // Riscritto subito, perché lemon.js può leggere gli href al caricamento, e di nuovo al clic.
@@ -215,8 +218,9 @@ const og = new URL(`${base}${ogImage.replace(/^\//, "")}`, Astro.site ?? "http:/
         const a = (ev.target as Element | null)?.closest?.("a[data-discord]") as HTMLAnchorElement | null;
         if (a) track("discord", a.dataset.discord);
       }, true);
+      }
     </script>
     <BackToTop locale={locale} />
-    <ConsentBanner locale={locale} heycatch={!noindex} />
+    {!privateForm && <ConsentBanner locale={locale} heycatch={!noindex} />}
   </body>
 </html>

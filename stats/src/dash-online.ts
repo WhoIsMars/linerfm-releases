@@ -270,7 +270,13 @@ export async function handleDashOnline(req: Request, env: Env, now: number, fetc
   if (!(await dashAccess(req, env))) return passwordRequired();
 
   if (path === "/dashboard") {
-    return new Response(PAGE, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer" } });
+    // This online-only inbox link is added at the server boundary, rather than editing
+    // the generated shared dashboard template that the Mac periodically overwrites.
+    const marker = '<div class="grp">Business</div>';
+    const link = '<a class="private-feedback-inbox-link" href="/dashboard/feedback-inbox"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Website feedback</a>';
+    const css = '<style>nav a.private-feedback-inbox-link{display:flex;align-items:center;gap:10px;width:100%;text-align:left;color:var(--dim);text-decoration:none;border-radius:8px;padding:8px 10px;font:inherit}nav a.private-feedback-inbox-link:hover{color:var(--text);background:var(--panel)}@media(max-width:760px){nav a.private-feedback-inbox-link{white-space:nowrap;min-height:44px;width:auto}nav a.private-feedback-inbox-link .ic{display:none}}</style>';
+    const page = (PAGE.includes(marker) ? PAGE.replace(marker, marker + link) : PAGE.replace("</nav>", link + "</nav>")).replace("</head>", css + "</head>");
+    return new Response(page, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer" } });
   }
   if (path.startsWith("/dashboard/f/")) return serveMedia(req, env, decodeURIComponent(path.slice("/dashboard/f/".length)));
   if (!path.startsWith("/dashboard/api/")) return err("not found", 404);
