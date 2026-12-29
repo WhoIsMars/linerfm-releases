@@ -26,7 +26,7 @@ const home = localizedPath(base, locale);
     <div class="nav-actions flex items-center gap-2 sm:gap-3">
       {/* 25/10: anche da telefono ("nel Discord non entra nessuno") */}
       <a href={DISCORD_URL} data-discord="nav" aria-label="Discord" class="nav-discord flex items-center text-sm text-fg-2 hover:text-fg"><span class="md:hidden inline-flex"><DiscordMark /></span><span class="hidden md:inline">Discord</span></a>
-      <a href={CHECKOUT_URL} class="lemonsqueezy-button btn-primary nav-purchase text-sm whitespace-nowrap font-semibold rounded-full px-3 py-2"><span>{copy.nav.buy}</span><s data-offer-regular={copy.pricing.price} class="offer-old" aria-hidden="true" hidden></s></a>
+      <a href={CHECKOUT_URL} class="lemonsqueezy-button btn-primary nav-purchase text-sm whitespace-nowrap font-semibold rounded-full px-3 py-2"><span>{copy.nav.buy}</span><span class="nav-promo-meta" data-nav-promo-meta hidden><s data-offer-regular={copy.pricing.price} class="offer-old" aria-hidden="true" hidden></s><span class="nav-countdown" data-nav-countdown aria-hidden="true" data-units={JSON.stringify([copy.pricing.countdownDays,copy.pricing.countdownHours,copy.pricing.countdownMinutes,copy.pricing.countdownSeconds])}></span></span><span class="sr-only" data-nav-offer-deadline hidden></span></a>
       {languagePage !== undefined && <LanguageSwitcher locale={locale} page={languagePage} />}
       <a href={`${home}#download`} aria-label={copy.nav.download} title={copy.nav.download} class="nav-download btn-ghost flex items-center text-sm font-semibold whitespace-nowrap rounded-full px-3 py-2.5 order-last">
         <svg class="min-[380px]:hidden" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
@@ -37,7 +37,10 @@ const home = localizedPath(base, locale);
 </header>
 
 <style>
-  .nav-purchase { display:inline-flex; justify-content:center; align-items:center; gap:6px; }
+  .nav-purchase { display:inline-flex; justify-content:center; align-items:center; gap:5px; }
+  .nav-promo-meta { display:flex; align-items:center; justify-content:center; gap:5px; white-space:nowrap; line-height:1.12; }
+  .nav-promo-meta[hidden], [data-nav-offer-deadline][hidden] { display:none!important; }
+  .nav-countdown { font-size:.65rem; font-weight:700; color:#102f1b; border-left:1px solid #134b2a55; padding-left:5px; font-variant-numeric:tabular-nums; }
   .nav-purchase .offer-old { font-size:.75em; }
   .nav-shell:has(details[open]) { background:#151515; }
   @media(max-width:639px) {
@@ -47,12 +50,14 @@ const home = localizedPath(base, locale);
     .nav-actions { gap:.15rem; min-width:0; }
     .nav-discord { display:flex; color:#eee; justify-content:center; width:44px; height:44px; flex:none; }
     .nav-purchase { font-size:.72rem; min-height:44px; display:flex; align-items:center; padding:.28rem .82rem; justify-content:center; flex-direction:column; gap:0; line-height:1.12; }
-    .nav-purchase .offer-old { font-size:.59rem; line-height:1.15; margin-top:1px; }
+    .nav-purchase .offer-old { font-size:.59rem; line-height:1.15; }
+    .nav-promo-meta { gap:3px; margin-top:3px; }
+    .nav-countdown { font-size:.57rem; padding-left:3px; }
     .nav-download { border:1px solid #666; color:#fff; min-height:44px; min-width:44px; justify-content:center; padding:.4rem .5rem; font-size:.72rem; }
     .nav-actions :global([data-language-switcher] summary) { padding-inline:.15rem; min-width:44px; }
 
   }
   @media(min-width:380px) and (max-width:449px) { .nav-wordmark { display:inline; font-size:.8rem; } }
 
-  @media(max-width:379px) { .nav-purchase { padding-inline:.65rem; } .nav-download { padding:.35rem; } }
+  @media(max-width:379px) { .nav-purchase { padding-inline:.5rem; } .nav-download { padding:.35rem; } }
 </style>

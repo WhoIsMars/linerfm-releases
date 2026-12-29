@@ -17,11 +17,13 @@ for (const locale of locales) {
     await page.goto(localizedPath("/", locale));
     const banner = page.locator("#week-offer");
     const timer = banner.locator("[data-week-offer-countdown]");
+    const navTimer=page.locator("[data-nav-countdown]");
     const shortcuts = page.locator("#top [data-checkout-shortcuts]");
     const card = shortcuts.locator("[href*='provider=stripe']");
     const paypal = shortcuts.locator("[href*='provider=lemon']");
     const buy = page.locator("#top a.purchase-cta");
     await expect(banner).toBeHidden();
+    await expect(navTimer).toBeHidden();
     await expect(buy).toContainText(/13[.,]49/);
     await expect(card).toBeVisible();
     await expect(paypal).toBeVisible();
@@ -30,6 +32,7 @@ for (const locale of locales) {
     await page.clock.setFixedTime(weekOfferStart + 62_000);
     await page.evaluate(() => window.dispatchEvent(new Event("pageshow")));
     await expect(timer.locator("b")).toHaveText(["06","23","58","58"]);
+    await expect(navTimer).toHaveText("06"+messages(locale).pricing.countdownDays+" 23"+messages(locale).pricing.countdownHours);
     await expect(timer).toHaveAttribute("aria-hidden", "true");
     await expect(banner.locator("time")).toHaveAttribute("datetime","2027-01-05T08:00:00.000Z");
     await expect(buy).toContainText(/9[.,]99/);
@@ -37,6 +40,12 @@ for (const locale of locales) {
       await page.setViewportSize({width,height:900});
       await expect(banner).toBeVisible();
       await expect(timer).toBeVisible();
+      await expect(navTimer).toBeVisible();
+      // Viewport changes can trigger browser scroll anchoring; verify the top-of-page gap at scroll 0.
+      await page.evaluate(()=>scrollTo(0,0));
+      await expect.poll(()=>page.evaluate(()=>{const n=document.querySelector(".nav-shell")!.getBoundingClientRect();const r=document.querySelector(".offer-ribbon")!.getBoundingClientRect();return n.y-r.bottom;})).toBeGreaterThanOrEqual(7.5);
+      if(width<640)for(const selector of [".nav-purchase",".nav-home",".nav-discord",".nav-download","[data-language-switcher] summary"]){const r=await page.locator(selector).boundingBox();expect(r!.width).toBeGreaterThanOrEqual(43.5);expect(r!.height).toBeGreaterThanOrEqual(43.5);expect(r!.x+r!.width).toBeLessThanOrEqual(width+1);}
+
       for (const link of [card, paypal, buy]) {
         expect(new URL((await link.getAttribute("href"))!).searchParams.get("offer")).toBe("week999");
         expect(await link.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=-1 && r.right<=innerWidth+1;})).toBe(true);
@@ -58,9 +67,11 @@ for (const locale of locales) {
     await page.clock.setFixedTime(weekOfferEnd - 1);
     await page.evaluate(() => window.dispatchEvent(new Event("pageshow")));
     await expect(timer.locator("b")).toHaveText(["00","00","00","01"]);
+    await expect(navTimer).toHaveText("00"+messages(locale).pricing.countdownMinutes+" 01"+messages(locale).pricing.countdownSeconds);
     await page.clock.setFixedTime(weekOfferEnd);
     await page.evaluate(() => window.dispatchEvent(new Event("pageshow")));
     await expect(banner).toBeHidden();
+    await expect(navTimer).toBeHidden();
     await expect(buy).toContainText(/13[.,]49/);
     for (const link of [card,paypal,buy]) expect(new URL((await link.getAttribute("href"))!).searchParams.has("offer")).toBe(false);
     // Explicit sunset: no stale Lemon shortcut after its documented retirement date.

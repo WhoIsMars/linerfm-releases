@@ -35,6 +35,9 @@ export function mountWeekOffer() {
   const deadline = banner?.querySelector("[data-week-offer-source]")?.textContent?.trim();
   const previous = document.querySelectorAll<HTMLElement>("[data-offer-regular]");
   const countdown = banner?.querySelectorAll<HTMLElement>("[data-week-offer-countdown] b");
+  const navTimers = document.querySelectorAll<HTMLElement>("[data-nav-countdown]");
+  const navDeadline = deadline ?? new Intl.DateTimeFormat(document.documentElement.lang || "en",{dateStyle:"medium",timeStyle:"short",timeZone:"UTC"}).format(new Date(weekOfferEnd)) + " UTC";
+
   const lemonShortcuts = document.querySelectorAll<HTMLElement>("[data-lemon-shortcut]");
   // Lemon Squeezy's announced final checkout cutoff, matching the licensed Worker's safety margin.
   const lemonEnd = Date.UTC(2027, 2, 31) - 60_000;
@@ -97,6 +100,19 @@ export function mountWeekOffer() {
     if (countdown && remaining) countdown.forEach((value, i) => {
       if (value.textContent !== remaining[i]) value.textContent = remaining[i];
     });
+    for (const timer of navTimers) {
+      const meta=timer.closest<HTMLElement>("[data-nav-promo-meta]");
+      const access=meta?.parentElement?.querySelector<HTMLElement>("[data-nav-offer-deadline]");
+      if(meta) meta.hidden=!active;
+      if(access){access.hidden=!active;if(active)access.textContent=navDeadline;}
+      if(active && remaining){
+        const units=JSON.parse(timer.dataset.units || '["d","h","m","s"]') as string[];
+        const first=Number(remaining[0])>0?0:Number(remaining[1])>0?1:2;
+        const text=remaining.slice(first,first+2).map((value,index)=>value+units[first+index]).join(" ");
+        if(timer.textContent!==text)timer.textContent=text;
+        timer.title=navDeadline;
+      }else if(timer.textContent)timer.textContent="";
+    }
     if (banner && active !== wasActive) banner.hidden = !active;
     wasActive = active;
 
@@ -107,7 +123,7 @@ export function mountWeekOffer() {
     }
     // Tick only while the banner is visible. No decorative animation or live region on the numbers.
     // Reconcile on visibility/pageshow as background tabs may throttle timers.
-    const next = active ? Math.min(weekOfferEnd - now, countdown ? 1000 - now % 1000 : weekOfferEnd - now)
+    const next = active ? Math.min(weekOfferEnd - now, (countdown || navTimers.length) ? 1000 - now % 1000 : weekOfferEnd - now)
       : now < weekOfferStart ? weekOfferStart - now : Infinity;
     const delay = Math.min(next, lemonShortcuts.length && lemonAvailable ? lemonEnd - now : Infinity);
     if (Number.isFinite(delay)) timer = window.setTimeout(update, Math.min(delay, 2_147_483_647));
