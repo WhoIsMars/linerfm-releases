@@ -1,0 +1,36 @@
+---
+import type { Locale } from "../i18n";
+interface Props { locale: Locale }
+const {locale} = Astro.props;
+// Generated offline: qrencode -l M -s 8 -m 4 -t PNG -o site/public/checkout-phone-qr.png 'https://linerfm.xyz/#pricing'
+// No checkout/session ID, offer marker, analytics or personal data in this static URL.
+// The phone loads the current price and available checkout options itself.
+const url = "https://linerfm.xyz/#pricing";
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const copy = {
+  en:{title:"Continue checkout on your phone",description:"Scan to open pricing and choose a secure checkout. Apple Pay or Google Pay may be available on compatible devices.",alt:"QR code to open LinerFM pricing on your phone"},
+  it:{title:"Continua l’acquisto sul telefono",description:"Inquadra il codice per aprire i prezzi e scegliere un pagamento sicuro. Apple Pay o Google Pay possono essere disponibili sui dispositivi compatibili.",alt:"Codice QR per aprire i prezzi di LinerFM sul telefono"},
+  es:{title:"Continúa la compra en tu teléfono",description:"Escanea el código para abrir los precios y elegir un pago seguro. Apple Pay o Google Pay pueden estar disponibles en dispositivos compatibles.",alt:"Código QR para abrir los precios de LinerFM en tu teléfono"},
+  fr:{title:"Poursuivez l’achat sur votre téléphone",description:"Scannez le code pour consulter les tarifs et choisir un paiement sécurisé. Apple Pay ou Google Pay peuvent être disponibles sur les appareils compatibles.",alt:"Code QR pour ouvrir les tarifs LinerFM sur votre téléphone"},
+  de:{title:"Kauf auf dem Smartphone fortsetzen",description:"Scanne den Code, um die Preise zu öffnen und sicher zu bezahlen. Apple Pay oder Google Pay können auf kompatiblen Geräten verfügbar sein.",alt:"QR-Code zum Öffnen der LinerFM-Preise auf deinem Smartphone"}
+}[locale];
+---
+<div class="desktop-only phone-checkout" data-phone-checkout>
+  <div class="phone-checkout-inner" role="group" aria-labelledby="phone-checkout-title">
+    <img src={base+"checkout-phone-qr.png"} width="296" height="296" alt={copy.alt} loading="lazy" decoding="async" />
+    <div>
+      <p class="phone-checkout-title" id="phone-checkout-title">{copy.title}</p>
+      <p class="phone-checkout-copy">{copy.description}</p>
+      <a href={url} class="phone-checkout-url">linerfm.xyz/#pricing</a>
+    </div>
+  </div>
+</div>
+<style>
+  .phone-checkout { margin-top:1rem; }
+  .phone-checkout-inner { display:grid; grid-template-columns:111px minmax(0,1fr); align-items:center; gap:12px; padding:12px; border:1px solid #ffffff24; background:#ffffff04; border-radius:14px; text-align:left; }
+  .phone-checkout img { display:block; width:111px; height:111px; border-radius:5px; background:#fff; image-rendering:pixelated; }
+  .phone-checkout-title { color:var(--color-fg); font-weight:650; font-size:.8rem; line-height:1.35; }
+  .phone-checkout-copy { margin-top:.32rem; font-size:.71rem; line-height:1.45; color:var(--color-fg-2); overflow-wrap:anywhere; }
+  .phone-checkout-url { display:inline-block; margin-top:.35rem; font-size:.7rem; color:var(--color-fg-2); text-decoration:underline; text-underline-offset:.18em; overflow-wrap:anywhere; }
+  .phone-checkout-url:hover,.phone-checkout-url:focus-visible { color:var(--color-fg); }
+</style>
