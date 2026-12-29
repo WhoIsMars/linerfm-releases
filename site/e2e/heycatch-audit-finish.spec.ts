@@ -38,8 +38,9 @@ for (const locale of locales) test(`${locale}: real Windows capture, meaningful 
   expect(alts).toEqual([messages.value.desktopAlt,messages.value.controlsAlt,messages.value.screenAlt,messages.value.aiAlt]);
   const community=page.locator("[data-community-proof]");
   await expect(community.getByRole("heading")).toHaveText(messages.pricing.communityTitle);
-  await expect(community.locator("blockquote")).toHaveText(["“The sidebar feature is amazing btw!”","“me and my friend […] love this plugin”"]);
-  await expect(community.locator("p")).toHaveText(messages.pricing.communityDisclosure);
+  await expect(community.locator("blockquote")).toHaveText(["“The sidebar feature is amazing btw!”","“me and my friend […] love this plugin”","“i love this project so much that i cant express this thru text 😭”"]);
+  await expect(community.locator(":scope > p")).toHaveText(messages.pricing.communityDisclosure);
+  await expect(community.locator(".community-private-excerpt p")).toHaveText(messages.pricing.communityPermission);
   await expect(community.locator("img, a, [data-rating]")).toHaveCount(0);
   expect(await community.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1;})).toBe(true);
   const support=page.locator("[data-support-proof]");

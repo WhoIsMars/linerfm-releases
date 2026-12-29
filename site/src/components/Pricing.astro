@@ -46,6 +46,10 @@ const perks = [perkTrial, perkUpdates, perkLicense, perkHistory];
           <blockquote lang="en">“me and my friend […] love this plugin”</blockquote>
         </div>
         <p>{copy.pricing.communityDisclosure}</p>
+        <div class="community-private-excerpt">
+          <blockquote lang="en">“i love this project so much that i cant express this thru text 😭”</blockquote>
+          <p>{copy.pricing.communityPermission}</p>
+        </div>
       </aside>
       <p class="mt-5 text-sm text-fg-2 max-w-[42ch] mx-auto lg:mx-0">
         {copy.pricing.whyPay} {copy.pricing.compareWith}
@@ -104,6 +108,8 @@ const perks = [perkTrial, perkUpdates, perkLicense, perkHistory];
   .community-proof { text-align:left; max-width:32rem; padding:.9rem 1rem; border:1px solid var(--color-hairline); border-radius:1rem; background:rgba(255,255,255,.025); }
   .community-proof h3 { font-size:.8rem; color:var(--color-fg-2); font-weight:600; }
   .community-quotes { display:grid; gap:.65rem; margin:.75rem 0; }
-  .community-quotes blockquote { border-left:2px solid #707070; padding-left:.75rem; font-size:.88rem; font-weight:550; color:var(--color-fg); line-height:1.55; }
-  .community-proof > p { font-size:.7rem; color:var(--color-fg-2); line-height:1.4; }
+  .community-quotes blockquote, .community-private-excerpt blockquote { border-left:2px solid #707070; padding-left:.75rem; font-size:.88rem; font-weight:550; color:var(--color-fg); line-height:1.55; }
+  .community-private-excerpt { border-top:1px solid var(--color-hairline); padding-top:.7rem; margin-top:.75rem; }
+  .community-private-excerpt p { margin-top:.45rem; }
+  .community-proof > p, .community-private-excerpt p { font-size:.7rem; color:var(--color-fg-2); line-height:1.4; }
 </style>
