@@ -48,6 +48,7 @@ html {
      stile chiaro sopra un fondo quasi nero senza questa riga. */
   color-scheme: dark;
   scroll-behavior: smooth;
+  scroll-padding-top:var(--offer-stack-height, 0px);
   scrollbar-color: rgba(255, 255, 255, .22) transparent;
   background-color: var(--color-ink-950);
   color: var(--color-fg);
@@ -857,5 +858,5 @@ main, footer { position: relative; z-index: 2; }
 }
 .lf .ambient-video__toggle { z-index: 3; }
 /* Senza Lenis (telefono, "Riduci movimento") un link #sezione non deve finire sotto la barra. */
-main section[id] { scroll-margin-top: 4.5rem; }
+main section[id], body:has([data-nav]) #main-content { scroll-margin-top: 4.5rem; }
 @media (max-width: 639px) { .final-ring { opacity: .6; } }

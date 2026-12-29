@@ -37,6 +37,9 @@ const home = localizedPath(base, locale);
 </header>
 
 <style>
+  /* The measured ribbon height includes its lower gap. At expiry the variable
+     disappears and the normal floating navbar returns to its original offset. */
+  .site-nav { top:var(--offer-stack-height, .75rem); }
   .nav-purchase { display:inline-flex; justify-content:center; align-items:center; gap:5px; }
   .nav-promo-meta { display:flex; align-items:center; justify-content:center; gap:5px; white-space:nowrap; line-height:1.12; }
   .nav-promo-meta[hidden], [data-nav-offer-deadline][hidden] { display:none!important; }
