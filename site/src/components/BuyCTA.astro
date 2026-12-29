@@ -8,11 +8,13 @@ const [buyName, buyPrice] = copy.pricing.buy.split(" · ");
 ---
 <a href={CHECKOUT_URL} class:list={["lemonsqueezy-button btn-primary purchase-cta inline-flex flex-col items-center justify-center rounded-full font-semibold px-5 py-3.5 text-center", extraClass]} aria-label={`${copy.nav.buy}, ${copy.hero.oneTime}`}>
   <span class="purchase-name">{buyName}</span>
-  <span class="purchase-price font-semibold text-xs mt-1 whitespace-nowrap">{buyPrice} <span aria-hidden="true">·</span> <span class="purchase-once">{copy.hero.oneTime}</span></span>
+  <span class="purchase-price font-semibold text-xs mt-1"><span class="purchase-amount"><s data-offer-regular={buyPrice} class="offer-old" aria-hidden="true" hidden></s><span>{buyPrice}</span></span> <span aria-hidden="true">·</span> <span class="purchase-once">{copy.hero.oneTime}</span></span>
 </a>
 <style>
   .purchase-cta { min-height:64px; line-height:1.15; }
-  .purchase-price { letter-spacing:.015em; }
+  .purchase-price { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:3px 5px; letter-spacing:.015em; }
+  .purchase-amount { display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
+  .purchase-once { white-space:nowrap; }
   .purchase-once { display:inline-block; transform-origin:center; }
   @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
     .purchase-cta:is(:hover,:focus-visible) .purchase-once { animation: once-emphasis .55s cubic-bezier(.2,.8,.2,1) both; }
