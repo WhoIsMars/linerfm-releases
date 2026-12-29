@@ -27,8 +27,8 @@ NOTIFY_NUMBERS = "off"
 NEWSLETTER_ENABLED = "1"
 # Private website feedback. Set to 0 to pause submissions; owner inbox and expiry cron stay active.
 FEEDBACK_ENABLED = "1"
-# Keep disabled until publication board consent and moderation rollout approved.
-FEEDBACK_BOARD_ENABLED = "0"
+# Moderated publication board. Set to 0 to suspend listings and moderation; withdrawal stays available.
+FEEDBACK_BOARD_ENABLED = "1"
 
 # Limite per IP su POST /lead (src/lead.ts): 5 richieste al minuto. L'IP fa solo da chiave, non si salva.
 # namespace_id è un numero scelto da noi, unico nell'account.
