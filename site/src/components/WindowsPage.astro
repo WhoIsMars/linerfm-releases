@@ -8,6 +8,7 @@ import AmbientVideo from "./AmbientVideo.astro";
 import DownloadButton from "./DownloadButton.tsx";
 import Footer from "./Footer.astro";
 import BuyCTA from "./BuyCTA.astro";
+import CheckoutShortcuts from "./CheckoutShortcuts.astro";
 import LicenseValue from "./LicenseValue.astro";
 import { localizedPath, messages, type Locale } from "../i18n";
 
@@ -43,6 +44,7 @@ const faqLd = JSON.stringify({
         <p class="mt-5 text-lg text-fg-2">{copy.windows.lead}</p>
         <div class="mt-6 flex flex-col items-start gap-2">
           <BuyCTA locale={locale} />
+          <CheckoutShortcuts locale={locale} />
           <p class="text-sm font-semibold">{copy.hero.fullLicense} {copy.pricing.perkUpdates}</p>
           <p class="text-xs leading-snug text-fg-2" data-checkout-trust>{copy.hero.checkoutTrust}</p>
           <p class="text-sm text-fg-2">{copy.pricing.subscription}</p>

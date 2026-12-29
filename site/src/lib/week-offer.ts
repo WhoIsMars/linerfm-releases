@@ -1,8 +1,27 @@
+import { CHECKOUT_LINK_SELECTOR } from "../config/links";
+
 // Match the checkout window. Only the server can set a payment amount.
 export const weekOfferStart = Date.parse("2026-12-29T08:00:00Z");
 export const weekOfferEnd = weekOfferStart + 7 * 86400000;
 export function isWeekOffer(now = Date.now()) {
   return now >= weekOfferStart && now < weekOfferEnd;
+}
+
+/** Countdown uses the same fixed UTC instant as checkout; ceil avoids displaying zero before expiry. */
+export function weekOfferRemaining(now = Date.now()) {
+  if (!isWeekOffer(now)) return null;
+  const seconds = Math.ceil((weekOfferEnd - now) / 1000);
+  return [Math.floor(seconds / 86400), Math.floor(seconds / 3600) % 24, Math.floor(seconds / 60) % 60, seconds % 60]
+    .map(value => String(value).padStart(2, "0"));
+}
+
+/** Never set a price on the client. A shown sale uses this marker so the Worker
+ * can send a stale visitor to its regular-price choice instead of creating a session. */
+export function checkoutOfferHref(href: string, active: boolean) {
+  const url = new URL(href);
+  if (active) url.searchParams.set("offer", "week999");
+  else url.searchParams.delete("offer");
+  return url.toString();
 }
 
 export function discountWeekPrice(value: string) {
@@ -15,13 +34,18 @@ export function mountWeekOffer() {
   // Reuse the localized deadline already in the global offer. No separate date or price to drift.
   const deadline = banner?.querySelector("[data-week-offer-source]")?.textContent?.trim();
   const previous = document.querySelectorAll<HTMLElement>("[data-offer-regular]");
+  const countdown = banner?.querySelectorAll<HTMLElement>("[data-week-offer-countdown] b");
+  const lemonShortcuts = document.querySelectorAll<HTMLElement>("[data-lemon-shortcut]");
+  // Lemon Squeezy's announced final checkout cutoff, matching the licensed Worker's safety margin.
+  const lemonEnd = Date.UTC(2027, 2, 31) - 60_000;
   for (const detail of details) {
     const label = detail.querySelector("[data-week-offer-deadline]");
     if (label) label.textContent = deadline ?? "";
   }
   const restore: Array<() => void> = [];
   let timer: number | undefined;
-  let wasActive = false;
+  let wasActive: boolean | undefined;
+  let wasLemonAvailable: boolean | undefined;
   function update() {
     window.clearTimeout(timer);
     const now = Date.now();
@@ -57,14 +81,36 @@ export function mountWeekOffer() {
         restore.push(() => { el.textContent = before; });
       }
     }
-    wasActive = active;
-    if (banner) banner.hidden = !active;
-    for (const detail of details) detail.hidden = !active || !deadline;
-    for (const old of previous) {
-      old.textContent = active ? old.dataset.offerRegular ?? "" : "";
-      old.hidden = !active;
+    if (active !== wasActive) {
+      for (const detail of details) detail.hidden = !active || !deadline;
+      for (const old of previous) {
+        old.textContent = active ? old.dataset.offerRegular ?? "" : "";
+        old.hidden = !active;
+      }
+      // All existing purchase surfaces keep their attribution/consent query parameters.
+      // React's late-created hint owns its own sale label and URL.
+      for (const link of document.querySelectorAll<HTMLAnchorElement>(CHECKOUT_LINK_SELECTOR)) {
+        if (!link.closest("[data-offer-managed]")) link.href = checkoutOfferHref(link.href, active);
+      }
     }
-    if (now < weekOfferEnd) timer = window.setTimeout(update, (now < weekOfferStart ? weekOfferStart : weekOfferEnd) - now);
+    const remaining = weekOfferRemaining(now);
+    if (countdown && remaining) countdown.forEach((value, i) => {
+      if (value.textContent !== remaining[i]) value.textContent = remaining[i];
+    });
+    if (banner && active !== wasActive) banner.hidden = !active;
+    wasActive = active;
+
+    const lemonAvailable = now < lemonEnd;
+    if (lemonAvailable !== wasLemonAvailable) {
+      for (const link of lemonShortcuts) link.hidden = !lemonAvailable;
+      wasLemonAvailable = lemonAvailable;
+    }
+    // Tick only while the banner is visible. No decorative animation or live region on the numbers.
+    // Reconcile on visibility/pageshow as background tabs may throttle timers.
+    const next = active ? Math.min(weekOfferEnd - now, countdown ? 1000 - now % 1000 : weekOfferEnd - now)
+      : now < weekOfferStart ? weekOfferStart - now : Infinity;
+    const delay = Math.min(next, lemonShortcuts.length && lemonAvailable ? lemonEnd - now : Infinity);
+    if (Number.isFinite(delay)) timer = window.setTimeout(update, Math.min(delay, 2_147_483_647));
   }
   window.addEventListener("pageshow", update);
   document.addEventListener("visibilitychange", update);

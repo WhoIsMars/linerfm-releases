@@ -1,0 +1,32 @@
+---
+import { siPaypal } from "simple-icons";
+import { CHECKOUT_URL } from "../config/links";
+import { messages, type Locale } from "../i18n";
+interface Props { locale?: Locale; class?: string }
+const { locale = "en", class: extraClass = "" } = Astro.props;
+const copy = messages(locale).pricing;
+---
+<div class:list={["checkout-shortcuts", extraClass]} data-checkout-shortcuts role="group" aria-label={`${copy.quickCheckout}. ${copy.quickAvailability}`}>
+  <div class="shortcut-row">
+    <a class="shortcut" data-direct-checkout href={`${CHECKOUT_URL}?provider=stripe`}>
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18m-14 5h4"/></svg>
+      <span>{copy.quickCard}<small>{copy.quickWallets}</small></span>
+    </a>
+    <a class="shortcut" data-direct-checkout href={`${CHECKOUT_URL}?provider=lemon`} data-lemon-shortcut hidden>
+      <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="currentColor" d={siPaypal.path}/></svg>
+      <span>{copy.quickPayPal}<small>{copy.quickLemon}</small></span>
+    </a>
+  </div>
+  <p>{copy.quickAvailability}</p>
+</div>
+<style>
+  .checkout-shortcuts { width:100%; max-width:30rem; text-align:left; }
+  .shortcut-row { display:flex; flex-wrap:wrap; align-items:stretch; gap:6px; }
+  .shortcut { display:inline-flex; flex:1 1 124px; align-items:center; justify-content:center; gap:7px; padding:5px 9px; min-height:44px; border-radius:11px; border:1px solid #ffffff40; background:#ffffff06; color:var(--color-fg); font-size:12px; line-height:1.2; text-align:center; font-weight:600; }
+  .shortcut[hidden] { display:none; }
+  .shortcut:is(:hover,:focus-visible) { border-color:#9ff0bd; background:#ffffff10; }
+  .shortcut svg { flex:none; color:var(--color-fg-2); }
+  .shortcut small { display:block; font-size:10px; color:var(--color-fg-2); font-weight:450; line-height:1.3; margin-top:1px; }
+  .checkout-shortcuts p { text-align:center; color:var(--color-fg-2); font-size:10px; line-height:1.35; margin:4px 0 0; }
+  @media(max-width:359px) { .shortcut { padding-inline:5px; gap:3px; } .shortcut svg { display:none; } }
+</style>

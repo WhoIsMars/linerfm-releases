@@ -39,6 +39,7 @@ const copy = messages(locale);
 
 <script>
   import { isWeekOffer } from "../lib/week-offer";
+  import { CHECKOUT_LINK_SELECTOR } from "../config/links";
   import {
     readConsent, writeConsent, clearTracking, ttclidFrom, readStoredTtclid, storeTtclid,
     readCookie, checkoutUrl, purchaseFromCheckout, type Consent,
@@ -66,7 +67,7 @@ const copy = messages(locale);
 
   function rewriteCheckoutLinks() {
     const ids = { ttclid: readStoredTtclid(kv), ttp: readCookie(document.cookie, "_ttp") };
-    document.querySelectorAll<HTMLAnchorElement>("a.lemonsqueezy-button").forEach((a) => {
+    document.querySelectorAll<HTMLAnchorElement>(CHECKOUT_LINK_SELECTOR).forEach((a) => {
       a.href = checkoutUrl(a.href, ids);
     });
     // lemon.js può aver letto gli href al caricamento: gli si fa rileggere quelli nuovi.
@@ -85,7 +86,7 @@ const copy = messages(locale);
     rewriteCheckoutLinks();
     // Al click su Buy: identificativi aggiornati (il cookie _ttp arriva dopo il load) e InitiateCheckout.
     document.addEventListener("click", (ev) => {
-      const a = (ev.target as Element | null)?.closest?.("a.lemonsqueezy-button") as HTMLAnchorElement | null;
+      const a = (ev.target as Element | null)?.closest?.(CHECKOUT_LINK_SELECTOR) as HTMLAnchorElement | null;
       if (!a) return;
       a.href = checkoutUrl(a.href, { ttclid: readStoredTtclid(kv), ttp: readCookie(document.cookie, "_ttp") });
       w.ttq.track("InitiateCheckout", { currency: "EUR", value: isWeekOffer() ? 9.99 : 13.49, content_type: "product" });

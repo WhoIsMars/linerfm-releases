@@ -11,6 +11,7 @@ import Nav from "./Nav.astro";
 import AmbientVideo from "./AmbientVideo.astro";
 import Footer from "./Footer.astro";
 import BuyCTA from "./BuyCTA.astro";
+import CheckoutShortcuts from "./CheckoutShortcuts.astro";
 import { messages } from "../i18n";
 import LicenseValue from "./LicenseValue.astro";
 
@@ -58,6 +59,7 @@ const faqLd = JSON.stringify({
           {directDownload && <div class="desktop-only"><DownloadButton compact secondary client:load /></div>}
           <a href={`${base}#download`} class:list={["btn-ghost font-semibold px-6 py-3.5 rounded-full", { "phone-only": directDownload }]}>Download</a>
         </div>
+        <CheckoutShortcuts class="mt-2" />
         <p class="mt-4 text-sm font-semibold">The full app requires a license. Every future update included.</p>
         <p class="mt-1 text-xs leading-snug text-fg-2" data-checkout-trust>{messages("en").hero.checkoutTrust}</p>
         <p class="mt-1 text-sm text-fg-2">Try it for 3 minutes with your own song before you buy.</p>

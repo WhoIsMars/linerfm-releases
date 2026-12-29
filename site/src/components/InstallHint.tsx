@@ -3,7 +3,7 @@
 // Download.astro, dove restano i passi completi con gli screenshot. Dal 25/10 sotto c'è l'invito
 // su Discord: chi ha appena scaricato è chi più probabilmente ha una domanda.
 import { useEffect, useState } from "react";
-import { discountWeekPrice, isWeekOffer, weekOfferStart, weekOfferEnd } from "../lib/week-offer";
+import { checkoutOfferHref, discountWeekPrice, isWeekOffer, weekOfferStart, weekOfferEnd } from "../lib/week-offer";
 import { installer as english } from "../i18n/en.json";
 import { CHECKOUT_URL, DISCORD_URL } from "../config/links";
 
@@ -38,7 +38,7 @@ export default function InstallHint({ arch, labels = english }: { arch: string |
       <div className={kind === "store" ? "" : "mb-3 pb-3 border-b border-hairline"}>
         <p className="font-semibold text-fg">{labels.keyTitle}</p>
         <p className="mt-1">{labels.keyText}</p>
-        <a href={CHECKOUT_URL} className="lemonsqueezy-button btn-primary mt-3 inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full px-5 py-2 font-semibold"><span>{offer ? discountWeekPrice(labels.keyBuy) : labels.keyBuy}</span>{offer && regularPrice && <s className="offer-old text-xs" aria-hidden="true">{regularPrice}</s>}</a>
+        <a href={checkoutOfferHref(CHECKOUT_URL, offer)} className="lemonsqueezy-button btn-primary mt-3 inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full px-5 py-2 font-semibold"><span>{offer ? discountWeekPrice(labels.keyBuy) : labels.keyBuy}</span>{offer && regularPrice && <s className="offer-old text-xs" aria-hidden="true">{regularPrice}</s>}</a>
       </div>
       {kind === "store" ? null : kind === "windows" ? (
         <>

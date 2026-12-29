@@ -3,6 +3,7 @@
 
 /** Checkout: the license worker's /buy opens a Stripe Checkout session (linerfm/worker/src/stripe.ts). */
 export const CHECKOUT_URL = "https://linerfm-license.piccoletto.workers.dev/buy";
+export const CHECKOUT_LINK_SELECTOR = "a.lemonsqueezy-button, a[data-direct-checkout]";
 
 /** Community Discord (invito permanente, canale supporto/annunci). */
 export const DISCORD_URL = "https://discord.gg/vhU22mKHAr";

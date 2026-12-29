@@ -3,6 +3,7 @@ import "../styles/global.css";
 import BackToTop from "../components/BackToTop.astro";
 import ConsentBanner from "../components/ConsentBanner.astro";
 import { isMobileUA } from "../lib/device";
+import { weekOfferEnd } from "../lib/week-offer";
 import { SITE_VERIFICATION, X_URL, INSTAGRAM_URL, TIKTOK_URL, YOUTUBE_URL } from "../config/links";
 import { localizedPath, locales, messages, type Locale, type LocalizedPage } from "../i18n";
 
@@ -113,7 +114,10 @@ const og = new URL(`${base}${ogImage.replace(/^\//, "")}`, Astro.site ?? "http:/
       <div class="offer-ribbon">
         <p class="offer-kicker"><span id="week-offer-label">{copy.pricing.offerLabel}</span><b class="offer-badge">−26%</b></p>
         <p class="offer-amount"><span class="sr-only">{copy.pricing.offerRegular}</span><s>{copy.pricing.price}</s><strong>{locale === "en" ? "€9.99" : "9,99 €"}</strong><span class="offer-once">{copy.pricing.once}</span></p>
-        <p class="offer-deadline" data-week-offer-source>{deadlines[locale]}</p>
+        <div class="offer-end">
+          <p class="offer-countdown" data-week-offer-countdown aria-hidden="true">{[copy.pricing.countdownDays,copy.pricing.countdownHours,copy.pricing.countdownMinutes,copy.pricing.countdownSeconds].map((unit) => <span><b>00</b><small>{unit}</small></span>)}</p>
+          <p class="offer-deadline" data-week-offer-source><time datetime={new Date(weekOfferEnd).toISOString()}>{deadlines[locale]}</time></p>
+        </div>
       </div>
     </aside>}
     <style>
@@ -127,6 +131,11 @@ const og = new URL(`${base}${ogImage.replace(/^\//, "")}`, Astro.site ?? "http:/
       .offer-amount s { color:#a8bab0; font-size:13px; }
       .offer-amount strong { color:#b6ffce; font-size:22px; line-height:1.1; letter-spacing:-.04em; font-weight:800; }
       .offer-once { color:#d5e6db; font-size:11px; }
+      .offer-end { min-width:0; justify-self:end; display:grid; justify-items:end; gap:4px; }
+      .offer-countdown { margin:0; display:flex; align-items:baseline; gap:5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+      .offer-countdown > span { display:inline-flex; align-items:baseline; gap:2px; padding:3px 5px; background:#ffffff0b; border:1px solid #ffffff12; border-radius:5px; }
+      .offer-countdown b { font-size:13px; font-weight:650; line-height:1; color:#f1fff5; }
+      .offer-countdown small { font-size:9px; color:#bacbbf; }
       .offer-deadline { justify-content:flex-end; color:#b4c6ba; text-align:right; font-size:11px; line-height:1.3; }
       @media(max-width:639px) {
         #week-offer:not([hidden]) { padding:7px 7px 0; }
@@ -137,7 +146,11 @@ const og = new URL(`${base}${ogImage.replace(/^\//, "")}`, Astro.site ?? "http:/
         .offer-amount s { font-size:11px; }
         .offer-amount strong { font-size:20px; }
         .offer-once { font-size:10px; }
-        .offer-deadline { grid-column:1/-1; justify-content:center; text-align:center; font-size:10px; }
+        .offer-end { grid-column:1/-1; justify-self:center; justify-items:center; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:3px 8px; }
+        .offer-countdown { gap:3px; }
+        .offer-countdown > span { padding:3px 4px; }
+        .offer-countdown b { font-size:12px; }
+        .offer-deadline { justify-content:center; text-align:center; font-size:10px; }
       }
       @media(max-width:359px) { .offer-amount { flex-wrap:wrap; max-width:142px; } .offer-once { display:none; } }
       @media(prefers-reduced-motion:no-preference) {
@@ -156,16 +169,17 @@ const og = new URL(`${base}${ogImage.replace(/^\//, "")}`, Astro.site ?? "http:/
     </script>
     <script>
       import { track, rememberedSrc, rememberedSid, checkoutAttribution } from "../lib/stats";
+      import { CHECKOUT_LINK_SELECTOR } from "../config/links";
       track("view");
       // Ogni Buy porta all'ordine il canale della visita (?src=) e l'id della scheda; il clic conta come "checkout".
       // Riscritto subito, perché lemon.js può leggere gli href al caricamento, e di nuovo al clic.
       const attribute = (a: HTMLAnchorElement) => {
         a.href = checkoutAttribution(a.href, { src: rememberedSrc(), sid: rememberedSid() });
       };
-      document.querySelectorAll<HTMLAnchorElement>("a.lemonsqueezy-button").forEach(attribute);
+      document.querySelectorAll<HTMLAnchorElement>(CHECKOUT_LINK_SELECTOR).forEach(attribute);
       (window as unknown as { LemonSqueezy?: { Refresh?: () => void } }).LemonSqueezy?.Refresh?.();
       document.addEventListener("click", (ev) => {
-        const a = (ev.target as Element | null)?.closest?.("a.lemonsqueezy-button") as HTMLAnchorElement | null;
+        const a = (ev.target as Element | null)?.closest?.(CHECKOUT_LINK_SELECTOR) as HTMLAnchorElement | null;
         if (!a) return;
         attribute(a);
         track("checkout");
