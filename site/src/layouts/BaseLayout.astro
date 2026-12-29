@@ -216,6 +216,6 @@ const og = new URL(`${base}${ogImage.replace(/^\//, "")}`, Astro.site ?? "http:/
       }, true);
     </script>
     <BackToTop locale={locale} />
-    <ConsentBanner locale={locale} />
+    <ConsentBanner locale={locale} heycatch={!noindex} />
   </body>
 </html>

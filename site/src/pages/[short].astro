@@ -1,0 +1,19 @@
+---
+import { shortCodes, shortTarget } from "../lib/heycatch-shortlinks";
+export function getStaticPaths() { return shortCodes.map(short=>({params:{short}})); }
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const target = shortTarget(base, Astro.params.short!);
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta http-equiv="refresh" content={`0; url=${target}`} />
+  <link rel="canonical" href={new URL(base, Astro.site).href} />
+  <title>LinerFM</title>
+  <script is:inline define:vars={{ target }}>location.replace(target);</script>
+</head>
+<body style="background:#050505;color:#f2f4f2;font-family:system-ui,sans-serif"><a href={target}>Continue to LinerFM</a></body>
+</html>

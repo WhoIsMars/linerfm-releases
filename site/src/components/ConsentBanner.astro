@@ -1,12 +1,13 @@
 ---
 import { messages, type Locale } from "../i18n";
+import HeyCatchAnalytics from "./HeyCatchAnalytics.astro";
 // Banner di consenso al pixel TikTok. Il pixel NON è nell'HTML: lo inietta lo
 // script solo dopo "Accept" (holdConsent di TikTok non basterebbe, events.js
 // verrebbe scaricato comunque). Accept e Decline hanno lo stesso peso visivo.
 // Qualsiasi elemento con [data-cookie-settings] riapre il banner (privacy page).
 const base = (import.meta.env.BASE_URL as string).replace(/\/?$/, "/");
-interface Props { locale?: Locale }
-const { locale = "en" } = Astro.props;
+interface Props { locale?: Locale; heycatch?: boolean }
+const { locale = "en", heycatch = false } = Astro.props;
 const copy = messages(locale);
 
 ---
@@ -16,11 +17,14 @@ const copy = messages(locale);
 <div
   id="tt-consent"
   role="region"
-  aria-label={copy.consent.label}
+  aria-label={heycatch ? copy.consent.optionsLabel : copy.consent.label}
   hidden
-  class="fixed inset-x-0 bottom-0 z-50 px-2 pb-2 sm:inset-x-auto sm:right-4 sm:bottom-4 sm:p-0 sm:max-w-[20rem]"
+  class="ph-no-capture fixed inset-x-0 bottom-0 z-50 px-2 pb-2 sm:inset-x-auto sm:right-4 sm:bottom-4 sm:p-0 sm:max-w-[23rem]"
 >
   <div class="glass mx-auto max-w-2xl rounded-[20px] p-3 sm:p-4">
+    {heycatch && <p class="text-xs leading-relaxed text-white/80" data-consent-overview>{copy.consent.summary} <a href={`${base}privacy/`} hreflang="en" class="underline underline-offset-2 text-white">{copy.consent.details}{locale !== "en" && ` (${copy.nav.english})`}</a></p>}
+    <div data-consent-preferences hidden={heycatch}>
+    {heycatch && <label class="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" data-tiktok-choice class="h-4 w-4 accent-green-500" /> {copy.consent.tiktokLabel}</label>}
     <p class="text-xs leading-relaxed text-white/80">
       <span class="sm:hidden">
         {copy.consent.short}
@@ -30,16 +34,20 @@ const copy = messages(locale);
       </span>
       <a href={`${base}privacy/`} hreflang="en" class="underline underline-offset-2 text-white">{copy.consent.details}{locale !== "en" && ` (${copy.nav.english})`}</a>
     </p>
-    <div class="mt-2 sm:mt-3 flex gap-2">
-      <button type="button" data-consent="denied" class="btn-ghost flex-1 rounded-xl px-4 py-2 text-sm font-semibold">{copy.consent.decline}</button>
-      <button type="button" data-consent="granted" class="btn-ghost flex-1 rounded-xl px-4 py-2 text-sm font-semibold">{copy.consent.accept}</button>
+    {heycatch && <><HeyCatchAnalytics locale={locale} /><button type="button" data-consent-save class="btn-ghost w-full mt-3 rounded-xl px-4 py-2 text-sm font-semibold">{copy.consent.saveChoices}</button></>}
     </div>
+    <div class="mt-2 sm:mt-3 flex gap-2">
+      <button type="button" data-consent="denied" class="btn-ghost flex-1 rounded-xl px-4 py-2 text-sm font-semibold">{heycatch ? copy.consent.declineAll : copy.consent.decline}</button>
+      <button type="button" data-consent="granted" class="btn-ghost flex-1 rounded-xl px-4 py-2 text-sm font-semibold">{heycatch ? copy.consent.acceptAll : copy.consent.accept}</button>
+    </div>
+    {heycatch && <button type="button" data-consent-customize class="w-full text-center underline underline-offset-2 text-xs text-fg-2 mt-2 py-1">{copy.consent.customize}</button>}
   </div>
 </div>
 
 <script>
   import { isWeekOffer } from "../lib/week-offer";
   import { CHECKOUT_LINK_SELECTOR } from "../config/links";
+  import { HEYCATCH_CONSENT_EVENT, readHeyCatchConsent, writeHeyCatchConsent } from "../lib/heycatch-privacy";
   import {
     readConsent, writeConsent, clearTracking, ttclidFrom, readStoredTtclid, storeTtclid,
     readCookie, checkoutUrl, purchaseFromCheckout, type Consent,
@@ -108,7 +116,25 @@ const copy = messages(locale);
     }
   }
 
-  function choose(c: Consent) {
+  const hcChoice = banner.querySelector<HTMLInputElement>("[data-heycatch-choice]");
+  const ttChoice = banner.querySelector<HTMLInputElement>("[data-tiktok-choice]");
+  const prefs = banner.querySelector<HTMLElement>("[data-consent-preferences]")!;
+  const overview = banner.querySelector<HTMLElement>("[data-consent-overview]");
+  const customize = banner.querySelector<HTMLButtonElement>("[data-consent-customize]");
+  function openPreferences() {
+    if (ttChoice) ttChoice.checked = readConsent(kv) === "granted";
+    if (hcChoice) hcChoice.checked = readHeyCatchConsent(kv) === "granted";
+    prefs.hidden = false;
+    if (overview) overview.hidden = true;
+    if (customize) customize.hidden = true;
+    banner.hidden = false;
+  }
+  function choose(c: Consent, hc = c) {
+    // A previous TikTok choice never grants HeyCatch. Only an explicit, new choice here can do so.
+    if (hcChoice) {
+      writeHeyCatchConsent(kv, hc);
+      window.dispatchEvent(new Event(HEYCATCH_CONSENT_EVENT));
+    }
     const was = readConsent(kv);
     writeConsent(kv, c);
     banner.hidden = true;
@@ -121,11 +147,13 @@ const copy = messages(locale);
   banner.querySelectorAll<HTMLButtonElement>("[data-consent]").forEach((b) => {
     b.addEventListener("click", () => choose(b.dataset.consent as Consent));
   });
+  customize?.addEventListener("click", openPreferences);
+  banner.querySelector("[data-consent-save]")?.addEventListener("click", () => choose(ttChoice?.checked ? "granted" : "denied", hcChoice?.checked ? "granted" : "denied"));
   document.querySelectorAll("[data-cookie-settings]").forEach((el) => {
-    el.addEventListener("click", () => { banner.hidden = false; });
+    el.addEventListener("click", openPreferences);
   });
 
   const current = readConsent(kv);
   if (current === "granted") grant();
-  else if (current === null) banner.hidden = false;
+  if (current === null || (hcChoice && readHeyCatchConsent(kv) === null)) banner.hidden = false;
 </script>
