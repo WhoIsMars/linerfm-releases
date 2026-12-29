@@ -51,7 +51,7 @@ for (const locale of locales) {
       }
       const buy = new URL((await hero.locator("a.purchase-cta").getAttribute("href"))!);
       expect(buy.origin + buy.pathname).toBe(CHECKOUT_URL);
-      expect(buy.searchParams.has("provider")).toBe(false);
+      expect(buy.searchParams.get("provider")).toBe("stripe");
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       await expect(page.locator("#download [data-checkout-trust]")).toHaveText(copy.hero.checkoutTrust);
       if (width === 390 && locale === "en") {
@@ -71,13 +71,13 @@ for (const locale of locales) {
   });
 }
 for (const path of ["/lyrics/","/live-wallpaper/","/vs/rainmeter/"]) {
-  test(`${path}: purchase choice is disclosed without auto-selecting a provider`, async ({page}) => {
+  test(`${path}: direct card checkout preserves a visible payment-method choice`, async ({page}) => {
     await page.setViewportSize({width:390,height:844});
     await page.goto(path);
     await expect(page.locator("[data-checkout-trust]")).toHaveText(messages("en").hero.checkoutTrust);
     const buy = new URL((await page.locator("main a.purchase-cta").first().getAttribute("href"))!);
     expect(buy.origin + buy.pathname).toBe(CHECKOUT_URL);
-    expect(buy.searchParams.has("provider")).toBe(false);
+    expect(buy.searchParams.get("provider")).toBe("stripe");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
     // The feature/comparison line intentionally includes the price; the existing
     // promotion script must replace both 13.49 and the regular-dollar estimate.

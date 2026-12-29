@@ -39,7 +39,7 @@ test("Mac guide serves an evergreen, indexable article with responsive real imag
     await expect(banner.locator("time")).toHaveAttribute("datetime","2027-01-05T08:00:00.000Z");
     const shortcuts = page.locator("main [data-checkout-shortcuts] a[data-direct-checkout]");
     await expect(shortcuts).toHaveCount(2);
-    for (const [index, provider] of ["stripe","lemon"].entries()) {
+    for (const [index, provider] of ["lemon",null].entries()) {
       const button = shortcuts.nth(index);
       await expect(button).toBeVisible();
       const url = new URL((await button.getAttribute("href"))!);
@@ -62,7 +62,7 @@ test("Mac guide serves an evergreen, indexable article with responsive real imag
   expect(href.origin+href.pathname).toBe(CHECKOUT_URL);
   expect(href.searchParams.get("checkout[custom][src]")).toBe("hc28_blog_visualizer");
   expect(href.searchParams.get("checkout[custom][sid]")).toBe("testguide0000001");
-  expect(href.searchParams.has("provider")).toBe(false);
+  expect(href.searchParams.get("provider")).toBe("stripe");
   await expect(page.getByRole("link",{name:"Try the 3-minute demo"})).toHaveAttribute("href","/#download");
   await page.clock.setFixedTime(weekOfferEnd);
   await page.evaluate(()=>window.dispatchEvent(new Event("pageshow")));
