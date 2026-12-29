@@ -30,6 +30,11 @@ const perks = [perkTrial, perkUpdates, perkLicense, perkHistory];
       <p class="mt-6 text-sm text-fg-3 max-w-[40ch] mx-auto lg:mx-0" data-reveal style="--i:2">
         {makerStart}<a href={DISCORD_URL} data-discord="pricing" class="underline underline-offset-4 hover:text-fg">Discord</a>{makerEnd}
       </p>
+      <p class="mt-5 text-sm text-fg-2 max-w-[42ch] mx-auto lg:mx-0">
+        {copy.pricing.whyPay} {copy.pricing.compareWith}
+        <a href={`${base}vs/rainmeter/`} class="underline underline-offset-4 hover:text-fg" hreflang="en">Rainmeter</a> ·
+        <a href={`${base}vs/notchnook/`} class="underline underline-offset-4 hover:text-fg" hreflang="en">NotchNook</a>{locale !== "en" && ` (${copy.nav.english})`}.
+      </p>
       <div class="mt-7 flex flex-wrap gap-2 justify-center lg:justify-start max-w-md mx-auto lg:mx-0">
         {Object.entries(copy.explore.labels).map(([id,label]) => (
           <a class="text-sm text-fg-2 border border-white/15 hover:border-white/50 hover:text-fg px-3 py-1.5 rounded-full" href={`#${id}`}>{label}</a>
@@ -54,6 +59,11 @@ const perks = [perkTrial, perkUpdates, perkLicense, perkHistory];
         <span class="text-[clamp(2.5rem,11vw,4.5rem)] font-extrabold tracking-[-0.05em] tabular-nums">{copy.pricing.price}</span>
         <span class="text-fg-3 leading-tight">{copy.pricing.once} <br class="hidden sm:block" />{copy.pricing.subscription}</span>
       </div>
+      {/* Mirror the time-limited discount next to the pricing CTA. Price and deadline are kept in sync with the global offer by mountWeekOffer. */}
+      <p data-week-offer-detail hidden class="mt-2 text-sm text-fg-2 leading-snug">
+        <span class="sr-only">{copy.pricing.offerRegular}</span> <s>{copy.pricing.price}</s>
+        <span class="ml-1.5 text-[#99f5ba]" data-week-offer-deadline></span>
+      </p>
       <ul class="mt-7 space-y-3">
         {perks.map((p) => (
           <li class="flex items-start gap-3 text-sm text-fg-2">
@@ -62,7 +72,7 @@ const perks = [perkTrial, perkUpdates, perkLicense, perkHistory];
           </li>
         ))}
       </ul>
-      <a href={CHECKOUT_URL} class="lemonsqueezy-button btn-primary mt-8 block text-center font-semibold px-6 py-3.5 rounded-full">{copy.pricing.buy}</a>
+      <a href={CHECKOUT_URL} class="lemonsqueezy-button btn-primary mt-8 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center font-semibold px-6 py-3.5 rounded-full"><span>{copy.pricing.buy}</span><s data-offer-regular={copy.pricing.price} class="offer-old text-xs" aria-hidden="true" hidden></s></a>
       <p class="mt-4 text-center text-sm text-fg-2">{copy.pricing.gift}</p>
       <p class="mt-4 text-center text-xs text-fg-2">{copy.pricing.checkout}</p>
       <p class="mt-1 text-center text-xs text-fg-2">{copy.pricing.paid}</p>
