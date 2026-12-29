@@ -1,6 +1,6 @@
 ---
 import { messages, type Locale } from "../i18n";
-import { CHECKOUT_URL, DISCORD_URL, MS_STORE_URL } from "../config/links";
+import { STRIPE_CHECKOUT_URL, DISCORD_URL, MS_STORE_URL } from "../config/links";
 import CheckoutShortcuts from "./CheckoutShortcuts.astro";
 import PhoneCheckout from "./PhoneCheckout.astro";
 // "No account. Pay once." (24/10/2026, owner: iBaila lo dice e noi no). A sinistra le due promesse
@@ -94,7 +94,7 @@ const perks = [perkTrial, perkUpdates, perkLicense, perkHistory];
           </li>
         ))}
       </ul>
-      <a href={CHECKOUT_URL} class="lemonsqueezy-button btn-primary mt-8 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center font-semibold px-6 py-3.5 rounded-full"><span>{copy.pricing.buy}</span><s data-offer-regular={copy.pricing.price} class="offer-old text-xs" aria-hidden="true" hidden></s></a>
+      <a href={STRIPE_CHECKOUT_URL} aria-label={`${copy.pricing.buy}. ${copy.pricing.quickPrimary}`} class="lemonsqueezy-button btn-primary mt-8 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center font-semibold px-6 py-3.5 rounded-full"><span>{copy.pricing.buy}</span><s data-offer-regular={copy.pricing.price} class="offer-old text-xs" aria-hidden="true" hidden></s></a>
       <CheckoutShortcuts locale={locale} class="mt-2 mx-auto" />
       <p class="mt-3 text-center text-xs font-medium leading-relaxed text-fg-2" data-checkout-trust-detail>{copy.pricing.checkout}</p>
       <PhoneCheckout locale={locale} />

@@ -22,7 +22,7 @@ function visiblePrice(a: HTMLAnchorElement): 9.99 | 13.49 | undefined {
   // For a direct payment shortcut the current amount is on the adjacent Buy
   // control. Ignore crossed-out prior prices and any arbitrary checkout params.
   const source = a.hasAttribute("data-direct-checkout")
-    ? a.closest("section")?.querySelector<HTMLAnchorElement>("a.lemonsqueezy-button")
+    ? (a.closest("[data-offer-managed]") ?? a.closest("section"))?.querySelector<HTMLAnchorElement>("a.lemonsqueezy-button")
     : a;
   if (!source || !source.getClientRects().length) return;
   const amount = source.querySelector(".purchase-amount span") ?? source.querySelector(":scope > span");

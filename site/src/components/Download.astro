@@ -2,6 +2,7 @@
 import { messages, type Locale } from "../i18n";
 import DownloadButton from "./DownloadButton.tsx";
 import BuyCTA from "./BuyCTA.astro";
+import CheckoutShortcuts from "./CheckoutShortcuts.astro";
 import LeadForm from "./LeadForm.astro";
 import { mediaSize } from "../lib/media-dimensions";
 
@@ -32,6 +33,7 @@ const setup = [
     <p class="t-lead mt-5 mx-auto max-w-[44ch]" data-reveal style="--i:1">{copy.download.lead}</p>
 
     <BuyCTA locale={locale} class="relative mt-7 px-7" />
+    <CheckoutShortcuts locale={locale} class="relative mt-2 mx-auto" />
     <p class="mt-2 text-sm text-fg-2">{copy.pricing.subscription} {copy.pricing.perkUpdates}</p>
     <p class="mt-1 text-xs leading-snug text-fg-2" data-checkout-trust>{copy.hero.checkoutTrust}</p>
     <p class="phone-only mt-4 text-sm text-fg-2">{copy.hero.phone}</p>

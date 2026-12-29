@@ -69,7 +69,7 @@ test("Buy click preserves checkout URL and campaign attribution, before payment"
  const u=new URL(page.url());
  expect(u.origin+u.pathname).toBe(CHECKOUT_URL);
  expect(u.searchParams.get("checkout[custom][src]")).toBe("deploycheck-buy-first");
- expect(u.searchParams.has("provider")).toBe(false);
+ expect(u.searchParams.get("provider")).toBe("stripe");
 });
 test("real media feature links reveal corresponding interactive demo",async({page})=>{
  await page.goto("/");

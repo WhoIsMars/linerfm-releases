@@ -65,11 +65,14 @@ test("late download hint shows actual promotional price and restores after expir
   await store.click();
   const hint=page.locator("main [data-offer-managed] a.lemonsqueezy-button");
   await expect(hint).toContainText("€9.99");
+  expect(new URL((await hint.getAttribute("href"))!).searchParams.get("provider")).toBe("stripe");
+  const hintChoice=page.locator("main [data-offer-managed] a[data-checkout-choice]");await expect(hintChoice).toBeVisible();expect(new URL((await hintChoice.getAttribute("href"))!).searchParams.has("provider")).toBe(false);expect(new URL((await hintChoice.getAttribute("href"))!).searchParams.get("offer")).toBe("week999");
   await expect(hint.locator("s")).toHaveText("€13.49");
   await page.clock.setFixedTime(weekOfferEnd);
   await page.evaluate(()=>window.dispatchEvent(new Event("pageshow")));
   await expect(hint).toHaveText("Buy LinerFM · €13.49");
   await expect(hint.locator("s")).toHaveCount(0);
+  expect(new URL((await hintChoice.getAttribute("href"))!).searchParams.has("offer")).toBe(false);
   await context.close();
 });
 

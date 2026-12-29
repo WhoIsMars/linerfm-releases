@@ -42,16 +42,16 @@ test("trusted clicks report real regular price and selected installers, not page
  expect(await captured(page)).toEqual([]);
  await buy.click();
  await page.locator("header a.nav-purchase").click();
- await page.locator("#top a[data-direct-checkout][href*='provider=stripe']").click();
+ await page.locator("#top a[data-checkout-choice]").click();
  await page.locator("#top a[data-heycatch-download='apple-silicon']").click();
  await page.locator("#top a[data-heycatch-download='intel']").click();
  await page.locator("#top a[data-heycatch-download='windows']").click();
  await page.locator("#top a[data-heycatch-download='windows-store']").click();
  const events=await captured(page);
  expect(events).toEqual([
-  {name:"buy_clicked",properties:{placement:"hero",provider:"choice",price_shown:13.49,currency:"EUR"}},
-  {name:"buy_clicked",properties:{placement:"nav",provider:"choice",price_shown:13.49,currency:"EUR"}},
   {name:"buy_clicked",properties:{placement:"hero",provider:"stripe",price_shown:13.49,currency:"EUR"}},
+  {name:"buy_clicked",properties:{placement:"nav",provider:"stripe",price_shown:13.49,currency:"EUR"}},
+  {name:"buy_clicked",properties:{placement:"hero",provider:"choice",price_shown:13.49,currency:"EUR"}},
   {name:"download_clicked",properties:{platform:"macos_apple_silicon",destination:"github_installer"}},
   {name:"download_clicked",properties:{platform:"macos_intel",destination:"github_installer"}},
   {name:"download_clicked",properties:{platform:"windows",destination:"github_installer"}},
@@ -69,8 +69,8 @@ test("discount price reflects actual localized UI and old struck-out price is ig
  await page.locator("#pricing a.lemonsqueezy-button").click();
  await page.locator("#pricing a[data-direct-checkout][href*='provider=lemon']").click();
  expect(await captured(page)).toEqual([
-  {name:"buy_clicked",properties:{placement:"hero",provider:"choice",price_shown:9.99,currency:"EUR"}},
-  {name:"buy_clicked",properties:{placement:"pricing",provider:"choice",price_shown:9.99,currency:"EUR"}},
+  {name:"buy_clicked",properties:{placement:"hero",provider:"stripe",price_shown:9.99,currency:"EUR"}},
+  {name:"buy_clicked",properties:{placement:"pricing",provider:"stripe",price_shown:9.99,currency:"EUR"}},
   {name:"buy_clicked",properties:{placement:"pricing",provider:"lemon",price_shown:9.99,currency:"EUR"}},
  ]);
 });

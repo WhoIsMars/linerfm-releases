@@ -19,16 +19,18 @@ for (const locale of locales) {
     const timer = banner.locator("[data-week-offer-countdown]");
     const navTimer=page.locator("[data-nav-countdown]");
     const shortcuts = page.locator("#top [data-checkout-shortcuts]");
-    const card = shortcuts.locator("[href*='provider=stripe']");
+    const card = page.locator("#top a.purchase-cta");
+    const chooser = shortcuts.locator("[data-checkout-choice]");
     const paypal = shortcuts.locator("[href*='provider=lemon']");
     const buy = page.locator("#top a.purchase-cta");
     await expect(banner).toBeHidden();
     await expect(navTimer).toBeHidden();
     await expect(buy).toContainText(/13[.,]49/);
     await expect(card).toBeVisible();
+    await expect(chooser).toBeVisible();
     await expect(paypal).toBeVisible();
     await expect(shortcuts).toHaveAttribute("aria-label", new RegExp(messages(locale).pricing.quickCheckout));
-    for (const link of [card,paypal,buy]) expect(new URL((await link.getAttribute("href"))!).searchParams.has("offer")).toBe(false);
+    for (const link of [card,paypal,chooser]) expect(new URL((await link.getAttribute("href"))!).searchParams.has("offer")).toBe(false);
     await page.clock.setFixedTime(weekOfferStart + 62_000);
     await page.evaluate(() => window.dispatchEvent(new Event("pageshow")));
     await expect(timer.locator("b")).toHaveText(["06","23","58","58"]);
@@ -46,13 +48,14 @@ for (const locale of locales) {
       await expect.poll(()=>page.evaluate(()=>{const n=document.querySelector(".nav-shell")!.getBoundingClientRect();const r=document.querySelector(".offer-ribbon")!.getBoundingClientRect();return n.y-r.bottom;})).toBeGreaterThanOrEqual(7.5);
       if(width<640)for(const selector of [".nav-purchase",".nav-home",".nav-discord",".nav-download","[data-language-switcher] summary"]){const r=await page.locator(selector).boundingBox();expect(r!.width).toBeGreaterThanOrEqual(43.5);expect(r!.height).toBeGreaterThanOrEqual(43.5);expect(r!.x+r!.width).toBeLessThanOrEqual(width+1);}
 
-      for (const link of [card, paypal, buy]) {
+      for (const link of [card, paypal, chooser]) {
         expect(new URL((await link.getAttribute("href"))!).searchParams.get("offer")).toBe("week999");
         expect(await link.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=-1 && r.right<=innerWidth+1;})).toBe(true);
       }
       expect(await timer.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0 && r.right<=innerWidth;})).toBe(true);
       expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1)).toBe(true);
       await expect(card).toHaveAttribute("href",/provider=stripe/);
+      expect(new URL((await chooser.getAttribute("href"))!).searchParams.has("provider")).toBe(false);
       if(locale === "en" && (width === 320 || width === 390 || width === 1440)) {
         if (width === 1440) await expect(page.locator("#top .hero-dl a[href='https://example.test/arm.dmg']")).toBeVisible();
         await page.screenshot({path:`/tmp/linerfm-real-countdown-${width}.png`,animations:"disabled"});
@@ -73,7 +76,7 @@ for (const locale of locales) {
     await expect(banner).toBeHidden();
     await expect(navTimer).toBeHidden();
     await expect(buy).toContainText(/13[.,]49/);
-    for (const link of [card,paypal,buy]) expect(new URL((await link.getAttribute("href"))!).searchParams.has("offer")).toBe(false);
+    for (const link of [card,paypal,chooser]) expect(new URL((await link.getAttribute("href"))!).searchParams.has("offer")).toBe(false);
     // Explicit sunset: no stale Lemon shortcut after its documented retirement date.
     await page.clock.setFixedTime(Date.UTC(2027,2,31));
     await page.evaluate(() => window.dispatchEvent(new Event("pageshow")));
@@ -82,9 +85,9 @@ for (const locale of locales) {
   });
 }
 
-for(const provider of ["stripe","lemon"]) {
+for(const provider of ["stripe","lemon",null]) {
   for(const consent of ["denied","granted"]) {
-    test(`${provider}: shortcut skips choice and preserves attribution and ${consent} consent`,async({page})=>{
+    test(`${provider ?? "chooser fallback"}: correct route preserves attribution and ${consent} consent`,async({page})=>{
       await page.route("https://**/*", r => r.abort());
       await page.route(CHECKOUT_URL+"**", r => r.fulfill({contentType:"text/html",body:"<h1>Mock provider checkout</h1>"}));
       await page.addInitScript(value=>{
@@ -96,7 +99,7 @@ for(const provider of ["stripe","lemon"]) {
       await page.emulateMedia({reducedMotion:"reduce"});
       await page.clock.setFixedTime(weekOfferStart+60000);
       await page.goto("/");
-      const button=page.locator(`#top [data-checkout-shortcuts] a[href*='provider=${provider}']`);
+      const button=page.locator(provider=== "stripe" ? "#top a.purchase-cta" : provider=== "lemon" ? "#top [data-checkout-shortcuts] a[data-lemon-shortcut]" : "#top [data-checkout-choice]");
       await expect(button).toBeVisible();
       // Mock only: no Worker request, real payment session or payment action.
       await button.click();
