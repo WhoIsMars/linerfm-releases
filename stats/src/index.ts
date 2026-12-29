@@ -5,12 +5,14 @@ import { handleDashOnline, type Env as DashEnv } from "./dash-online";
 import { handleScheduled, type NotifyEnv } from "./notify";
 import { handleNewsletter, cleanupNewsletter, type NewsletterEnv } from "./newsletter";
 
-import { handleFeedback, handleFeedbackInbox, cleanupFeedback, type FeedbackEnv } from "./feedback";
+import { handleFeedback, handleFeedbackInbox, handleFeedbackBoard, handleFeedbackWithdraw, cleanupFeedback, type FeedbackEnv } from "./feedback";
 type Env = DashEnv & NotifyEnv & LeadEnv & NewsletterEnv & FeedbackEnv;
 
 export default {
   async fetch(req: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
     const url = new URL(req.url);
+    if (url.pathname === "/feedback/withdraw") return handleFeedbackWithdraw(req, env);
+    if (url.pathname === "/feedback/board") return handleFeedbackBoard(req, env, Date.now());
     if (url.pathname === "/feedback") return handleFeedback(req, env, Date.now());
     if (url.pathname === "/dashboard/feedback-inbox" || url.pathname === "/dashboard/feedback-inbox/") return handleFeedbackInbox(req, env, Date.now());
     if (url.pathname === "/newsletter" || url.pathname.startsWith("/newsletter/")) return handleNewsletter(req, env, Date.now());

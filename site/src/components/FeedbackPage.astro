@@ -1,12 +1,13 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import LanguageSwitcher from "./LanguageSwitcher.astro";
+import { feedbackBoardCopy } from "../lib/feedback-board-copy";
 import { feedbackCopy } from "../lib/feedback-copy";
 import { localizedPath, type Locale } from "../i18n";
 import { DISCORD_URL } from "../config/links";
 interface Props { locale: Locale }
 const {locale} = Astro.props;
-const c=feedbackCopy[locale];
+const c=feedbackCopy[locale], b=feedbackBoardCopy[locale];
 const base=import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const home=localizedPath(base,locale);
 const endpoint="https://linerfm-site-stats.piccoletto.workers.dev/feedback";
@@ -22,13 +23,14 @@ const endpoint="https://linerfm-site-stats.piccoletto.workers.dev/feedback";
       <p class="feedback-eyebrow">{c.eyebrow}</p>
       <h1>{c.title}</h1>
       <p class="feedback-lead">{c.lead}</p>
+      <a class="board-jump" href="#community-feedback">{b.title} ↓</a>
       <div class="feedback-note">
         <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3 4 6v6c0 4 4 7 8 9 4-2 8-5 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
         <div><p>{c.privateNote}</p><p class="mt-3">{c.retention}</p><a class="privacy-link" href={base+"privacy/#feedback"}>{c.privacy}{locale!=="en"?" (EN)":""}</a></div>
       </div>
     </div>
     <div class="feedback-card">
-      <form method="post" action="#" data-feedback-form class="ph-no-capture" data-endpoint={endpoint} data-locale={locale} data-messages={JSON.stringify({sending:c.sending,send:c.send,invalid:c.invalid,limited:c.limited,failed:c.failed})}>
+      <form method="post" action="#" data-feedback-form class="ph-no-capture" data-endpoint={endpoint} data-locale={locale} data-messages={JSON.stringify({sending:c.sending,send:c.send,invalid:c.invalid,limited:c.limited,failed:c.failed,publishSend:b.send})}>
         <div data-feedback-fields>
           <div class="field-grid">
             <label>{c.category}
@@ -46,6 +48,10 @@ const endpoint="https://linerfm-site-stats.piccoletto.workers.dev/feedback";
           <label class="email-label" for="feedback-email">{c.email}</label>
           <input id="feedback-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" placeholder={c.emailPlaceholder} aria-describedby="feedback-email-help" />
           <p id="feedback-email-help" class="field-help">{c.emailHelp}</p>
+          <div class="publication-option" data-publication-option hidden>
+            <label><input type="checkbox" name="publish" disabled /> <span>{b.consent}</span></label>
+            <p class="field-help">{b.warning}</p>
+          </div>
           <label class="feedback-honeypot" aria-hidden="true">Website<input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
           <p data-feedback-error role="alert" hidden class="feedback-error"></p>
           <button type="submit" class="btn-primary feedback-submit" disabled>{c.send}</button>
@@ -60,6 +66,29 @@ const endpoint="https://linerfm-site-stats.piccoletto.workers.dev/feedback";
         </div>
       </form>
     </div>
+    <section id="community-feedback" class="community-board" aria-labelledby="community-board-heading" data-feedback-board data-endpoint={endpoint+"/board"} data-copy={JSON.stringify({...b,idea:c.idea,bug:c.bug,general:c.general,privateSend:c.send})}>
+      <div class="board-heading"><p class="feedback-eyebrow">LINERFM</p><h2 id="community-board-heading">{b.title}</h2><p>{b.description}</p></div>
+      <p data-board-state role="status" class="board-state">{b.unavailable}</p>
+      <div data-board-items class="board-items"></div>
+      <nav data-board-pagination hidden aria-label={b.title}><button type="button" class="btn-ghost" data-board-prev>{b.previous}</button><span data-board-page></span><button type="button" class="btn-ghost" data-board-next>{b.next}</button></nav>
+      <details class="withdraw" data-withdraw-box hidden>
+        <summary>{b.withdrawTitle}</summary>
+        <form data-withdraw-form method="post" action="#" data-endpoint={endpoint+"/withdraw"} class="ph-no-capture">
+          <label for="withdraw-receipt">{b.receiptLabel}</label>
+          <div class="withdraw-input"><input id="withdraw-receipt" name="receipt" required minlength="36" maxlength="36" pattern="[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}" autocomplete="off" spellcheck="false" /><button class="btn-ghost" type="submit" disabled>{b.withdrawButton}</button></div>
+          <p data-withdraw-result role="status" hidden></p>
+        </form>
+      </details>
+      <p class="field-help">{b.revoke}</p>
+      <div class="previous-community">
+        <h3>{b.discordTitle}</h3><p class="field-help">{b.discordNote}</p>
+        <div class="board-items">
+          <blockquote lang="en">“The sidebar feature is amazing btw!”</blockquote>
+          <blockquote lang="en">“me and my friend […] love this plugin”</blockquote>
+          <blockquote lang="en">“i love this project so much that i cant express this thru text 😭”</blockquote>
+        </div>
+      </div>
+    </section>
     <div class="support">
         <h2>{c.support}</h2><p>{c.supportText}</p>
         <div class="support-links"><a href="mailto:hello@linerfm.xyz">hello@linerfm.xyz</a><a href={DISCORD_URL} rel="noreferrer">Discord ↗</a></div>
@@ -69,11 +98,11 @@ const endpoint="https://linerfm-site-stats.piccoletto.workers.dev/feedback";
 <style>
 .feedback-header{width:min(980px,100%);margin:0 auto;padding:20px 24px;display:flex;justify-content:space-between;align-items:center}
 .brand-link{display:flex;align-items:center;gap:7px;min-height:44px;font-weight:700;font-size:1.15rem;letter-spacing:-.03em}.brand-link span{color:var(--color-green-500);margin-left:-7px}
-.feedback-main{width:min(980px,100%);margin:0 auto;padding:clamp(2rem,7vw,5rem) 24px 4rem;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);grid-template-areas:"intro card" "support card";align-items:start;column-gap:clamp(2rem,6vw,4.5rem);row-gap:1rem}
+.feedback-main{width:min(980px,100%);margin:0 auto;padding:clamp(2rem,7vw,5rem) 24px 4rem;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);grid-template-areas:"intro card" "support card" "board board";align-items:start;column-gap:clamp(2rem,6vw,4.5rem);row-gap:1rem}
 .feedback-intro{grid-area:intro}.back-link{display:inline-flex;color:var(--color-fg-2);min-height:44px;align-items:center;font-size:.8rem;margin-bottom:.75rem}
 .feedback-eyebrow{font-size:.75rem;color:#a6e9b9;font-weight:650;letter-spacing:.07em;text-transform:uppercase}
 h1{font-size:clamp(2.4rem,5.5vw,4.6rem);font-weight:730;letter-spacing:-.055em;line-height:1.03;text-wrap:balance;margin:.6rem 0 1.15rem}
-.feedback-lead{font-size:1.05rem;line-height:1.55;color:var(--color-fg-2)}
+.board-jump{display:inline-flex;align-items:center;min-height:44px;color:#a6e9b9;font-size:.86rem;text-decoration:underline;text-underline-offset:3px;margin-top:.3rem}.feedback-lead{font-size:1.05rem;line-height:1.55;color:var(--color-fg-2)}
 .feedback-note{display:grid;grid-template-columns:24px minmax(0,1fr);gap:.8rem;border-top:1px solid var(--color-hairline);padding-top:1.35rem;margin-top:1.7rem;color:var(--color-fg-2);font-size:.86rem;line-height:1.6}.feedback-note svg{color:#a7e4ba}
 .privacy-link,.support-links a{display:inline-flex;min-height:44px;align-items:center;text-decoration:underline;text-underline-offset:3px;color:var(--color-fg)}
 .support{grid-area:support;border-top:1px solid var(--color-hairline);margin-top:.7rem;padding-top:1.1rem}.support h2{color:var(--color-fg);font-weight:650;font-size:.9rem}.support p{font-size:.85rem;color:var(--color-fg-2);line-height:1.5;margin-top:.4rem}.support-links{display:flex;flex-wrap:wrap;gap:1rem;font-size:.8rem}
@@ -84,8 +113,11 @@ h1{font-size:clamp(2.4rem,5.5vw,4.6rem);font-weight:730;letter-spacing:-.055em;l
 .message-label,.email-label{margin-top:1.2rem}.limit{display:flex;justify-content:space-between;gap:.5rem;color:var(--color-fg-3);font-size:.71rem;margin-top:.35rem}.field-help{color:var(--color-fg-2);font-size:.75rem;line-height:1.5;margin-top:.5rem}
 .feedback-honeypot{position:absolute!important;left:-10000px!important;width:1px;height:1px;overflow:hidden}.feedback-error{margin-top:1rem;color:#ffb4b4;font-size:.85rem}.feedback-submit{width:100%;min-height:48px;border-radius:999px;margin-top:1.2rem;padding:.75rem 1rem;font-weight:650}
 .feedback-submit:disabled{opacity:.55;cursor:not-allowed}.feedback-success{text-align:center;padding:1.3rem .1rem}.feedback-success svg{margin:0 auto 1rem;color:#a7edbb}.feedback-success [role=status]{font-size:1.1rem;font-weight:650;line-height:1.5}.feedback-success code{display:block;margin:.75rem auto;color:#eee;font-size:.76rem;overflow-wrap:anywhere;padding:.6rem;border:1px solid var(--color-hairline);border-radius:8px;user-select:all}
+.publication-option{border-top:1px solid var(--color-hairline);padding-top:1rem;margin-top:1rem}.publication-option label{display:flex;gap:.65rem;align-items:flex-start;font-weight:500;line-height:1.55}.publication-option input[type=checkbox]{flex:0 0 18px;width:18px;height:18px;min-height:18px;padding:0;margin:.15rem 0 0;accent-color:#69d988}
+.community-board{grid-area:board;border-top:1px solid var(--color-hairline);margin-top:2.4rem;padding-top:2rem;min-width:0}.board-heading h2{font-size:clamp(1.7rem,4vw,2.4rem);font-weight:700;letter-spacing:-.04em;margin:.4rem 0 .6rem}.board-heading>p:last-child{color:var(--color-fg-2);max-width:65ch;line-height:1.6}.board-state{margin-top:1.4rem;background:#111;border:1px solid var(--color-hairline);border-radius:14px;padding:1.15rem;color:var(--color-fg-2)}.board-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:.8rem;margin-top:1rem}.board-items>blockquote,:global(.board-items article){margin:0;padding:1rem;border:1px solid var(--color-hairline);border-radius:14px;background:#121212;color:#e9ece9;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.55}:global(.board-items article strong){display:block;font-size:.75rem;color:#a6e9b9;margin-bottom:.5rem}.community-board nav{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:1rem;margin-top:1.2rem}.community-board nav button{min-height:44px;padding:.65rem 1rem;border-radius:999px}.community-board nav button:disabled{opacity:.4;cursor:not-allowed}.previous-community{border-top:1px solid var(--color-hairline);margin-top:2rem;padding-top:1.3rem}.withdraw{margin-top:1.2rem;color:var(--color-fg-2);font-size:.85rem}.withdraw summary{cursor:pointer;min-height:44px;padding:.65rem 0;text-decoration:underline;text-underline-offset:3px}.withdraw label{display:block;color:var(--color-fg);margin:.4rem 0}.withdraw-input{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}.withdraw input{border:1px solid #676767;background:#090909;color:#eee;border-radius:10px;padding:.7rem;min-height:44px;width:min(100%,360px);font-size:1rem}.withdraw button{min-height:44px;padding:.65rem 1rem;border-radius:999px}.withdraw [role=status]{margin-top:.7rem}
+.previous-community h3{font-size:1.1rem;font-weight:650}
 [hidden]{display:none!important}.feedback-success:focus{outline:none}
-@media(max-width:767px){.feedback-header{padding:9px 18px}.feedback-main{grid-template-columns:1fr;grid-template-areas:"intro" "card" "support";padding:1.25rem 18px 3rem;gap:1.35rem}.feedback-card{margin-top:0}.feedback-note{margin-top:1.2rem;padding-top:1rem}.support{margin-top:0}.back-link{margin-bottom:.25rem}h1{font-size:clamp(2rem,8vw,3rem)}}
+@media(max-width:767px){.feedback-header{padding:9px 18px}.feedback-main{grid-template-columns:1fr;grid-template-areas:"intro" "card" "board" "support";padding:1.25rem 18px 3rem;gap:1.35rem}.feedback-card{margin-top:0}.feedback-note{margin-top:1.2rem;padding-top:1rem}.support{margin-top:0}.back-link{margin-bottom:.25rem}h1{font-size:clamp(2rem,8vw,3rem)}}
 @media(max-width:380px){.field-grid{grid-template-columns:1fr}}
 </style>
 <script>
@@ -102,12 +134,16 @@ h1{font-size:clamp(2.4rem,5.5vw,4.6rem);font-weight:730;letter-spacing:-.055em;l
     const updateCount=()=>{count.textContent=message.value.length+"/2000";};
     message.addEventListener("input",updateCount);
     form.querySelector("[data-feedback-again]")!.addEventListener("click",()=>{success.hidden=true;receipt.textContent="";fields.hidden=false;form.reset();updateCount();form.querySelector("select")!.focus();});
+    const publish=form.querySelector<HTMLInputElement>("input[name=publish]")!;
+    const updateButton=()=>{button.textContent=publish.checked?labels.publishSend:labels.send;};
+    publish.addEventListener("change",updateButton);
+    form.addEventListener("reset",()=>queueMicrotask(updateButton));
     button.disabled=false;
     form.querySelector<HTMLElement>("[data-feedback-nojs]")!.hidden=true;
     form.addEventListener("submit",async(ev)=>{
       ev.preventDefault();error.hidden=true;
       const data=new FormData(form);
-      const payload={category:data.get("category"),platform:data.get("platform"),locale:form.dataset.locale,message:String(data.get("message")??"").trim(),email:String(data.get("email")??"").trim(),website:data.get("website")};
+      const payload={...(data.get("publish")==="on"?{publish:true}:{}),category:data.get("category"),platform:data.get("platform"),locale:form.dataset.locale,message:String(data.get("message")??"").trim(),email:String(data.get("email")??"").trim(),website:data.get("website")};
       if(!form.reportValidity()||payload.message.length<5||payload.message.length>2000){error.textContent=labels.invalid;error.hidden=false;return;}
       button.disabled=true;button.textContent=labels.sending;
       try{
@@ -117,7 +153,51 @@ h1{font-size:clamp(2.4rem,5.5vw,4.6rem);font-weight:730;letter-spacing:-.055em;l
         if(typeof response.receipt!=="string"||!(/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/).test(response.receipt))throw new Error("invalid receipt");
         receipt.textContent=response.receipt;form.reset();updateCount();fields.hidden=true;success.hidden=false;success.focus();
       }catch{error.textContent=labels.failed;error.hidden=false;}
-      finally{button.disabled=false;button.textContent=labels.send;}
+      finally{button.disabled=false;updateButton();}
     });
+  }
+  const board=document.querySelector<HTMLElement>("[data-feedback-board]");
+  if(board){
+    const labels=JSON.parse(board.dataset.copy!);
+    const list=board.querySelector<HTMLElement>("[data-board-items]")!, state=board.querySelector<HTMLElement>("[data-board-state]")!;
+    const nav=board.querySelector<HTMLElement>("[data-board-pagination]")!, pageLabel=board.querySelector<HTMLElement>("[data-board-page]")!;
+    const prev=board.querySelector<HTMLButtonElement>("[data-board-prev]")!, next=board.querySelector<HTMLButtonElement>("[data-board-next]")!;
+    const option=document.querySelector<HTMLElement>("[data-publication-option]")!, checkbox=option.querySelector<HTMLInputElement>("input")!;
+    const withdrawBox=board.querySelector<HTMLElement>("[data-withdraw-box]")!, withdrawForm=board.querySelector<HTMLFormElement>("[data-withdraw-form]")!;
+    const withdrawButton=withdrawForm.querySelector<HTMLButtonElement>("button")!, withdrawResult=withdrawForm.querySelector<HTMLElement>("[data-withdraw-result]")!;
+    withdrawBox.hidden=false;withdrawButton.disabled=false;
+    withdrawForm.addEventListener("submit",async(ev)=>{
+      ev.preventDefault();if(!withdrawForm.reportValidity())return;
+      withdrawButton.disabled=true;withdrawResult.hidden=true;
+      try{
+        const res=await fetch(withdrawForm.dataset.endpoint!,{method:"POST",headers:{"Content-Type":"text/plain"},body:String(new FormData(withdrawForm).get("receipt")).trim(),credentials:"omit",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(10000)});
+        if(res.status!==204)throw new Error("unavailable");
+        withdrawResult.textContent=labels.withdrawOK;withdrawForm.reset();void load(1);
+      }catch{withdrawResult.textContent=labels.withdrawError;}
+      finally{withdrawResult.hidden=false;withdrawButton.disabled=false;}
+    });
+    let current=1,loaded=false;
+    const load=async(p:number)=>{
+      prev.disabled=true;next.disabled=true;state.hidden=false;state.textContent=labels.loading;
+      try{
+        const res=await fetch(board.dataset.endpoint!+"?page="+p,{credentials:"omit",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(10000)});
+        if(!res.ok)throw new Error("unavailable");
+        const data=await res.json();
+        if(!Array.isArray(data.items)||data.items.length>12||typeof data.more!=="boolean")throw new Error("invalid");
+        list.replaceChildren();
+        for(const row of data.items){
+          if(!["idea","bug","general"].includes(row.category)||typeof row.message!=="string"||row.message.length>2000)continue;
+          const item=document.createElement("article"), label=document.createElement("strong"), body=document.createElement("p");
+          label.textContent=labels[row.category];body.textContent=row.message;item.append(label,body);list.append(item);
+        }
+        loaded=true;option.hidden=false;checkbox.disabled=false;
+        current=p;state.hidden=list.children.length>0;state.textContent=labels.empty;nav.hidden=p===1&&!data.more;
+        pageLabel.textContent=labels.page+" "+p;prev.disabled=p===1;next.disabled=!data.more;
+      }catch{state.textContent=labels.unavailable;nav.hidden=true;
+        if(!loaded){checkbox.disabled=true;option.hidden=true;}
+      }
+    };
+    prev.addEventListener("click",()=>void load(current-1));next.addEventListener("click",()=>void load(current+1));
+    void load(1);
   }
 </script>
