@@ -9,6 +9,7 @@ describe("HeyCatch entry SDK wiring",()=>{
    const listeners = new Map<string,()=>void>();
    vi.stubGlobal("localStorage",{getItem:(key:string)=>state.get(key)??null});
    vi.stubGlobal("window",{addEventListener:(name:string,handler:()=>void)=>listeners.set(name,handler)});
+   vi.stubGlobal("document",{addEventListener:vi.fn()});
    vi.stubGlobal("navigator",{doNotTrack:"0"});
    vi.stubGlobal("location",{search:""});
    await import("../scripts/heycatch-entry");
