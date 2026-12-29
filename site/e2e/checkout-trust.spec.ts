@@ -43,6 +43,12 @@ for (const locale of locales) {
       expect(copy.meta.description).not.toMatch(/(?:13[.,]49|9[.,]99)/);
       expect(copy.meta.description.length).toBeLessThanOrEqual(165);
       await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", copy.meta.description);
+      if (locale === "en") {
+        const conciseTitle = "LinerFM: Spotify widget and live lyrics for Mac and Windows";
+        await expect(page).toHaveTitle(conciseTitle);
+        await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", conciseTitle);
+        await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute("content", conciseTitle);
+      }
       const buy = new URL((await hero.locator("a.purchase-cta").getAttribute("href"))!);
       expect(buy.origin + buy.pathname).toBe(CHECKOUT_URL);
       expect(buy.searchParams.has("provider")).toBe(false);
@@ -73,5 +79,14 @@ for (const path of ["/lyrics/","/live-wallpaper/","/vs/rainmeter/"]) {
     expect(buy.origin + buy.pathname).toBe(CHECKOUT_URL);
     expect(buy.searchParams.has("provider")).toBe(false);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    // The feature/comparison line intentionally includes the price; the existing
+    // promotion script must replace both 13.49 and the regular-dollar estimate.
+    const pricedNote = page.getByText(/^Mac & Windows · No account · No subscription ·/);
+    await expect(pricedNote).toHaveText("Mac & Windows · No account · No subscription · €9.99 once");
+    await expect(page.locator("main a.purchase-cta").first()).toContainText("€9.99");
+    await page.clock.setFixedTime(weekOfferEnd);
+    await page.evaluate(() => window.dispatchEvent(new Event("pageshow")));
+    await expect(pricedNote).toHaveText("Mac & Windows · No account · No subscription · €13.49 once (about $15)");
+    await expect(page.locator("main a.purchase-cta").first()).toContainText("€13.49");
   });
 }
