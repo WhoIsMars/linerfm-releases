@@ -11,7 +11,12 @@ test.beforeEach(async ({ page }) => {
 
 test("the pause button is small on a phone and still pauses the video", async ({ page }) => {
   await page.goto("/");
+  // The current feature explorer initially hides inactive demos. Open the actual
+  // notch panel as a visitor would before measuring its pause control.
+  await page.locator('#explore button[aria-controls="notch"]').click();
   const toggle = page.locator("#notch [data-video-toggle]");
+  await expect(toggle).toBeVisible();
+  await expect(toggle).toHaveAttribute("aria-label", "Pause video");
   await toggle.evaluate((x) => x.scrollIntoView({ block: "center" }));
   // il video entra salendo di 50 px in 1,2 s: si clicca solo a tasto fermo
   let box = (await toggle.boundingBox())!;

@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "LinerFM, the Liner music app: Spotify widget and live lyrics for Mac and Windows",
-    "description": "A notch player, live lyrics, a live desktop, a widget that matches every album and AI playlists for Spotify, Apple Music and YouTube Music. Live desktop on Mac and Windows. €13.49 once, no subscription, with a 3-minute demo."
+    "description": "Live wallpapers, synced lyrics and music widgets for Spotify and more on Mac and Windows. Pay once, no subscription. Try a 3-minute demo."
   },
   "nav": {
     "skip": "Skip to main content",
@@ -19,11 +19,12 @@
     "windowsGuide": "Set up the Spotify widget on Windows 11 or 10",
     "title": "Your desktop plays",
     "halo": "the song you're on.",
-    "lead": "Live wallpapers, synced lyrics, customizable widgets, notch, screensavers, AI playlists and Mac sound effects. Make every screen yours.",
+    "lead": "One music-reactive desktop app for Mac and Windows: live wallpapers, synced lyrics, customizable widgets, notch or top bar, screensavers, AI playlists and Mac sound effects.",
     "phone": "LinerFM runs on Mac and Windows. Open this page on your computer to install it.",
     "offer": "Try it for 3 minutes with your own song. No account, no subscription.",
     "oneTime": "ONE-TIME PAYMENT",
     "fullLicense": "The full app requires a license.",
+    "checkoutTrust": "Secure checkout with Stripe or Lemon Squeezy. License key by email.",
     "ready": "Sure already?",
     "platforms": "Spotify, Apple Music, YouTube Music and SoundCloud · Mac and Windows",
     "alt": "Filmed with a phone: a MacBook and a monitor on a dark desk. The song changes, from Mr. Blue Sky to Do I Wanna Know? to Feel Good Inc. and more, and each one repaints the wallpaper, the covers and the lyrics on both screens.",
@@ -84,9 +85,9 @@
     "perkLicense": "One computer at a time, Mac or Windows. Move your license anytime.",
     "perkHistory": "Runs on your computer: no account, and we don't keep your listening history.",
     "buy": "Buy LinerFM · €13.49",
-    "checkout": "Secure checkout. Review the total before paying.",
+    "checkout": "Secure checkout with Stripe (card or wallet) or Lemon Squeezy (PayPal or card), where available. Review taxes and the final total before paying.",
     "paid": "A license is required: there is no free tier.",
-    "gift": "Buying it as a gift? The key arrives by email, usually within a minute. Forward it and you're done.",
+    "gift": "Your license key goes to the email address you use at checkout. Buying it as a gift? Forward the key.",
     "refunds": "All purchases are final, no refunds. {link}.",
     "terms": "Full terms (EULA)"
   },

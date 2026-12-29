@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "LinerFM : widget Spotify et paroles synchronisées pour Mac et Windows",
-    "description": "Un lecteur dans l’encoche, des paroles synchronisées, un fond animé, un widget aux couleurs des pochettes et des playlists IA pour Spotify, Apple Music et YouTube Music. Sur Mac et Windows. 13,49 € en paiement unique."
+    "description": "Fonds animés, paroles synchronisées et widgets musicaux pour Spotify et d’autres services, sur Mac et Windows. Paiement unique, sans abonnement. Démo de 3 min."
   },
   "nav": {
     "skip": "Aller au contenu principal",
@@ -19,11 +19,12 @@
     "windowsGuide": "Configurer le widget Spotify sous Windows 11 ou 10",
     "title": "Votre bureau s’anime",
     "halo": "au rythme de votre musique.",
-    "lead": "Fonds d’écran animés, paroles synchronisées, widgets personnalisables, notch, économiseurs, playlists IA et effets audio sur Mac.",
+    "lead": "Une seule application musicale de bureau pour Mac et Windows : fonds animés, paroles synchronisées, widgets personnalisables, encoche ou barre supérieure, écrans de veille, playlists IA et effets audio sur Mac.",
     "phone": "LinerFM fonctionne sur Mac et Windows. Ouvrez cette page sur votre ordinateur pour l’installer.",
     "offer": "Essayez-le 3 minutes avec votre propre morceau. Sans compte ni abonnement.",
     "oneTime": "PAIEMENT UNIQUE",
     "fullLicense": "L’application complète nécessite une licence.",
+    "checkoutTrust": "Paiement sécurisé avec Stripe ou Lemon Squeezy. Clé de licence par e-mail.",
     "ready": "Vous avez fait votre choix ?",
     "platforms": "Spotify, Apple Music, YouTube Music et SoundCloud · Mac et Windows",
     "alt": "Filmé au téléphone : un MacBook et un moniteur sur un bureau dans le noir. La chanson change, de Mr. Blue Sky à Do I Wanna Know?, Feel Good Inc. et d’autres, et chacune redessine le fond d’écran, les pochettes et les paroles sur les deux écrans.",
@@ -84,9 +85,9 @@
     "perkLicense": "Un ordinateur à la fois, Mac ou Windows. Transférez votre licence à tout moment.",
     "perkHistory": "Fonctionne sur votre ordinateur, sans compte, et nous ne conservons pas votre historique d’écoute.",
     "buy": "Acheter LinerFM · 13,49 €",
-    "checkout": "Paiement sécurisé. Vérifiez le total avant de payer.",
+    "checkout": "Paiement sécurisé avec Stripe (carte ou portefeuille numérique) ou Lemon Squeezy (PayPal ou carte), selon disponibilité. Vérifiez les taxes et le total avant de payer.",
     "paid": "Une licence est nécessaire. Il n’existe pas de formule gratuite.",
-    "gift": "C’est un cadeau ? La clé arrive par e-mail, en général en une minute. Transférez-la, c’est fait.",
+    "gift": "La clé de licence est envoyée à l’adresse e-mail utilisée lors du paiement. C’est un cadeau ? Transférez la clé.",
     "refunds": "Les achats sont définitifs, sans remboursement. {link}.",
     "terms": "Conditions complètes (CLUF)"
   },
