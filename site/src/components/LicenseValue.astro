@@ -14,10 +14,10 @@ const metrics = [
   { n: count("looks"), label: copy.covers },
 ];
 const groups = [
-  { id: "lyric-styles", image: "lyric-styles.jpg", title: copy.desktopTitle, desc: copy.desktop },
-  { id: "widget", image: "widget.jpg", title: copy.controlsTitle, desc: copy.controls },
-  { id: "screensaver", image: "screensaver.jpg", title: copy.screenTitle, desc: copy.screen },
-  { id: "ai-playlists", image: "ai.jpg", title: copy.aiTitle, desc: copy.ai },
+  { id: "lyric-styles", image: "lyric-styles.jpg", title: copy.desktopTitle, desc: copy.desktop, alt: copy.desktopAlt },
+  { id: "widget", image: "widget.jpg", title: copy.controlsTitle, desc: copy.controls, alt: copy.controlsAlt },
+  { id: "screensaver", image: "screensaver.jpg", title: copy.screenTitle, desc: copy.screen, alt: copy.screenAlt },
+  { id: "ai-playlists", image: "ai.jpg", title: copy.aiTitle, desc: copy.ai, alt: copy.aiAlt },
 ];
 ---
 <div class:list={["license-value", {"license-value--compact": compact}]} aria-label={copy.title} data-license-value>
@@ -35,7 +35,7 @@ const groups = [
       <div class="license-card"><span><strong>{g.title}</strong><small>{g.desc}</small></span></div>
     ) : (
       <a class="license-card" href={"#" + g.id}>
-        <img src={base + "media/" + g.image} alt="" loading="lazy" decoding="async" width="92" height="58" />
+        <img src={base + "media/" + g.image} alt={g.alt} loading="lazy" decoding="async" width="92" height="58" />
         <span><strong>{g.title}</strong><small>{g.desc}</small></span>
       </a>
     ))}

@@ -16,6 +16,7 @@ const english = locale === "en" ? "" : ` (${copy.nav.english})`;
       <a href={`${base}privacy/`} hreflang="en" class="hover:text-fg">{copy.footer.privacy}{english}</a>
       <a href={`${base}eula/`} hreflang="en" class="hover:text-fg">{copy.footer.eula}{english}</a>
       {SOCIAL_LINKS.map((s) => <a href={s.href} data-discord={s.name === "Discord" ? "footer" : undefined} class="hover:text-fg" rel="me">{s.name}</a>)}
+      <a href="mailto:hello@linerfm.xyz" class="hover:text-fg">{copy.pricing.supportEmail}</a>
       <a href={REPO_URL} class="hover:text-fg">GitHub</a>
       <a href={`${base}changelog/`} hreflang="en" class="hover:text-fg">{copy.nav.news}{english}</a>
       <a href={localizedPath(base, locale, "windows/")} class="hover:text-fg">{copy.footer.windows}</a>

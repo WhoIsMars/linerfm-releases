@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "LinerFM: widget Spotify e testi sincronizzati per Mac e Windows",
+    "title": "LinerFM: widget Spotify e testi per Mac e Windows",
     "description": "Sfondi dinamici, testi sincronizzati e widget musicali per Spotify e altri servizi su Mac e Windows. Pagamento una tantum, senza abbonamento. Demo di 3 minuti."
   },
   "nav": {
@@ -17,6 +17,9 @@
   },
   "hero": {
     "windowsGuide": "Configura il widget Spotify su Windows 11 o 10",
+    "windowsProofTitle": "Ripresa reale su Windows",
+    "windowsProofText": "Testi sincronizzati, copertina, widget e barra superiore su un PC Windows.",
+    "windowsProofAlt": "Desktop Windows con copertina, testi sincronizzati, widget e barra superiore.",
     "title": "Sul desktop prende vita",
     "halo": "la musica che ascolti.",
     "lead": "Un’unica app musicale per il desktop di Mac e Windows: sfondi dinamici, testi sincronizzati, widget personalizzabili, notch o barra superiore, screensaver, playlist IA ed effetti audio su Mac.",
@@ -24,7 +27,7 @@
     "offer": "Provalo per 3 minuti con la tua canzone. Senza account né abbonamento.",
     "oneTime": "PAGAMENTO UNA TANTUM",
     "fullLicense": "L’app completa richiede una licenza.",
-    "checkoutTrust": "Pagamento sicuro con Stripe o Lemon Squeezy. Chiave di licenza via email.",
+    "checkoutTrust": "Pagamento sicuro con Stripe o Lemon Squeezy. Chiave via email, di solito entro un minuto.",
     "ready": "Hai già deciso?",
     "platforms": "Spotify, Apple Music, YouTube Music e SoundCloud · Mac e Windows",
     "alt": "Ripresa col telefono di un MacBook e un monitor su una scrivania al buio. La canzone cambia, da Mr. Blue Sky a Do I Wanna Know? a Feel Good Inc. e altre, e ognuna ridisegna sfondo, copertine e testi su entrambi gli schermi.",
@@ -47,6 +50,10 @@
   },
   "value": {
     "title": "Tutto incluso in una licenza a vita",
+    "desktopAlt": "Portatile con testi grandi evidenziati su un video musicale e barra di riproduzione.",
+    "controlsAlt": "Widget musicale con copertina, cursore di avanzamento e controlli.",
+    "screenAlt": "Salvaschermo musicale con copertina, ora e controlli di riproduzione.",
+    "aiAlt": "Richiesta in chat per una scena LinerFM e anteprima blu del desktop.",
     "combinations": "1.000+ combinazioni desktop",
     "mix": "Combina testi, animazioni ai bordi ed effetti ambientali. Un solo pagamento sblocca tutto.",
     "lyrics": "stili di testo",
@@ -72,6 +79,10 @@
     "lead": "Non servono un account LinerFM o un abbonamento e non conserviamo la tua cronologia. {link} elenca i servizi che ricevono i titoli dei brani per trovare testi e copertine. Paghi 13,49 € una volta e LinerFM è tuo, su Mac o Windows.",
     "clips": "L’informativa sulla privacy",
     "maker": "LinerFM è sviluppato da una sola persona. Fai le tue domande su {link} e ti risponderò.",
+    "supportTitle": "Domande prima di acquistare?",
+    "storeProof": "Pagina ufficiale Microsoft Store",
+    "releaseProof": "Cronologia delle versioni",
+    "supportEmail": "Assistenza via email",
     "platforms": "per Mac e Windows",
     "whyPay": "Un desktop che segue la musica, senza dover combinare skin, strumenti per i testi e widget del lettore.",
     "compareWith": "Confronta con",

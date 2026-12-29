@@ -1,0 +1,25 @@
+# LinerFM
+
+> LinerFM is a paid desktop music companion for macOS and Windows. It brings current-track artwork, synced lyrics, a music-reactive wallpaper, player widgets, a Mac notch or Windows top bar, and a music screensaver to your own desktop.
+
+LinerFM is not a music streaming service or mobile app. The three-minute demo is available once per computer; continued use requires a one-time license, with no recurring subscription. One license activates on one computer at a time and may be moved. Check the current pricing page for the price and checkout options. Sources and certain features vary by platform: Apple Music and Amazon Music support is Mac-specific, and Mac sound effects require macOS 14.2 or later. AI playlist tools require your own Groq key and supported music accounts; Claude/ChatGPT scenes require the relevant assistant connection. Do not assume a rating, affiliation, or endorsement from other services.
+
+## Product and installation
+- [Overview and current pricing](https://linerfm.xyz/): Features, compatibility, license and download information.
+- [Windows 10 and 11](https://linerfm.xyz/windows/): Windows-specific features, real desktop footage and installation.
+- [Official Microsoft Store listing](https://apps.microsoft.com/detail/9NZ88VX8KH51): Official Windows installation channel.
+- [Official release history](https://linerfm.xyz/changelog/): What's new in LinerFM.
+- [Installation on Mac and Windows](https://linerfm.xyz/#download): Demo, downloads and first-launch instructions.
+
+## Features and guides
+- [Desktop now-playing widget](https://linerfm.xyz/now-playing-widget/): Mini player, playback controls and setup choices.
+- [Live music wallpaper](https://linerfm.xyz/live-wallpaper/): Artwork, visual effects and desktop panels.
+- [Synced lyrics](https://linerfm.xyz/lyrics/): Lyrics displayed with the current track when available.
+- [Notch player](https://linerfm.xyz/notch/): Music controls on the Mac.
+- [Music screensaver](https://linerfm.xyz/screensaver/): A music-focused screen when away from the desk.
+- [Music visualizer for Mac](https://linerfm.xyz/music-visualizer-mac/): Built-in Music visualizer or desktop customization.
+
+## Support and policies
+- [Privacy policy](https://linerfm.xyz/privacy/): Local data, services, optional website analytics and contact details.
+- [License and terms](https://linerfm.xyz/eula/): License activation, compatibility, support and purchase terms.
+- [Community and support](https://discord.gg/vhU22mKHAr): LinerFM's official Discord. Support email: hello@linerfm.xyz.

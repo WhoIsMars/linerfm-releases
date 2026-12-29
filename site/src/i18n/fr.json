@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "LinerFM : widget Spotify et paroles synchronisées pour Mac et Windows",
+    "title": "LinerFM : widget Spotify et paroles sur Mac et Windows",
     "description": "Fonds animés, paroles synchronisées et widgets musicaux pour Spotify et d’autres services, sur Mac et Windows. Paiement unique, sans abonnement. Démo de 3 min."
   },
   "nav": {
@@ -17,6 +17,9 @@
   },
   "hero": {
     "windowsGuide": "Configurer le widget Spotify sous Windows 11 ou 10",
+    "windowsProofTitle": "Capture réelle sur Windows",
+    "windowsProofText": "Paroles synchronisées, pochette, widget et barre supérieure sur un PC Windows.",
+    "windowsProofAlt": "Bureau Windows avec pochette, paroles synchronisées, widget et barre supérieure.",
     "title": "Votre bureau s’anime",
     "halo": "au rythme de votre musique.",
     "lead": "Une seule application musicale de bureau pour Mac et Windows : fonds animés, paroles synchronisées, widgets personnalisables, encoche ou barre supérieure, écrans de veille, playlists IA et effets audio sur Mac.",
@@ -24,7 +27,7 @@
     "offer": "Essayez-le 3 minutes avec votre propre morceau. Sans compte ni abonnement.",
     "oneTime": "PAIEMENT UNIQUE",
     "fullLicense": "L’application complète nécessite une licence.",
-    "checkoutTrust": "Paiement sécurisé avec Stripe ou Lemon Squeezy. Clé de licence par e-mail.",
+    "checkoutTrust": "Paiement sécurisé avec Stripe ou Lemon Squeezy. Clé par e-mail, généralement en une minute.",
     "ready": "Vous avez fait votre choix ?",
     "platforms": "Spotify, Apple Music, YouTube Music et SoundCloud · Mac et Windows",
     "alt": "Filmé au téléphone : un MacBook et un moniteur sur un bureau dans le noir. La chanson change, de Mr. Blue Sky à Do I Wanna Know?, Feel Good Inc. et d’autres, et chacune redessine le fond d’écran, les pochettes et les paroles sur les deux écrans.",
@@ -47,6 +50,10 @@
   },
   "value": {
     "title": "Tout inclus dans une licence à vie",
+    "desktopAlt": "Ordinateur portable affichant de grandes paroles surlignées sur une vidéo musicale et une barre de lecture.",
+    "controlsAlt": "Widget musical avec pochette, barre de progression et commandes de lecture.",
+    "screenAlt": "Économiseur d’écran musical avec pochette, heure et commandes de lecture.",
+    "aiAlt": "Demande de scène LinerFM dans le chat et aperçu bleu du bureau.",
     "combinations": "Plus de 1 000 combinaisons de bureau",
     "mix": "Combinez paroles, animations des bords et effets ambiants. Un seul paiement débloque tout.",
     "lyrics": "styles de paroles",
@@ -72,6 +79,10 @@
     "lead": "Sans compte LinerFM ni abonnement, et nous ne conservons pas votre historique d’écoute. {link} indique les services qui reçoivent les titres des morceaux pour trouver paroles et pochettes. Payez 13,49 € une seule fois pour utiliser LinerFM sur Mac ou Windows.",
     "clips": "La politique de confidentialité",
     "maker": "LinerFM est développé par une seule personne. Posez vos questions sur {link}, je vous répondrai.",
+    "supportTitle": "Des questions avant d’acheter ?",
+    "storeProof": "Fiche officielle Microsoft Store",
+    "releaseProof": "Historique des versions",
+    "supportEmail": "Assistance par e-mail",
     "platforms": "pour Mac et Windows",
     "whyPay": "Un bureau qui réagit à la musique, sans assembler séparément skins, outils de paroles et widgets du lecteur.",
     "compareWith": "Comparez avec",

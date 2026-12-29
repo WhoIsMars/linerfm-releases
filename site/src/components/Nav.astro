@@ -43,13 +43,13 @@ const home = localizedPath(base, locale);
   @media(max-width:639px) {
     .site-nav { padding-inline:.4rem; }
     .nav-shell { background:#141414; border-color:#393939; padding-inline:.5rem .3rem; gap:.2rem; }
-    .nav-home { gap:.2rem; flex:none; }
+    .nav-home { gap:.2rem; flex:none; min-width:44px; min-height:44px; justify-content:center; }
     .nav-actions { gap:.15rem; min-width:0; }
     .nav-discord { display:flex; color:#eee; justify-content:center; width:44px; height:44px; flex:none; }
     .nav-purchase { font-size:.72rem; min-height:44px; display:flex; align-items:center; padding:.28rem .82rem; justify-content:center; flex-direction:column; gap:0; line-height:1.12; }
     .nav-purchase .offer-old { font-size:.59rem; line-height:1.15; margin-top:1px; }
     .nav-download { border:1px solid #666; color:#fff; min-height:44px; min-width:44px; justify-content:center; padding:.4rem .5rem; font-size:.72rem; }
-    .nav-actions :global([data-language-switcher] summary) { padding-inline:.15rem; min-width:36px; }
+    .nav-actions :global([data-language-switcher] summary) { padding-inline:.15rem; min-width:44px; }
 
   }
   @media(min-width:380px) and (max-width:449px) { .nav-wordmark { display:inline; font-size:.8rem; } }

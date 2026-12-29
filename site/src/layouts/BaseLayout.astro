@@ -94,6 +94,7 @@ const og = new URL(`${base}${ogImage.replace(/^\//, "")}`, Astro.site ?? "http:/
     <link rel="apple-touch-icon" sizes="180x180" href={`${base}apple-touch-icon.png`} />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {!noindex && <link rel="describedby" href={base + "llms.txt"} />}
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonical} />
     {hasAlternates && locales.map((code) => (

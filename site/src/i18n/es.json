@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "LinerFM: widget de Spotify y letras sincronizadas para Mac y Windows",
+    "title": "LinerFM: widget Spotify y letras para Mac y Windows",
     "description": "Fondos animados, letras sincronizadas y widgets de música para Spotify y otros servicios en Mac y Windows. Pago único, sin suscripción. Demo de 3 minutos."
   },
   "nav": {
@@ -17,6 +17,9 @@
   },
   "hero": {
     "windowsGuide": "Configura el widget de Spotify en Windows 11 o 10",
+    "windowsProofTitle": "Captura real en Windows",
+    "windowsProofText": "Letras sincronizadas, portada, widget y barra superior en un PC Windows.",
+    "windowsProofAlt": "Escritorio de Windows con portada, letras sincronizadas, widget y barra superior.",
     "title": "Tu escritorio cobra vida",
     "halo": "con cada canción.",
     "lead": "Una sola aplicación de escritorio musical para Mac y Windows: fondos animados, letras sincronizadas, widgets personalizables, notch o barra superior, salvapantallas, listas con IA y efectos de sonido en Mac.",
@@ -24,7 +27,7 @@
     "offer": "Pruébalo 3 minutos con tu propia canción. Sin cuenta ni suscripción.",
     "oneTime": "PAGO ÚNICO",
     "fullLicense": "La aplicación completa requiere una licencia.",
-    "checkoutTrust": "Pago seguro con Stripe o Lemon Squeezy. Clave de licencia por correo.",
+    "checkoutTrust": "Pago seguro con Stripe o Lemon Squeezy. Clave por correo, normalmente en un minuto.",
     "ready": "¿Ya lo tienes claro?",
     "platforms": "Spotify, Apple Music, YouTube Music y SoundCloud · Mac y Windows",
     "alt": "Grabado con un teléfono: un MacBook y un monitor sobre un escritorio a oscuras. La canción cambia, de Mr. Blue Sky a Do I Wanna Know?, Feel Good Inc. y otras, y cada una repinta el fondo, las portadas y la letra en ambas pantallas.",
@@ -47,6 +50,10 @@
   },
   "value": {
     "title": "Todo incluido en una licencia de por vida",
+    "desktopAlt": "Portátil con letras destacadas de gran tamaño sobre un vídeo musical y barra de reproducción.",
+    "controlsAlt": "Widget musical con portada, barra de progreso y controles de reproducción.",
+    "screenAlt": "Salvapantallas musical a pantalla completa con portada, hora y controles.",
+    "aiAlt": "Petición en el chat para una escena de LinerFM y su vista previa azul.",
     "combinations": "Más de 1.000 combinaciones de escritorio",
     "mix": "Combina letras, animaciones de bordes y efectos ambientales. Un solo pago lo desbloquea todo.",
     "lyrics": "estilos de letras",
@@ -72,6 +79,10 @@
     "lead": "No necesitas cuenta ni suscripción, y no guardamos tu historial de escucha. {link} indica los servicios que reciben los títulos de las canciones para encontrar letras y portadas. Pagas 13,49 € una vez y LinerFM es tuyo, en Mac o Windows.",
     "clips": "La política de privacidad",
     "maker": "LinerFM lo desarrolla una sola persona. Pregúntame en {link} y te responderé.",
+    "supportTitle": "¿Preguntas antes de comprar?",
+    "storeProof": "Ficha oficial en Microsoft Store",
+    "releaseProof": "Historial de versiones",
+    "supportEmail": "Soporte por correo",
     "platforms": "para Mac y Windows",
     "whyPay": "Un escritorio que reacciona a tu música, sin tener que combinar skins, herramientas de letras y widgets del reproductor.",
     "compareWith": "Compara con",

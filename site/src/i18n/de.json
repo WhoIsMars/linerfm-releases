@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "LinerFM: Spotify-Widget und synchrone Songtexte für Mac und Windows",
+    "title": "LinerFM: Spotify-Widget und Songtexte für Mac und Windows",
     "description": "Live-Wallpaper, synchrone Songtexte und Musik-Widgets für Spotify und mehr auf Mac und Windows. Einmalzahlung, kein Abo. 3-Minuten-Demo."
   },
   "nav": {
@@ -17,6 +17,9 @@
   },
   "hero": {
     "windowsGuide": "Spotify-Widget unter Windows 11 oder 10 einrichten",
+    "windowsProofTitle": "Echte Windows-Aufnahme",
+    "windowsProofText": "Synchrone Songtexte, Cover, Widget und obere Leiste auf einem Windows-PC.",
+    "windowsProofAlt": "Windows-Desktop mit Cover, synchronen Songtexten, Player-Widget und oberer Leiste.",
     "title": "Dein Desktop spielt",
     "halo": "deinen aktuellen Song.",
     "lead": "Eine Musik-App für den Desktop auf Mac und Windows: Live-Wallpaper, synchrone Songtexte, individuelle Widgets, Notch oder obere Leiste, Bildschirmschoner, KI-Playlists und Klangeffekte auf Mac.",
@@ -24,7 +27,7 @@
     "offer": "Teste es 3 Minuten mit deinem eigenen Song. Ohne Konto, ohne Abo.",
     "oneTime": "EINMALZAHLUNG",
     "fullLicense": "Die Vollversion erfordert eine Lizenz.",
-    "checkoutTrust": "Sicher bezahlen mit Stripe oder Lemon Squeezy. Lizenzschlüssel per E-Mail.",
+    "checkoutTrust": "Sicher bezahlen mit Stripe oder Lemon Squeezy. Lizenzschlüssel per E-Mail, meist innerhalb einer Minute.",
     "ready": "Schon entschieden?",
     "platforms": "Spotify, Apple Music, YouTube Music und SoundCloud · Mac und Windows",
     "alt": "Mit dem Handy gefilmt: ein MacBook und ein Monitor auf einem dunklen Schreibtisch. Der Song wechselt, von Mr. Blue Sky über Do I Wanna Know? zu Feel Good Inc. und weiteren, und jeder gestaltet Hintergrund, Cover und Songtexte auf beiden Bildschirmen neu.",
@@ -47,6 +50,10 @@
   },
   "value": {
     "title": "Alles in einer lebenslangen Lizenz",
+    "desktopAlt": "Laptop mit großen hervorgehobenen Songtexten über einem Musikvideo und einer Player-Leiste.",
+    "controlsAlt": "Musik-Widget mit Albumcover, Fortschrittsregler und Wiedergabetasten.",
+    "screenAlt": "Musik-Bildschirmschoner mit Cover, Uhrzeit und Wiedergabetasten.",
+    "aiAlt": "Chat-Anfrage für eine LinerFM-Szene und ihre blaue Desktop-Vorschau.",
     "combinations": "Über 1.000 Desktop-Kombinationen",
     "mix": "Kombiniere Songtexte, Randanimationen und Umgebungseffekte. Eine Zahlung schaltet alles frei.",
     "lyrics": "Songtext-Stile",
@@ -72,6 +79,10 @@
     "lead": "Kein LinerFM-Konto, kein Abo, und wir speichern deinen Hörverlauf nicht. {link} nennt die Dienste, die Songtitel erhalten, um Songtexte und Cover zu finden. Für einmalig 13,49 € gehört LinerFM dir, auf Mac oder Windows.",
     "clips": "Die Datenschutzerklärung",
     "maker": "LinerFM wird von einer Person entwickelt. Stell deine Fragen auf {link}, ich antworte dir.",
+    "supportTitle": "Fragen vor dem Kauf?",
+    "storeProof": "Offizieller Microsoft Store-Eintrag",
+    "releaseProof": "Versionsverlauf",
+    "supportEmail": "Support per E-Mail",
     "platforms": "für Mac und Windows",
     "whyPay": "Ein musikreaktiver Desktop, statt einzelne Skins, Liedtext-Tools und Player-Widgets zu kombinieren.",
     "compareWith": "Vergleiche mit",
