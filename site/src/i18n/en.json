@@ -90,6 +90,7 @@
     "whyPay": "One music-reactive desktop instead of assembling separate skins, lyric tools and player widgets.",
     "compareWith": "Compare with",
     "offerLabel": "New Year offer",
+    "offerYearEnd": "Year-end offer",
     "offerRegular": "Regular price:",
     "countdownDays": "d",
     "countdownHours": "h",
@@ -177,8 +178,11 @@
     "macTitle": "First launch on macOS",
     "macLead": "LinerFM isn't notarized yet. On first open you'll need to allow it:",
     "macStep1": "Open the .dmg and drag LinerFM to Applications.",
+    "macAlt1": "LinerFM disk image showing the app icon next to the Applications folder.",
     "macStep2": "First launch shows a security warning. That's expected: the app isn't notarized yet.",
+    "macAlt2": "macOS warning in Italian: LinerFM was not opened because Apple could not verify it.",
     "macStep3": "Go to System Settings, Privacy & Security, and click “Open Anyway”.",
+    "macAlt3": "macOS confirmation in Italian, with the Open Anyway button.",
     "terminal": "Prefer the terminal? Run:",
     "windowsTitle": "First launch on Windows",
     "windowsLead": "From the Microsoft Store it installs like any other app, with no warning. With the .exe installer, SmartScreen may say it protected your PC: click “More info”, then “Run anyway”.",
@@ -339,7 +343,7 @@
     "discord": "Discord presence"
   },
   "windows": {
-    "title": "Spotify widget for Windows 10 and 11, with lyrics on your desktop | LinerFM",
+    "title": "Spotify widget for Windows 10 and 11 | LinerFM",
     "description": "Spotify widget for Windows 10 and 11 with live wallpaper and synced lyrics. Try a 3-minute full-screen demo with your music. €13.49, one-time.",
     "heading": "A Spotify widget for your Windows desktop",
     "lead": "Minimize Spotify and keep the song in view. As tracks change, your desktop widget and wallpaper follow the artwork. Try a 3-minute full-screen demo with your own music before you buy.",

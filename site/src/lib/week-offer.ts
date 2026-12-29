@@ -2,6 +2,7 @@ import { CHECKOUT_LINK_SELECTOR } from "../config/links";
 
 // Match the checkout window. Only the server can set a payment amount.
 export const weekOfferStart = Date.parse("2026-12-29T08:00:00Z");
+export const yearEndOfferEnd = Date.parse("2026-12-31T23:00:00Z"); // Midnight in Rome
 export const weekOfferEnd = weekOfferStart + 7 * 86400000;
 export function isWeekOffer(now = Date.now()) {
   return now >= weekOfferStart && now < weekOfferEnd;
@@ -34,6 +35,7 @@ export function mountWeekOffer() {
   // Reuse the localized deadline already in the global offer. No separate date or price to drift.
   const deadline = banner?.querySelector("[data-week-offer-source]")?.textContent?.trim();
   const previous = document.querySelectorAll<HTMLElement>("[data-offer-regular]");
+  const seasonLabel = banner?.querySelector<HTMLElement>("#week-offer-label");
   const countdown = banner?.querySelectorAll<HTMLElement>("[data-week-offer-countdown] b");
   const navTimers = document.querySelectorAll<HTMLElement>("[data-nav-countdown]");
   const navDeadline = deadline ?? new Intl.DateTimeFormat(document.documentElement.lang || "en",{dateStyle:"medium",timeStyle:"short",timeZone:"UTC"}).format(new Date(weekOfferEnd)) + " UTC";
@@ -53,6 +55,10 @@ export function mountWeekOffer() {
     window.clearTimeout(timer);
     const now = Date.now();
     const active = isWeekOffer(now);
+    if (seasonLabel && active) {
+      const label = now < yearEndOfferEnd ? seasonLabel.dataset.yearEnd : seasonLabel.dataset.newYear;
+      if (label && label !== seasonLabel.textContent) seasonLabel.textContent = label;
+    }
     if (!active) {
       for (const reset of restore.splice(0)) reset();
     } else if (!wasActive) {

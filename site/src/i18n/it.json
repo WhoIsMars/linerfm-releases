@@ -90,6 +90,7 @@
     "whyPay": "Un desktop che segue la musica, senza dover combinare skin, strumenti per i testi e widget del lettore.",
     "compareWith": "Confronta con",
     "offerLabel": "Offerta di Capodanno",
+    "offerYearEnd": "Offerta di fine anno",
     "offerRegular": "Prezzo normale:",
     "countdownDays": "g",
     "countdownHours": "h",
@@ -177,8 +178,11 @@
     "macTitle": "Primo avvio su macOS",
     "macLead": "LinerFM non è ancora autenticato da Apple. Devi consentirne l’apertura al primo avvio:",
     "macStep1": "Apri il .dmg e trascina LinerFM in Applicazioni.",
+    "macAlt1": "Immagine disco di LinerFM con l’icona dell’app e la cartella Applicazioni.",
     "macStep2": "Al primo avvio compare un avviso di sicurezza perché Apple non ha ancora autenticato l’app.",
+    "macAlt2": "Avviso di macOS: LinerFM non è stata aperta perché Apple non ha potuto verificarla.",
     "macStep3": "In Impostazioni di Sistema, apri Privacy e sicurezza e scegli «Apri comunque».",
+    "macAlt3": "Finestra di conferma di macOS con il pulsante Apri comunque.",
     "terminal": "Preferisci il Terminale? Esegui:",
     "windowsTitle": "Primo avvio su Windows",
     "windowsLead": "Dal Microsoft Store si installa come qualsiasi altra app, senza avvisi. Con il programma .exe, SmartScreen può mostrare un avviso. Scegli «Ulteriori informazioni» e poi «Esegui comunque».",
@@ -339,7 +343,7 @@
     "discord": "presenza su Discord"
   },
   "windows": {
-    "title": "Widget Spotify per Windows 10 e 11, con i testi sul desktop | LinerFM",
+    "title": "Widget Spotify per Windows 10 e 11 | LinerFM",
     "description": "Widget Spotify per Windows 10 e 11. Prova la demo di 3 minuti a schermo intero con la tua musica, la copertina e il testo sincronizzato quando disponibile.",
     "heading": "Un widget Spotify per il desktop di Windows",
     "lead": "Riduci Spotify a icona. A ogni cambio di brano, il widget e lo sfondo del desktop seguono la copertina. Prima di acquistare, prova la demo di 3 minuti a schermo intero con la tua musica.",

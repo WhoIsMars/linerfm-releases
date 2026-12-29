@@ -6,9 +6,9 @@ import BuyCTA from "../components/BuyCTA.astro";
 import CheckoutShortcuts from "../components/CheckoutShortcuts.astro";
 import { messages } from "../i18n";
 const base = (import.meta.env.BASE_URL as string).replace(/\/?$/, "/");
-const title = "Music Visualizer for Mac: Built-in vs Desktop Effects | LinerFM";
+const title = "Music Visualizer for Mac: Built-in or Desktop? | LinerFM";
 const headline = "Music visualizer for Mac: how to pick the right one";
-const description = "Use the Mac Music visualizer or turn the song you're playing into a live desktop with lyrics, artwork and reactive lighting. Choose the right option for your setup.";
+const description = "Compare the Mac Music visualizer with a live desktop that follows each track, using lyrics, artwork and reactive lighting. Choose the right setup.";
 const image = `${base}media/mac-visualizer-setup.jpg`;
 const site = Astro.site ?? Astro.url.origin;
 const article = JSON.stringify({
@@ -41,7 +41,7 @@ const goals = [
         </figure>
       </header>
       <section class="guide-section" aria-labelledby="built-in-title">
-        <h2 id="built-in-title">Start with the visualizer you already have</h2>
+        <h2 id="built-in-title">How do you open the built-in Mac visualizer?</h2>
         <p>The Music app on your Mac has its own visualizer. It's an easy first option if you mainly want light effects while you listen in Music.</p>
         <ol class="mt-5 pl-6 list-decimal space-y-3 text-fg-2">
           <li>Open Music and start playing a song.</li>
@@ -51,7 +51,7 @@ const goals = [
         <p><a href="https://support.apple.com/guide/music/turn-on-visual-effects-muse3aa39574/mac">Apple's instructions</a> explain the options; see also its <a href="https://support.apple.com/guide/music/keyboard-shortcuts-mus1019/mac">keyboard shortcuts</a>. You don't need another desktop app just to see those effects inside Music.</p>
       </section>
       <section id="choose" class="guide-section" aria-labelledby="choose-title">
-        <h2 id="choose-title">Choose the kind of music visualizer you want</h2>
+        <h2 id="choose-title">Which kind of music visualizer fits your setup?</h2>
         <dl class="mt-6 grid sm:grid-cols-2 gap-3">
           {goals.map((goal, i) => <div class="panel p-5"><dt class="font-semibold"><span class="guide-index" aria-hidden="true">0{i+1}</span> {goal.title}</dt><dd class="mt-2 text-sm leading-relaxed text-fg-2">{goal.detail}</dd></div>)}
         </dl>

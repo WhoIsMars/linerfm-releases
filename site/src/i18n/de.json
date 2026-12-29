@@ -90,6 +90,7 @@
     "whyPay": "Ein musikreaktiver Desktop, statt einzelne Skins, Liedtext-Tools und Player-Widgets zu kombinieren.",
     "compareWith": "Vergleiche mit",
     "offerLabel": "Neujahrsangebot",
+    "offerYearEnd": "Jahresendangebot",
     "offerRegular": "Regulärer Preis:",
     "countdownDays": "T",
     "countdownHours": "h",
@@ -177,8 +178,11 @@
     "macTitle": "Erster Start unter macOS",
     "macLead": "Apple hat LinerFM noch nicht notarisiert. Beim ersten Start musst du die App freigeben:",
     "macStep1": "Öffne die DMG und ziehe LinerFM in den Ordner Programme.",
+    "macAlt1": "LinerFM-Datenträger mit App-Symbol neben dem Programme-Ordner.",
     "macStep2": "Beim ersten Start erscheint eine Sicherheitswarnung, da Apple die App noch nicht notarisiert hat.",
+    "macAlt2": "macOS-Warnung auf Italienisch: LinerFM wurde nicht geöffnet, da Apple die App nicht überprüfen konnte.",
     "macStep3": "Öffne in den Systemeinstellungen „Datenschutz & Sicherheit“ und klicke auf „Dennoch öffnen“.",
+    "macAlt3": "macOS-Bestätigung auf Italienisch mit der Schaltfläche Dennoch öffnen.",
     "terminal": "Lieber im Terminal? Führe diesen Befehl aus:",
     "windowsTitle": "Erster Start unter Windows",
     "windowsLead": "Aus dem Microsoft Store wird die App ohne Warnung installiert. Beim EXE-Installer kann SmartScreen warnen. Klicke auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“.",
@@ -339,7 +343,7 @@
     "discord": "Discord-Präsenz"
   },
   "windows": {
-    "title": "Spotify-Widget für Windows 10 und 11 mit Songtexten auf dem Desktop | LinerFM",
+    "title": "Spotify-Widget für Windows 10 und 11 | LinerFM",
     "description": "Spotify-Widget für Windows 10 und 11. Teste die 3-Minuten-Demo im Vollbild mit deiner Musik, dem Cover und synchronen Songtexten, sofern verfügbar.",
     "heading": "Ein Spotify-Widget für deinen Windows-Desktop",
     "lead": "Minimiere Spotify. Bei jedem Songwechsel passen sich Widget und Desktop-Hintergrund dem neuen Cover an. Probiere vor dem Kauf die 3-Minuten-Demo im Vollbild mit deiner Musik aus.",
