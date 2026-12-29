@@ -663,6 +663,9 @@ main, footer { position: relative; z-index: 2; }
 .btn-primary:hover { background-color: #22cc5f; }
 .btn-primary:hover::before { opacity: 1; filter: blur(18px); inset: -5px; }
 .btn-primary:active { transform: scale(.965); }
+/* A quiet regular-price strike next to the active purchase price; empty/hidden off promotion. */
+.offer-old { color:#12341e; opacity:.87; text-decoration-thickness:1.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.offer-old[hidden] { display:none !important; }
 .btn-ghost { transition: background-color .3s var(--ease-glide), transform .3s var(--ease-glide), border-color .3s var(--ease-glide); }
 .btn-ghost:hover { border-color: rgba(255, 255, 255, .6); }
 .btn-ghost:active { transform: scale(.965); }
