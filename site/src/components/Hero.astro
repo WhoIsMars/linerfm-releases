@@ -7,6 +7,7 @@ import { localizedPath, messages, type Locale } from "../i18n";
 // Dal 19/11/2026 niente prova per i computer nuovi (1.7.2): il pulsante scarica, la licenza si compra.
 import { SOCIAL_LINKS } from "../config/links";
 import BuyCTA from "./BuyCTA.astro";
+import CheckoutShortcuts from "./CheckoutShortcuts.astro";
 import LicenseValue from "./LicenseValue.astro";
 import AmbientVideo from "./AmbientVideo.astro";
 import LitFrame from "./LitFrame.astro";
@@ -37,12 +38,13 @@ const windows = localizedPath(import.meta.env.BASE_URL.replace(/\/?$/, "/"), loc
           <div class="desktop-only hero-dl"><DownloadButton labels={locale === "en" ? undefined : copy.installer} downloadLabel={copy.nav.download} compact secondary client:load /></div>
           <a href="#download" class="phone-only btn-ghost font-semibold px-5 py-3.5 rounded-full">{copy.nav.download}</a>
         </div>
+        {/* Solo su telefono: prima delle scorciatoie di pagamento, chiarire su quale dispositivo si installa l'app. */}
+        <p class="phone-only mx-auto max-w-sm text-fg-2 text-sm leading-snug text-pretty">{copy.hero.phone}</p>
+        <CheckoutShortcuts locale={locale} />
         <p class="text-sm font-semibold text-fg" data-purchase-note>{copy.hero.fullLicense} {copy.pricing.perkUpdates}</p>
         <p class="text-xs leading-snug text-fg-2" data-checkout-trust>{copy.hero.checkoutTrust}</p>
         <p class="text-sm text-fg-2">{copy.hero.offer}</p>
       </div>
-      {/* Solo su telefono: l'app non si installa li', il pulsante porta ai download. */}
-      <p class="phone-only mt-4 mx-auto max-w-sm text-fg-2 text-sm leading-snug text-pretty">{copy.hero.phone}</p>
       <LicenseValue locale={locale} />
       <a href={windows} class="mt-4 inline-block text-sm text-fg-2 underline underline-offset-4 hover:text-fg">{copy.hero.windowsGuide}</a>
       <p class="mt-4 text-xs text-fg-3" data-reveal style="--i:5">{copy.hero.platforms}</p>

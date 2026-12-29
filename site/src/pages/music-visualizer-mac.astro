@@ -1,0 +1,99 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Nav from "../components/Nav.astro";
+import Footer from "../components/Footer.astro";
+import BuyCTA from "../components/BuyCTA.astro";
+import CheckoutShortcuts from "../components/CheckoutShortcuts.astro";
+import { messages } from "../i18n";
+const base = (import.meta.env.BASE_URL as string).replace(/\/?$/, "/");
+const title = "Music Visualizer for Mac: Built-in vs Desktop Effects | LinerFM";
+const headline = "Music visualizer for Mac: how to pick the right one";
+const description = "Use the Mac Music visualizer or turn the song you're playing into a live desktop with lyrics, artwork and reactive lighting. Choose the right option for your setup.";
+const image = `${base}media/mac-visualizer-setup.jpg`;
+const site = Astro.site ?? Astro.url.origin;
+const article = JSON.stringify({
+  "@context": "https://schema.org", "@type": "Article", headline, description,
+  inLanguage: "en", mainEntityOfPage: new URL(Astro.url.pathname, site).href,
+  image: new URL(image, site).href, publisher: {"@id": "https://linerfm.xyz/#organization"},
+});
+const goals = [
+  { title: "A light show inside Music", detail: "Start with the built-in visualizer. No additional desktop app is needed." },
+  { title: "A desktop that follows your song", detail: "Look for a wallpaper or widget that uses current artwork, visual effects and playback controls." },
+  { title: "A dedicated listening screen", detail: "Look for customization per display, with a choice of artwork, lyrics and visual effects." },
+  { title: "Audio analysis or production", detail: "Choose a dedicated waveform, spectrum or production tool rather than a desktop companion." },
+];
+---
+<BaseLayout title={title} description={description}>
+  <script type="application/ld+json" set:html={article} />
+  <Nav />
+  <main id="main-content" class="max-w-5xl mx-auto px-5 pt-14 pb-12">
+    <article>
+      <header class="grid md:grid-cols-[1.15fr_1fr] items-center gap-8 md:gap-12">
+        <div>
+          <p class="text-sm text-fg-3">Mac · Music setup guide</p>
+          <h1 class="mt-3 text-4xl md:text-5xl font-semibold tracking-[-0.03em] text-balance">{headline}</h1>
+          <p class="mt-5 text-lg text-fg-2 leading-relaxed text-pretty">A music visualizer can be a colorful animation you watch while listening, a desktop that changes with each track, or a tool that shows an audio signal in detail. They serve different purposes. Here's how to choose for your Mac.</p>
+          <a href="#choose" class="mt-6 inline-block font-semibold underline underline-offset-4 hover:text-fg">Compare your options ↓</a>
+        </div>
+        <figure>
+          <div class="panel p-2"><img src={image} alt="Real MacBook and external monitor showing distinct LinerFM music-themed desktop looks" width="720" height="768" decoding="async" fetchpriority="high" class="w-full h-auto rounded-[10px]" /></div>
+          <figcaption class="mt-3 text-sm text-fg-3">A real LinerFM setup on a Mac with a second display.</figcaption>
+        </figure>
+      </header>
+      <section class="guide-section" aria-labelledby="built-in-title">
+        <h2 id="built-in-title">Start with the visualizer you already have</h2>
+        <p>The Music app on your Mac has its own visualizer. It's an easy first option if you mainly want light effects while you listen in Music.</p>
+        <ol class="mt-5 pl-6 list-decimal space-y-3 text-fg-2">
+          <li>Open Music and start playing a song.</li>
+          <li>Turn on its visualizer from the Window menu. Apple lists <kbd>Command–T</kbd> as the shortcut.</li>
+          <li>Press <kbd>Esc</kbd> to return to your normal Music view.</li>
+        </ol>
+        <p><a href="https://support.apple.com/guide/music/turn-on-visual-effects-muse3aa39574/mac">Apple's instructions</a> explain the options; see also its <a href="https://support.apple.com/guide/music/keyboard-shortcuts-mus1019/mac">keyboard shortcuts</a>. You don't need another desktop app just to see those effects inside Music.</p>
+      </section>
+      <section id="choose" class="guide-section" aria-labelledby="choose-title">
+        <h2 id="choose-title">Choose the kind of music visualizer you want</h2>
+        <dl class="mt-6 grid sm:grid-cols-2 gap-3">
+          {goals.map((goal, i) => <div class="panel p-5"><dt class="font-semibold"><span class="guide-index" aria-hidden="true">0{i+1}</span> {goal.title}</dt><dd class="mt-2 text-sm leading-relaxed text-fg-2">{goal.detail}</dd></div>)}
+        </dl>
+        <p>Before downloading anything, check that it supports your music source and macOS version. Visualizers that expect audio input and desktop tools that read now-playing information aren't interchangeable.</p>
+      </section>
+      <section class="guide-section" aria-labelledby="desktop-title">
+        <h2 id="desktop-title">Turn your everyday desktop into part of the song</h2>
+        <p>LinerFM is a music companion for Mac and Windows. Instead of asking you to keep a visualizer window open, it can use the current track's artwork or available video as a <a href={`${base}live-wallpaper/`}>live desktop</a>, bring the album colors around your screens, and display lyrics and playback controls. The effect can change when you change tracks.</p>
+        <figure class="mt-6">
+          <div class="panel p-2"><img src={`${base}media/styles.jpg`} alt="LinerFM desktop with warm artwork colors, an album cover carousel and playback controls" width="1728" height="1080" loading="lazy" decoding="async" class="w-full h-auto rounded-[10px]" /></div>
+          <figcaption class="mt-3 text-sm text-fg-3">Album-inspired colors and playback controls on the desktop.</figcaption>
+        </figure>
+        <ul class="mt-6 space-y-5 leading-relaxed text-fg-2">
+          <li><strong class="text-fg">Keep it quiet.</strong> Use album artwork and a soft edge light. Pick its color, width and glow rather than turning every surface into an animation.</li>
+          <li><strong class="text-fg">Make one screen the listening space.</strong> Give your second display its own look and show <a href={`${base}lyrics/`}>lyrics</a> there when available. On the Mac you can keep music controls in a <a href={`${base}now-playing-widget/`}>desktop widget</a> or notch player.</li>
+          <li><strong class="text-fg">Let the screen take over when you step away.</strong> The <a href={`${base}screensaver/`}>music screensaver</a> can use the current track's artwork and lyrics, or the desktop look you configured.</li>
+        </ul>
+        <p>Supported sources include Spotify, Apple Music, YouTube Music and SoundCloud. Artwork, available videos and lyrics vary with the source and song. Other effects and playback features have platform or account requirements; check the <a href={`${base}#explore`}>feature list</a>. LinerFM is not a replacement for your streaming service or a recording/export tool.</p>
+      </section>
+      <section class="guide-section" aria-labelledby="try-title">
+        <h2 id="try-title">Try your own music before choosing</h2>
+        <p>Pick a source and a song you listen to often. When you open LinerFM, choose <strong class="text-fg">See it with your song</strong> for a three-minute demo on that computer. No key is required. Watch how the display behaves with the song, and decide whether the artwork, lyrics and controls fit your setup. It's one demo per computer, not an unlimited free trial.</p>
+        <p>If performance matters, try it with your normal workload and use Activity Monitor on your Mac to see how it behaves on your own hardware.</p>
+        <div class="panel p-6 mt-7">
+          <h3 class="text-xl font-semibold">One license. Make the desktop yours.</h3>
+          <p class="text-fg-2 mt-3 leading-relaxed">The full app requires a paid one-time license, with no subscription and future updates included. It activates on one computer at a time; you can move your license between computers. LinerFM supports macOS 11 or later on Apple Silicon and Intel, and Windows 10/11.</p>
+          <div class="mt-6 flex flex-wrap items-center gap-3"><BuyCTA /><a href={`${base}#download`} class="btn-ghost font-semibold px-6 py-3.5 rounded-full">Try the 3-minute demo</a></div>
+          <CheckoutShortcuts class="mt-3" />
+          <p class="mt-4 text-xs leading-snug text-fg-2" data-checkout-trust>{messages("en").hero.checkoutTrust}</p>
+        </div>
+        <p>See more <a href={`${base}aesthetic-desktop-setup/`}>aesthetic desk setup ideas</a>, or <a href={base}>everything LinerFM does</a>.</p>
+      </section>
+    </article>
+  </main>
+  <Footer />
+</BaseLayout>
+<style>
+  .guide-section { max-width: 760px; margin: 0 auto; padding-top: 3.5rem; scroll-margin-top: 6rem; }
+  .guide-section h2 { font-size: clamp(1.5rem,3vw,2rem); line-height: 1.18; letter-spacing: -.025em; font-weight: 650; text-wrap: balance; }
+  .guide-section > p { margin-top: 1rem; line-height: 1.7; color: var(--color-fg-2); }
+  .guide-section a:not(.btn-primary):not(.btn-ghost):not([data-direct-checkout]) { text-decoration: underline; text-underline-offset: .2em; }
+  .guide-section a:hover { color: var(--color-fg); }
+  .guide-index { display:inline-block; margin-right:.25rem; font-size:.75rem; color:var(--color-fg-3); font-variant-numeric:tabular-nums; }
+  kbd { font: inherit; border: 1px solid var(--color-hairline); padding: .08em .3em; border-radius: .23em; }
+</style>
