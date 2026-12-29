@@ -40,7 +40,7 @@ export default function DownloadButton({ preferWindows = false, compact = false,
 
   // Lo Store non dipende dalla risposta di GitHub: su Windows il pulsante c'è subito.
   const store = (
-    <a href={MS_STORE_URL} target="_blank" rel="noopener" onClick={() => { track("download", "windows-store"); setClicked("windows-store"); }} className={`${emphasis} inline-flex flex-col items-center font-semibold text-base px-7 py-3.5 rounded-full`}>
+    <a href={MS_STORE_URL} data-heycatch-download="windows-store" target="_blank" rel="noopener" onClick={() => { track("download", "windows-store"); setClicked("windows-store"); }} className={`${emphasis} inline-flex flex-col items-center font-semibold text-base px-7 py-3.5 rounded-full`}>
       <span>{labels.windows}</span>
       <span className="text-xs font-normal opacity-80 mt-0.5">{labels.store}</span>
     </a>
@@ -91,7 +91,7 @@ export default function DownloadButton({ preferWindows = false, compact = false,
     const sub = primary.arch === "windows-store" ? labels.store : primary.info ? `v${primary.info.version} · ${formatBytes(primary.info.size)}` : labels.latest;
     return (
       <div className="flex flex-col items-center gap-3">
-        <a href={primary.href} {...(primary.href === MS_STORE_URL ? newTab : {})} onClick={() => { track("download", primary.arch); setClicked(primary.arch); }} className={`${emphasis} inline-flex flex-col items-center font-semibold text-base px-7 py-3.5 rounded-full`}>
+        <a href={primary.href} data-heycatch-download={primary.arch} {...(primary.href === MS_STORE_URL ? newTab : {})} onClick={() => { track("download", primary.arch); setClicked(primary.arch); }} className={`${emphasis} inline-flex flex-col items-center font-semibold text-base px-7 py-3.5 rounded-full`}>
           <span>{primary.label}</span>
           <span className="text-xs font-normal opacity-80 mt-0.5">{sub}</span>
         </a>
@@ -101,7 +101,7 @@ export default function DownloadButton({ preferWindows = false, compact = false,
             {others.map((o, i) => (
               <span key={o.arch}>
                 {i > 0 && " · "}
-                <a href={o.href} onClick={() => { track("download", o.arch); setClicked(o.arch); }} className="underline underline-offset-4 hover:text-fg">{o.label}</a>
+                <a href={o.href} data-heycatch-download={o.arch} onClick={() => { track("download", o.arch); setClicked(o.arch); }} className="underline underline-offset-4 hover:text-fg">{o.label}</a>
               </span>
             ))}
           </p>
@@ -113,7 +113,7 @@ export default function DownloadButton({ preferWindows = false, compact = false,
 
   const Btn = ({ label, arch, info, primary, href = info?.url ?? RELEASES_LATEST_URL, sub = info ? `v${info.version} · ${formatBytes(info.size)}` : labels.latest }: { label: string; arch: string; info: MacDmgs["intel"]; primary?: boolean; href?: string; sub?: string }) => {
     return (
-      <a href={href} {...(href === MS_STORE_URL ? newTab : {})} onClick={() => { track("download", arch); setClicked(arch); }} className={`${primary ? emphasis : "btn-ghost"} inline-flex flex-col items-center font-semibold px-7 py-3.5 rounded-control`}>
+      <a href={href} data-heycatch-download={arch} {...(href === MS_STORE_URL ? newTab : {})} onClick={() => { track("download", arch); setClicked(arch); }} className={`${primary ? emphasis : "btn-ghost"} inline-flex flex-col items-center font-semibold px-7 py-3.5 rounded-control`}>
         <span>{downloadLabel} · {label}</span>
         <span className="text-xs font-normal opacity-80 mt-0.5">{sub}</span>
       </a>
@@ -133,7 +133,7 @@ export default function DownloadButton({ preferWindows = false, compact = false,
       {exe && (
         <p className="text-xs text-fg-3">
           {labels.noStore}{" "}
-          <a href={exe.url} onClick={() => { track("download", "windows"); setClicked("windows"); }} className="underline underline-offset-4 hover:text-fg">{labels.exe}</a>
+          <a href={exe.url} data-heycatch-download="windows" onClick={() => { track("download", "windows"); setClicked("windows"); }} className="underline underline-offset-4 hover:text-fg">{labels.exe}</a>
         </p>
       )}
       <InstallHint arch={clicked} labels={labels} />
