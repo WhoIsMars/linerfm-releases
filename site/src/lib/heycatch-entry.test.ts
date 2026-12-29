@@ -1,0 +1,30 @@
+import {afterEach, describe, expect, it, vi} from "vitest";
+import {HEYCATCH_CONSENT_EVENT, HEYCATCH_CONSENT_KEY} from "./heycatch-privacy";
+const {init,optInCapturing,optOutCapturing} = vi.hoisted(()=>({init:vi.fn(),optInCapturing:vi.fn(),optOutCapturing:vi.fn()}));
+vi.mock("@heycatch/sdk",()=>({analytics:{init,optInCapturing,optOutCapturing}}));
+afterEach(()=>{vi.unstubAllGlobals();vi.resetModules();vi.clearAllMocks();});
+describe("HeyCatch entry SDK wiring",()=>{
+ it("initializes once, never opts in without consent, and withdraws immediately",async()=>{
+   const state = new Map<string,string>();
+   const listeners = new Map<string,()=>void>();
+   vi.stubGlobal("localStorage",{getItem:(key:string)=>state.get(key)??null});
+   vi.stubGlobal("window",{addEventListener:(name:string,handler:()=>void)=>listeners.set(name,handler)});
+   vi.stubGlobal("navigator",{doNotTrack:"0"});
+   vi.stubGlobal("location",{search:""});
+   await import("../scripts/heycatch-entry");
+   expect(init).toHaveBeenCalledTimes(1);
+   expect(init.mock.calls[0][0]).toMatchObject({site:"landing",optOutCapturingByDefault:true,collectIp:false,respectDnt:true,persistence:"sessionStorage",requestBatching:false});
+   expect(optInCapturing).not.toHaveBeenCalled();
+   expect(optOutCapturing).toHaveBeenCalledTimes(1);
+   expect(init.mock.calls[0][0].beforeSend({event:"test",properties:{}})).toBeNull();
+   state.set(HEYCATCH_CONSENT_KEY,"granted");
+   listeners.get(HEYCATCH_CONSENT_EVENT)!();
+   listeners.get("pageshow")!();
+   expect(optInCapturing).toHaveBeenCalledTimes(1);
+   state.set(HEYCATCH_CONSENT_KEY,"denied");
+   listeners.get("storage")!();
+   expect(optOutCapturing).toHaveBeenCalledTimes(2);
+   listeners.get("pageshow")!();
+   expect(optOutCapturing).toHaveBeenCalledTimes(2);
+ });
+});
