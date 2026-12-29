@@ -38,6 +38,12 @@ for(const locale of locales)test("mobile email link is secondary and goes direct
   expect(await hero.locator(".hero-preview").evaluate(e=>e.getBoundingClientRect().bottom)).toBeLessThan(await hero.locator("[data-hero-copy]").evaluate(e=>e.getBoundingClientRect().top));
   expect(await link.evaluate(e=>{const r=e.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth;})).toBe(true);
   if(locale==="en"){await page.screenshot({path:"/tmp/linerfm-mobile-email-hero-"+width+".png",animations:"disabled",fullPage:false});await link.scrollIntoViewIfNeeded();await page.screenshot({path:"/tmp/linerfm-mobile-email-cta-"+width+".png",animations:"disabled"});}
+  const primary=await buy.boundingBox(), secondary=await link.boundingBox();
+  expect(Math.abs(primary!.width-secondary!.width)).toBeLessThan(1);
+  expect(Math.abs(primary!.x-secondary!.x)).toBeLessThan(1);
+  expect(Math.abs(primary!.height-secondary!.height)).toBeLessThan(3);
+  expect(secondary!.y).toBeGreaterThanOrEqual(primary!.y+primary!.height+6);
+  expect(await link.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);
   await link.click();
   await expect.poll(()=>new URL(page.url()).hash).toBe("#lead-download-panel");
   await expect(form.locator("h3")).toHaveText(copy.lead.panelTitle);
