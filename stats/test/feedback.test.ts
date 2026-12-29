@@ -110,3 +110,63 @@ describe("authenticated private inbox and expiration",()=>{
   await cleanupFeedback(s.env,NOW+1);expect(s.rows()).toEqual([]);
  });
 });
+
+describe("moderated public feedback board",()=>{
+ const auth="Basic "+btoa("owner:synthetic-pass");
+ const board=(page=1)=>new Request(ROOT+"/feedback/board?page="+page,{headers:{Origin:ORIGIN}});
+ const admin=(receipt:string, action:string, reviewed=true, origin=ROOT, authorization=auth)=>new Request(ROOT+"/dashboard/feedback-inbox",{method:"POST",headers:{Authorization:authorization,Origin:origin,"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({id:receipt,action,...(reviewed?{reviewed:"yes"}:{})})});
+ const publicSetup=async()=>{const s=await setup();return {...s,env:{...s.env,FEEDBACK_BOARD_ENABLED:"1"}}};
+ it("new migration is idempotent and prior private records have no consent",async()=>{
+  const s=await setup();await s.send();
+  const sql=(await import("../migrations/0009_website_feedback_publication.sql?raw")).default;
+  s.db.exec(sql);s.db.exec(sql);expect(s.db.all("SELECT * FROM website_feedback_publication")).toEqual([]);
+ });
+ it("only exact explicitly opted-in, approved message/category appears; no receipt or contact leaks",async()=>{
+  const s=await publicSetup();
+  const privateRow=await (await s.send()).json() as {receipt:string};
+  const consent=await handleFeedback(req({...BODY,publish:true,message:"Great desktop effects!",email:"synthetic@example.test"}),s.env,NOW);
+  expect(consent.status).toBe(201);const {receipt}=await consent.json() as {receipt:string};
+  const {handleFeedbackBoard}=await import("../src/feedback");
+  const read=()=>handleFeedbackBoard(board(),s.env,NOW);
+  expect(await (await read()).json()).toEqual({items:[],more:false});
+  expect((await handleFeedbackInbox(admin(privateRow.receipt,"approve"),s.env,NOW)).status).toBe(404);
+  expect((await handleFeedbackInbox(admin(receipt,"approve",true,"https://evil.example"),s.env,NOW)).status).toBe(403);
+  expect((await handleFeedbackInbox(admin(receipt,"approve",true,ROOT,""),s.env,NOW)).status).toBe(401);
+  expect((await handleFeedbackInbox(admin(receipt,"approve",false),s.env,NOW)).status).toBe(400);
+  expect((await handleFeedbackInbox(admin(receipt,"approve"),s.env,NOW)).status).toBe(303);
+  const result=await read();expect(result.headers.get("Cache-Control")).toBe("no-store");
+  expect(await result.json()).toEqual({items:[{category:"idea",message:"Great desktop effects!"}],more:false});
+  expect((await handleFeedbackBoard(board(),{...s.env,FEEDBACK_BOARD_ENABLED:"0"},NOW)).status).toBe(503);
+  expect(await (await handleFeedbackBoard(board(),s.env,NOW+FEEDBACK_RETENTION)).json()).toEqual({items:[],more:false});
+  const withdraw=new Request(ROOT+"/feedback/withdraw",{method:"POST",headers:{Origin:ORIGIN,"Content-Type":"text/plain","CF-Connecting-IP":"203.0.113.1"},body:receipt});
+  expect((await worker.fetch(withdraw,s.env)).status).toBe(204);
+  expect(await (await read()).json()).toEqual({items:[],more:false});
+  expect((await handleFeedbackInbox(admin(receipt,"approve"),s.env,NOW)).status).toBe(400);
+  expect(s.rows()).toHaveLength(2); // withdrawal never deletes the private inbox
+  await cleanupFeedback(s.env,NOW+FEEDBACK_RETENTION);expect(s.db.all("SELECT * FROM website_feedback_publication")).toEqual([]);
+ });
+ it("rejects malformed consent and disallows obvious identifiers or markup from publication",async()=>{
+  const s=await publicSetup();
+  expect((await handleFeedback(req({...BODY,publish:"true"}),s.env,NOW)).status).toBe(400);
+  expect((await handleFeedback(req({...BODY,publish:true}),{...s.env,FEEDBACK_BOARD_ENABLED:"0"},NOW)).status).toBe(503);
+  for(const message of ["email me at hello@example.test","Check https://example.test","<script>alert(1)</script>","Phone 1234567890","Private key: ABCDEFGHIJKLMNOPQRSTUVWXYZ12345"]){
+   const {receipt}=await (await handleFeedback(req({...BODY,publish:true,message}),s.env,NOW)).json() as {receipt:string};
+   expect((await handleFeedbackInbox(admin(receipt,"approve"),s.env,NOW)).status).toBe(400);
+  }
+  expect((await worker.fetch(board(),s.env)).status).toBe(200);
+  expect((await worker.fetch(new Request(ROOT+"/feedback/board?page=900"),s.env)).status).toBe(400);
+ });
+ it("paginates approved consent only; owner withdrawal is irreversible",async()=>{
+  const s=await publicSetup();const ids:string[]=[];
+  for(let i=0;i<13;i++){
+   const {receipt}=await (await handleFeedback(req({...BODY,publish:true,message:"Synthetic idea "+i}),s.env,NOW+i)).json() as {receipt:string};
+   ids.push(receipt);expect((await handleFeedbackInbox(admin(receipt,"approve"),s.env,NOW+i+1)).status).toBe(303);
+  }
+  const {handleFeedbackBoard}=await import("../src/feedback");
+  const a=await (await handleFeedbackBoard(board(),s.env,NOW+20)).json() as {items:unknown[],more:boolean};
+  expect(a.items).toHaveLength(12);expect(a.more).toBe(true);
+  expect(await (await handleFeedbackBoard(board(2),s.env,NOW+20)).json()).toEqual({items:[{category:"idea",message:"Synthetic idea 0"}],more:false});
+  expect((await handleFeedbackInbox(admin(ids[0],"withdraw"),s.env,NOW+20)).status).toBe(303);
+  expect((await handleFeedbackInbox(admin(ids[0],"approve"),s.env,NOW+20)).status).toBe(400);
+ });
+});
