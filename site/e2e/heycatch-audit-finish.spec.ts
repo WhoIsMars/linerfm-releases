@@ -36,11 +36,18 @@ for (const locale of locales) test(`${locale}: real Windows capture, meaningful 
   await expect.poll(()=>proof.locator("img").evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth===1280)).toBe(true);
   const alts=await page.locator("#top [data-license-value] img").evaluateAll(images=>images.map(img=>img.getAttribute("alt")));
   expect(alts).toEqual([messages.value.desktopAlt,messages.value.controlsAlt,messages.value.screenAlt,messages.value.aiAlt]);
+  const community=page.locator("[data-community-proof]");
+  await expect(community.getByRole("heading")).toHaveText(messages.pricing.communityTitle);
+  await expect(community.locator("blockquote")).toHaveText(["“The sidebar feature is amazing btw!”","“me and my friend […] love this plugin”"]);
+  await expect(community.locator("p")).toHaveText(messages.pricing.communityDisclosure);
+  await expect(community.locator("img, a, [data-rating]")).toHaveCount(0);
+  expect(await community.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1;})).toBe(true);
   const support=page.locator("[data-support-proof]");
   await expect(support.locator("a[href='mailto:hello@linerfm.xyz']")).toBeVisible();
   await expect(support.locator(`a[href='${MS_STORE_URL}']`)).toBeVisible();
   await expect(support.locator("a[href='/changelog/']")).toBeVisible();
   if(locale==="en"&&[320,375,1440].includes(width)) {
+   await community.screenshot({path:`/tmp/linerfm-community-proof-${width}.png`,animations:"disabled"});
    await proof.screenshot({path:`/tmp/linerfm-windows-proof-${width}.png`,animations:"disabled"});
    await page.evaluate(()=>scrollTo(0,0)); await page.screenshot({path:`/tmp/linerfm-audit-home-${width}.png`,animations:"disabled"});
   }
