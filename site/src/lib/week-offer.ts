@@ -52,7 +52,7 @@ export function mountWeekOffer() {
       }
       for (const el of banner ? document.querySelectorAll('script[type="application/ld+json"]') : []) {
         const before = el.textContent || "";
-        if (!before.includes("13.49")) continue;
+        if (!/13[.,]49/.test(before)) continue;
         el.textContent = discountWeekPrice(before);
         restore.push(() => { el.textContent = before; });
       }

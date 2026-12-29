@@ -3,7 +3,7 @@ import "../styles/global.css";
 import BackToTop from "../components/BackToTop.astro";
 import ConsentBanner from "../components/ConsentBanner.astro";
 import { isMobileUA } from "../lib/device";
-import { SITE_VERIFICATION } from "../config/links";
+import { SITE_VERIFICATION, X_URL, INSTAGRAM_URL, TIKTOK_URL, YOUTUBE_URL } from "../config/links";
 import { localizedPath, locales, messages, type Locale, type LocalizedPage } from "../i18n";
 
 interface Props {
@@ -24,6 +24,9 @@ const deadlines = {
   fr: "Jusqu’au 5 janvier 2027 à 09:00 CET",
 };
 const showOffer = !noOfferPath(Astro.url.pathname);
+// SoftwareApplication price belongs on product/feature/comparison pages, not ancillary
+// privacy, post-purchase, changelog or legal-terms pages. Their Buy controls still update.
+const showAppLd = showOffer && !/\/eula(?:\/|$)/.test(Astro.url.pathname);
 function noOfferPath(path: string) {
   return /\/(?:privacy|thanks|newsletter|bye|changelog|tt)(?:\/|$)/.test(path);
 }
@@ -39,6 +42,18 @@ const site = Astro.site ?? Astro.url.origin;
 const home = localizedPath(base, locale);
 const hasAlternates = localizedPage !== undefined;
 const canonical = new URL(hasAlternates ? localizedPath(base, locale, localizedPage) : Astro.url.pathname, site).href;
+// Stable public brand identity across the five locales. Do not invent a legal company,
+// founder details, reviews, or follower counts. Only the official brand profiles already linked on the site.
+const organizationId = "https://linerfm.xyz/#organization";
+const organizationLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": organizationId,
+  name: "LinerFM",
+  url: "https://linerfm.xyz/",
+  logo: "https://linerfm.xyz/icon-512.png",
+  sameAs: [X_URL, INSTAGRAM_URL, TIKTOK_URL, YOUTUBE_URL],
+});
 // Structured data so a search for "LinerFM" can show it as an app, with system and price.
 const appLd = JSON.stringify({
   "@context": "https://schema.org",
@@ -46,6 +61,7 @@ const appLd = JSON.stringify({
   name: "LinerFM",
   operatingSystem: "macOS, Windows",
   applicationCategory: "MultimediaApplication",
+  publisher: { "@id": organizationId },
   description,
   url: new URL(home, site).href,
   inLanguage: locale,
@@ -86,7 +102,8 @@ const og = new URL(`${base}${ogImage.replace(/^\//, "")}`, Astro.site ?? "http:/
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={og} />
-    <script type="application/ld+json" set:html={appLd} />
+    {showAppLd && <script type="application/ld+json" set:html={appLd} />}
+    <script type="application/ld+json" set:html={organizationLd} />
     {/* Metricool: visite del sito accanto ai social, stesso pannello (owner, 24/10/2026). */}
     <script is:inline>function loadScript(a){var b=document.getElementsByTagName("head")[0],c=document.createElement("script");c.type="text/javascript",c.src="https://tracker.metricool.com/resources/be.js",c.onreadystatechange=a,c.onload=a,b.appendChild(c)}loadScript(function(){beTracker.t({hash:"a870b2b3705cba7bc947b520ecc38ca9"})});</script>
   </head>
