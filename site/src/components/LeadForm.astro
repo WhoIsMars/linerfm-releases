@@ -3,7 +3,7 @@ import { messages, type Locale } from "../i18n";
 // "Email me the link" per chi arriva dal telefono: lì l'app non si installa, quindi lascia
 // l'email e riceve il link per il Mac o il PC. Dal 25/10 sta in #download sopra i pulsanti, che
 // restano. Nascosto su desktop (.phone-only: sotto 768 px o html.ua-mobile messa da BaseLayout).
-// Il link lo manda l'owner da stats/scripts/leads.mjs finché non c'è un servizio email.
+// Il Worker manda una sola email via Resend; il fallback manuale usa lo stesso testo.
 // L'email va nel corpo di una POST al worker (src/lib/leads.ts), mai nell'URL: method="post"
 // tiene la query string vuota anche se lo script non parte.
 interface Props { id: string; class?: string; locale?: Locale }
@@ -11,7 +11,9 @@ const { id, class: cls = "", locale = "en" } = Astro.props;
 const { lead } = messages(locale);
 const { ok, invalid, limit, failed } = lead;
 ---
-<div class:list={["phone-only", cls]}>
+<div class:list={["phone-only", "lead-target", cls]} id={id+"-panel"} tabindex="-1" aria-labelledby={id+"-title"}>
+  <h3 id={id+"-title"} class="lead-title">{lead.panelTitle}</h3>
+  <p class="lead-hint">{lead.panelHint}</p>
   <form method="post" action="#" novalidate data-lead data-messages={JSON.stringify({ ok, invalid, limit, failed })} class="ph-no-capture mx-auto max-w-sm text-left">
     <div data-lead-fields>
       <label for={id} class="sr-only">{lead.label}</label>
@@ -37,10 +39,21 @@ const { ok, invalid, limit, failed } = lead;
     <p class="mt-2 text-xs text-fg-3 text-center">{lead.privacy}</p>
   </form>
 </div>
-
+<style>
+  .lead-target { max-width:32rem; margin-inline:auto; scroll-margin-top:5rem; }
+  .lead-title { font-weight:650; font-size:1.05rem; line-height:1.3; }
+  .lead-hint { color:var(--color-fg-2); font-size:.83rem; line-height:1.5; margin:.4rem auto 1rem; max-width:36ch; }
+  .lead-target:focus-visible { outline-offset:8px; }
+</style>
 <script>
   import { isValidEmail, sendLead, type LeadFeedback } from "../lib/leads";
 
+  for(const link of document.querySelectorAll<HTMLAnchorElement>("[data-mobile-email-link]")){
+    link.addEventListener("click", ev=>{
+      if(ev.button!==0||ev.metaKey||ev.altKey||ev.ctrlKey||ev.shiftKey)return;
+      document.getElementById(link.hash.slice(1))?.focus({preventScroll:true});
+    });
+  }
   for (const form of document.querySelectorAll<HTMLFormElement>("form[data-lead]")) {
     const input = form.querySelector("input")!;
     const button = form.querySelector("button")!;

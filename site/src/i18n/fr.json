@@ -23,7 +23,7 @@
     "title": "Votre bureau s’anime",
     "halo": "au rythme de votre musique.",
     "lead": "Une seule application musicale de bureau pour Mac et Windows : fonds animés, paroles synchronisées, widgets personnalisables, encoche ou barre supérieure, écrans de veille, playlists IA et effets audio sur Mac.",
-    "phone": "LinerFM fonctionne sur Mac et Windows. Ouvrez cette page sur votre ordinateur pour l’installer.",
+    "phone": "LinerFM fonctionne sur Mac et Windows. Envoyez-vous le lien par e-mail pour l’ouvrir sur votre ordinateur.",
     "offer": "Essayez-le 3 minutes avec votre propre morceau. Sans compte ni abonnement.",
     "oneTime": "PAIEMENT UNIQUE",
     "fullLicense": "L’application complète nécessite une licence.",
@@ -216,9 +216,13 @@
     "intel": "Mac avec Intel"
   },
   "lead": {
+    "cta": "Envoyer le lien",
+    "toComputer": "Vers Mac ou PC",
+    "panelTitle": "Envoyez le lien de téléchargement sur votre ordinateur",
+    "panelHint": "Ouvrez l’e-mail sur votre Mac ou PC Windows et choisissez le programme d’installation.",
     "label": "Votre adresse e-mail",
     "send": "M’envoyer le lien pour Mac ou PC",
-    "privacy": "Nous vous envoyons uniquement le lien de téléchargement.",
+    "privacy": "Nous vous envoyons uniquement le lien de téléchargement. Pas de newsletter.",
     "ok": "C’est noté. Vous recevrez bientôt le lien par e-mail. Ouvrez-le sur votre Mac ou PC.",
     "invalid": "Saisissez une adresse e-mail valide.",
     "limit": "Trop de tentatives. Attendez une minute et réessayez.",

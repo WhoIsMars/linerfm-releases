@@ -4,7 +4,7 @@ import { test, expect } from "@playwright/test";
 // cannot be installed, and on a computer, where it can.
 const IPHONE_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
 const MAC_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36";
-const PHONE_LINE = "LinerFM runs on Mac and Windows. Open this page on your computer to install it.";
+const PHONE_LINE = "LinerFM runs on Mac and Windows. Email yourself the link to open on your computer.";
 const PROMISE = "Your desktop plays the song you're on.";
 
 test.beforeEach(async ({ page }) => {
@@ -42,7 +42,7 @@ test("the live desktop footage is shown once, in the hero", async ({ page }) => 
 test.describe("on a phone (375 px, iPhone)", () => {
   test.use({ viewport: { width: 375, height: 667 }, userAgent: IPHONE_UA, isMobile: true, hasTouch: true });
 
-  test("says it is a computer app in the first screen, and keeps Download and Buy", async ({ page }) => {
+  test("says it is a computer app in the first screen, and keeps Email link and Buy", async ({ page }) => {
     await page.clock.setFixedTime(new Date("2026-12-28T12:00:00Z")); // Regular price before the offer.
     await page.goto("/");
     const hero = page.locator("#top");
@@ -50,7 +50,7 @@ test.describe("on a phone (375 px, iPhone)", () => {
     await expect(line).toBeVisible();
     const box = (await line.boundingBox())!;
     expect(box.y + box.height).toBeLessThanOrEqual(667);
-    await expect(hero.getByRole("link", { name: "Download", exact: true })).toBeVisible();
+    await expect(hero.getByRole("link", { name: "Email link · To Mac or PC", exact: true })).toBeVisible();
     await expect(hero.getByRole("link", { name: "Buy · €13.49" })).toBeVisible();
   });
 

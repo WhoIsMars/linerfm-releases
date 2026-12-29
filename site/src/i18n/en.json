@@ -23,7 +23,7 @@
     "title": "Your desktop plays",
     "halo": "the song you're on.",
     "lead": "One music-reactive desktop app for Mac and Windows: live wallpapers, synced lyrics, customizable widgets, notch or top bar, screensavers, AI playlists and Mac sound effects.",
-    "phone": "LinerFM runs on Mac and Windows. Open this page on your computer to install it.",
+    "phone": "LinerFM runs on Mac and Windows. Email yourself the link to open on your computer.",
     "offer": "Try it for 3 minutes with your own song. No account, no subscription.",
     "oneTime": "ONE-TIME PAYMENT",
     "fullLicense": "The full app requires a license.",
@@ -216,9 +216,13 @@
     "intel": "Intel Mac"
   },
   "lead": {
+    "cta": "Email link",
+    "toComputer": "To Mac or PC",
+    "panelTitle": "Send the download link to your computer",
+    "panelHint": "Open the email on your Mac or Windows PC and choose your installer.",
     "label": "Your email",
     "send": "Email me the link for my Mac or PC",
-    "privacy": "We email you the download link, nothing else.",
+    "privacy": "We email you the download link, nothing else. No newsletter.",
     "ok": "Got it. We'll email you the download link soon. Open it on your Mac or PC.",
     "invalid": "That email doesn't look right. Check it and try again.",
     "limit": "Too many tries. Wait a minute and send it again.",

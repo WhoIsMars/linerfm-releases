@@ -23,7 +23,7 @@
     "title": "Dein Desktop spielt",
     "halo": "deinen aktuellen Song.",
     "lead": "Eine Musik-App für den Desktop auf Mac und Windows: Live-Wallpaper, synchrone Songtexte, individuelle Widgets, Notch oder obere Leiste, Bildschirmschoner, KI-Playlists und Klangeffekte auf Mac.",
-    "phone": "LinerFM läuft auf Mac und Windows. Öffne diese Seite auf deinem Computer, um es zu installieren.",
+    "phone": "LinerFM läuft auf Mac und Windows. Sende dir den Link per E-Mail und öffne ihn auf deinem Computer.",
     "offer": "Teste es 3 Minuten mit deinem eigenen Song. Ohne Konto, ohne Abo.",
     "oneTime": "EINMALZAHLUNG",
     "fullLicense": "Die Vollversion erfordert eine Lizenz.",
@@ -216,9 +216,13 @@
     "intel": "Mac mit Intel"
   },
   "lead": {
+    "cta": "Link per E-Mail",
+    "toComputer": "Für Mac oder PC",
+    "panelTitle": "Sende den Download-Link an deinen Computer",
+    "panelHint": "Öffne die E-Mail auf deinem Mac oder Windows-PC und wähle das Installationsprogramm.",
     "label": "Deine E-Mail-Adresse",
     "send": "Link für Mac oder PC per E-Mail erhalten",
-    "privacy": "Wir senden dir nur den Download-Link.",
+    "privacy": "Wir senden dir nur den Download-Link. Kein Newsletter.",
     "ok": "Alles klar. Wir schicken dir den Link per E-Mail. Öffne ihn auf deinem Mac oder PC.",
     "invalid": "Gib eine gültige E-Mail-Adresse ein.",
     "limit": "Zu viele Versuche. Warte eine Minute und versuche es erneut.",
