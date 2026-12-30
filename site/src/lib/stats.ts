@@ -23,6 +23,45 @@ export function optOutFromSearch(search: string): "on" | "off" | null {
 
 export const clean = (s: string | null) => (s ?? "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40);
 
+// Existing referrer host -> coarse campaign label. Never copy a path/query or
+// arbitrary host into checkout metadata. Exact hosts prevent suffix spoofing.
+const REFERRAL_CHANNELS: Record<string, string> = {
+  "google.com": "google", "google.it": "google", "google.co.uk": "google",
+  "google.de": "google", "google.fr": "google", "google.es": "google",
+  "google.ca": "google", "google.com.au": "google", "google.co.in": "google",
+  "com.google.android.googlequicksearchbox": "google",
+  "bing.com": "bing", "duckduckgo.com": "duckduckgo", "search.brave.com": "brave",
+  "youtube.com": "youtube", "m.youtube.com": "youtube", "youtu.be": "youtube",
+  "instagram.com": "instagram", "l.instagram.com": "instagram",
+  "tiktok.com": "tiktok", "vm.tiktok.com": "tiktok",
+  "facebook.com": "facebook", "m.facebook.com": "facebook", "l.facebook.com": "facebook", "lm.facebook.com": "facebook",
+  "reddit.com": "reddit", "old.reddit.com": "reddit", "out.reddit.com": "reddit",
+  "x.com": "x", "twitter.com": "x", "t.co": "x",
+  "discord.com": "discord", "discord.gg": "discord", "github.com": "github",
+  "alternativeto.net": "alternativeto", "producthunt.com": "producthunt",
+  "news.ycombinator.com": "hn",
+};
+const PAYMENT_HOSTS = new Set([
+  "checkout.stripe.com", "buy.stripe.com", "pay.stripe.com",
+  "linerfm.lemonsqueezy.com", "checkout.lemonsqueezy.com", "paypal.com",
+  "linerfm-license.piccoletto.workers.dev",
+]);
+
+function referrerHost(referrer: string, ownHost: string): string {
+  try {
+    const h = new URL(referrer).hostname.toLowerCase();
+    return h === ownHost || PUBLISHED_HOSTS.has(h) ? "" : h;
+  } catch { return ""; }
+}
+
+export function referralChannel(host: string): string {
+  const h = host.replace(/^www\./, "");
+  if (!h) return "";
+  if (PAYMENT_HOSTS.has(h)) return "payment-return";
+  return Object.hasOwn(REFERRAL_CHANNELS, h) ? REFERRAL_CHANNELS[h] : "referral";
+}
+
+
 // pricing_view: #pricing came into view; faq_open: a FAQ question was opened. Where people stop before downloading.
 // discord: a Discord invite was opened, with its place on the page (data-discord).
 export type HitKind = "view" | "download" | "checkout" | "pricing_view" | "faq_open" | "discord";
@@ -44,14 +83,13 @@ export function hitPayload(o: {
   kind: HitKind; pathname: string; referrer: string; search: string;
   ownHost: string; sid: string; sessionSrc: string; arch?: string; mobile?: boolean;
 }) {
-  let r = "";
-  try { const h = new URL(o.referrer).hostname; if (h !== o.ownHost) r = h; } catch { /* no referrer */ }
+  const r = referrerHost(o.referrer, o.ownHost);
   const q = new URLSearchParams(o.search);
   return {
     k: o.kind,
     p: o.pathname.slice(0, 200),
     r: r.slice(0, 100),
-    s: clean(q.get("src") ?? q.get("utm_source")) || o.sessionSrc,
+    s: clean(q.get("src")) || clean(q.get("utm_source")) || o.sessionSrc || referralChannel(r),
     // the architecture of a download, which FAQ question was opened, or where the Discord link was (the worker keeps 20 characters)
     a: o.kind === "download" || o.kind === "faq_open" || o.kind === "discord" ? clean(o.arch ?? "").slice(0, 20) : "",
     i: o.sid,
@@ -63,7 +101,7 @@ function store(kind: "local" | "session"): Storage | null {
   try { return kind === "local" ? localStorage : sessionStorage; } catch { return null; }
 }
 
-/** The ?src= tag remembered for this tab by track(), '' when none. */
+/** The explicit or coarse referral source remembered for this tab by track(), '' when none. */
 export function rememberedSrc(): string {
   return store("session")?.getItem(SRC_KEY) ?? "";
 }

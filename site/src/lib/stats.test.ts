@@ -78,6 +78,44 @@ describe("hitPayload", () => {
     expect(hitPayload({ ...base, search: "?src=TikTok" }).s).toBe("tiktok");
     expect(hitPayload({ ...base, search: "?utm_source=ig<script>" }).s).toBe("igscript");
   });
+  it.each([
+    ["https://www.google.com/search?q=private", "google"],
+    ["https://www.google.it/search?q=private", "google"],
+    ["https://com.google.android.googlequicksearchbox/", "google"],
+    ["https://search.brave.com/search?q=private", "brave"],
+    ["https://m.youtube.com/watch?v=secret", "youtube"],
+    ["https://l.instagram.com/?u=private", "instagram"],
+    ["https://t.co/secret", "x"],
+    ["https://checkout.stripe.com/c/pay/secret", "payment-return"],
+    ["https://linerfm.lemonsqueezy.com/checkout/secret", "payment-return"],
+    ["https://www.paypal.com/checkoutnow?token=secret", "payment-return"],
+    ["https://google.com.evil.example/search?q=private", "referral"],
+    ["https://unknown.example/private?email=x", "referral"],
+  ])("labels %s with coarse source %s only", (referrer, src) => {
+    const p = hitPayload({ ...base, referrer });
+    expect(p.s).toBe(src);
+    expect(p.r).toBe(new URL(referrer).hostname);
+    const url = checkoutAttribution("https://checkout.example/buy", { src: p.s, sid: p.i });
+    expect(new URL(url).searchParams.get("checkout[custom][src]")).toBe(src);
+    expect(url).not.toContain("private");
+    expect(url).not.toContain("secret");
+  });
+
+  it("prefers explicit campaign, then stored source, over inferred referrer", () => {
+    const referrer = "https://checkout.stripe.com/pay";
+    expect(hitPayload({ ...base, referrer, sessionSrc: "google", search: "?src=youtube_launch_v4" }).s).toBe("youtube_launch_v4");
+    expect(hitPayload({ ...base, referrer, sessionSrc: "youtube_launch_v4" }).s).toBe("youtube_launch_v4");
+    expect(hitPayload({ ...base, referrer, sessionSrc: "google", search: "?utm_source=instagram" }).s).toBe("instagram");
+    expect(hitPayload({ ...base, referrer, search: "?src=&utm_source=instagram" }).s).toBe("instagram");
+    expect(hitPayload({ ...base, referrer: "https://www.google.com/", sessionSrc: "reddit_macapps" }).s).toBe("reddit_macapps");
+  });
+
+  it("does not mistake navigation from the site's alternate host for acquisition", () => {
+    const p = hitPayload({ ...base, ownHost: "linerfm.xyz", referrer: "https://www.linerfm.xyz/" });
+    expect(p.r).toBe("");
+    expect(p.s).toBe("");
+  });
+
   it("falls back to the source seen earlier in the same session", () => {
     expect(hitPayload({ ...base, sessionSrc: "youtube" }).s).toBe("youtube");
   });
