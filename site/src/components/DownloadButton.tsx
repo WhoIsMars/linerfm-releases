@@ -10,6 +10,8 @@ import { heroChoice } from "../lib/hero-download";
 // altre come righe piccole sotto; prima della risposta di GitHub mostra gia' un pulsante.
 interface Props {
   preferWindows?: boolean;
+  /** Windows landing only: no Mac builds in its purchase/download area. */
+  windowsOnly?: boolean;
   compact?: boolean;
   secondary?: boolean;
   labels?: typeof english;
@@ -19,11 +21,11 @@ interface Props {
 // Lo Store si apre in un'altra scheda: qui restano i passi e il pulsante per la chiave (InstallHint).
 const newTab = { target: "_blank", rel: "noopener" };
 
-export default function DownloadButton({ preferWindows = false, compact = false, secondary = false, labels = english, downloadLabel = "Download" }: Props) {
+export default function DownloadButton({ preferWindows = false, windowsOnly = false, compact = false, secondary = false, labels = english, downloadLabel = "Download" }: Props) {
   const [dmgs, setDmgs] = useState<MacDmgs | null>(null);
   const [exe, setExe] = useState<DmgInfo | null>(null);
   // Chi arriva da Windows, o sta sulla pagina /windows, vede per primo l'installer Windows.
-  const onWindows = preferWindows || (typeof navigator !== "undefined" && /Windows/i.test(navigator.userAgent));
+  const onWindows = windowsOnly || preferWindows || (typeof navigator !== "undefined" && /Windows/i.test(navigator.userAgent));
   const [failed, setFailed] = useState(false);
   // Build scaricata: dopo il click compaiono i passi del primo avvio per quel sistema.
   const [clicked, setClicked] = useState<string | null>(null);
@@ -41,9 +43,20 @@ export default function DownloadButton({ preferWindows = false, compact = false,
   // Lo Store non dipende dalla risposta di GitHub: su Windows il pulsante c'è subito.
   const store = (
     <a href={MS_STORE_URL} data-heycatch-download="windows-store" target="_blank" rel="noopener" onClick={() => { track("download", "windows-store"); setClicked("windows-store"); }} className={`${emphasis} inline-flex flex-col items-center font-semibold text-base px-7 py-3.5 rounded-full`}>
-      <span>{labels.windows}</span>
+      <span>{windowsOnly ? `${downloadLabel} · Windows` : labels.windows}</span>
       <span className="text-xs font-normal opacity-80 mt-0.5">{labels.store}</span>
     </a>
+  );
+
+  // The platform-specific landing never offers Mac installers, even when
+  // visited from Mac/phone. The Store and direct Windows executable remain
+  // usable independently of the visitor platform and API availability.
+  if (windowsOnly) return (
+    <div className="windows-download-cluster">
+      {store}
+      <p className="text-xs text-fg-3 windows-exe">{labels.noStore}{" "}<a href={exe?.url ?? RELEASES_LATEST_URL} data-heycatch-download={exe ? "windows" : undefined} onClick={() => { track("download", exe ? "windows" : "github-page"); if (exe) setClicked("windows"); }} className="underline underline-offset-4 hover:text-fg">{exe ? labels.exe : labels.fallback}</a></p>
+      <InstallHint arch={clicked} labels={labels} />
+    </div>
   );
 
   // Keep the Windows page usable while the release API is slow or unavailable.

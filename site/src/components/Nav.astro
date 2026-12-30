@@ -6,8 +6,8 @@ import { localizedPath, messages, type Locale, type LocalizedPage } from "../i18
 
 
 const base = (import.meta.env.BASE_URL as string).replace(/\/?$/, "/");
-interface Props { locale?: Locale; languagePage?: LocalizedPage }
-const { locale = "en", languagePage } = Astro.props;
+interface Props { locale?: Locale; languagePage?: LocalizedPage; downloadAnchor?: string }
+const { locale = "en", languagePage, downloadAnchor } = Astro.props;
 const copy = messages(locale);
 const home = localizedPath(base, locale);
 ---
@@ -28,7 +28,7 @@ const home = localizedPath(base, locale);
       <a href={DISCORD_URL} data-discord="nav" aria-label="Discord" class="nav-discord flex items-center text-sm text-fg-2 hover:text-fg"><span class="md:hidden inline-flex"><DiscordMark /></span><span class="hidden md:inline">Discord</span></a>
       <a href={STRIPE_CHECKOUT_URL} aria-label={`${copy.nav.buy}. ${copy.pricing.quickPrimary}`} title={copy.pricing.quickPrimary} class="lemonsqueezy-button btn-primary nav-purchase text-sm whitespace-nowrap font-semibold rounded-full px-3 py-2"><span>{copy.nav.buy}</span><span class="nav-promo-meta" data-nav-promo-meta hidden><s data-offer-regular={copy.pricing.price} class="offer-old" aria-hidden="true" hidden></s><span class="nav-countdown" data-nav-countdown aria-hidden="true" data-units={JSON.stringify([copy.pricing.countdownDays,copy.pricing.countdownHours,copy.pricing.countdownMinutes,copy.pricing.countdownSeconds])}></span></span><span class="sr-only" data-nav-offer-deadline hidden></span></a>
       {languagePage !== undefined && <LanguageSwitcher locale={locale} page={languagePage} />}
-      <a href={`${home}#download`} aria-label={copy.nav.download} title={copy.nav.download} class="nav-download btn-ghost flex items-center text-sm font-semibold whitespace-nowrap rounded-full px-3 py-2.5 order-last">
+      <a href={downloadAnchor ?? `${home}#download`} aria-label={copy.nav.download} title={copy.nav.download} class="nav-download btn-ghost flex items-center text-sm font-semibold whitespace-nowrap rounded-full px-3 py-2.5 order-last">
         <svg class="min-[380px]:hidden" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
         <span class="hidden min-[380px]:inline sm:inline">{copy.nav.download}</span>
       </a>
