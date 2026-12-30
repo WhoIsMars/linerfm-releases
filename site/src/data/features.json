@@ -581,6 +581,16 @@
       ]
     },
     {
+      "id": "desktop-live-preview",
+      "t": "Live desktop style preview",
+      "d": "Open a live, scaled preview for the selected screen in Desktop settings. Changes to your style appear immediately with the current track's artwork, without opening another desktop window. The preview does not replay video or audio reactions.",
+      "since": "2.3.4",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
       "id": "saved-setups",
       "t": "Your setups",
       "d": "Save everything on a screen under a name and bring it back on any screen with one click. The button in the player bar goes through your setups first.",
