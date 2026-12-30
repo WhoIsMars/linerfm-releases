@@ -5,6 +5,7 @@ import { messages, type Locale } from "../i18n";
 interface Props { locale?: Locale; class?: string }
 const { locale = "en", class: extraClass = "" } = Astro.props;
 const copy = messages(locale).pricing;
+const paymentHelp = `mailto:hello@linerfm.xyz?subject=${encodeURIComponent(copy.quickPaymentHelpSubject)}&body=${encodeURIComponent(copy.quickPaymentHelpBody)}`;
 ---
 <div class:list={["checkout-shortcuts", extraClass]} data-checkout-shortcuts role="group" aria-label={`${copy.quickCheckout}. ${copy.quickAvailability}`}>
   <p class="primary-method">{copy.quickPrimary}</p>
@@ -19,6 +20,7 @@ const copy = messages(locale).pricing;
     </a>
   </div>
   <p>{copy.quickAvailability}</p>
+  <p class="payment-help"><a href={paymentHelp} data-payment-help>{copy.quickPaymentHelp}</a></p>
 </div>
 <style>
   .checkout-shortcuts { width:100%; max-width:30rem; text-align:left; }
@@ -29,6 +31,9 @@ const copy = messages(locale).pricing;
   .shortcut svg { flex:none; color:var(--color-fg-2); }
   .shortcut small { display:block; font-size:10px; color:var(--color-fg-2); font-weight:450; line-height:1.3; margin-top:1px; }
   .checkout-shortcuts p { text-align:center; color:var(--color-fg-2); font-size:10px; line-height:1.35; margin:4px 0 0; }
+  .checkout-shortcuts .payment-help { margin-top:1px; }
+  .payment-help a { display:inline-flex; align-items:center; justify-content:center; min-height:32px; max-width:100%; padding:3px 5px; font-size:12px; color:var(--color-fg-2); text-decoration:underline; text-underline-offset:2px; }
+  .payment-help a:is(:hover,:focus-visible) { color:var(--color-fg); }
   .checkout-shortcuts .primary-method { margin:0 0 6px; font-size:11px; font-weight:550; }
   @media(max-width:359px) { .shortcut { padding-inline:5px; gap:3px; } .shortcut svg { display:none; } }
 </style>
