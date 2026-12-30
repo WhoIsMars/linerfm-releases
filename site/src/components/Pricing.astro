@@ -25,7 +25,7 @@ const perks = [perkTrial, perkUpdates, perkLicense, perkHistory];
   <div class="pricing-grid max-w-[1240px] w-full mx-auto px-5 sm:px-6 grid gap-6">
     <div class="pricing-intro text-center lg:text-left">
       <p class="eyebrow" data-reveal>{copy.pricing.label}</p>
-      <h2 id="pricing-title" class="t-section mt-5 mx-auto lg:mx-0 max-w-[11ch]" data-words>{copy.pricing.title} <span class="text-halo">{copy.pricing.halo}</span></h2>
+      <h2 id="pricing-title" class="t-section mt-5 mx-auto lg:mx-0 max-w-[11ch]" data-words><span class="pricing-title-line">{copy.pricing.title}</span> <span class="text-halo pricing-title-line">{copy.pricing.halo}</span></h2>
     </div>
     {/* Il bordo che gira e l'alone dietro (price-card di iBaila): i colori delle copertine della
         pagina, perche' ogni canzone porta il suo. Il verde resta sul pulsante. */}
@@ -34,7 +34,7 @@ const perks = [perkTrial, perkUpdates, perkLicense, perkHistory];
       <span class="price-card__spin" aria-hidden="true"></span>
       <div class="price-card__inner">
       <div class="pricing-card-header">
-      <div class="flex items-center gap-3">
+      <div class="pricing-identity flex items-center gap-3">
         <img src={`${base}icon-512.png`} alt="" width="44" height="44" class="w-11 h-11" loading="lazy" />
         <div>
           <p class="font-semibold">LinerFM</p>
@@ -57,7 +57,7 @@ const perks = [perkTrial, perkUpdates, perkLicense, perkHistory];
       <PhoneCheckout locale={locale} />
       </div>
     </div>
-    <div class="pricing-reassurance text-center lg:text-left">
+    <div class="pricing-benefits text-center lg:text-left">
       <p class="t-lead mt-6 mx-auto lg:mx-0 max-w-[38ch]" data-reveal style="--i:1">
         {leadStart}<a href={`${base}privacy/#song-details`} hreflang="en" class="underline underline-offset-4 hover:text-fg">{copy.pricing.clips}{locale !== "en" && ` (${copy.nav.english})`}</a>{leadEnd}
       </p>
@@ -69,21 +69,25 @@ const perks = [perkTrial, perkUpdates, perkLicense, perkHistory];
           </li>
         ))}
       </ul>
-      <p class="mt-3 text-left text-sm leading-relaxed text-fg-2" data-license-delivery>{copy.pricing.gift}</p>
+    </div>
+    <div class="pricing-reassurance">
+      <div class="pricing-details-panel pricing-support-panel" data-support-proof>
+      <h3>{copy.pricing.supportTitle}</h3>
+      <p class="text-left text-sm leading-relaxed text-fg-2" data-license-delivery>{copy.pricing.gift}</p>
       <p class="mt-1 text-left text-xs text-fg-2">{copy.pricing.paid}</p>
       <p class="mt-1 text-left text-xs text-fg-2">{refundsStart}<a href={`${base}eula/`} hreflang="en" class="underline underline-offset-4 hover:text-fg">{copy.pricing.terms}{locale !== "en" && ` (${copy.nav.english})`}</a>{refundsEnd}</p>
-      <p class="mt-6 text-sm text-fg-3 max-w-[40ch] mx-auto lg:mx-0" data-reveal style="--i:2">
+      <p class="pricing-maker text-sm text-fg-3" data-reveal style="--i:2">
         {makerStart}<a href={DISCORD_URL} data-discord="pricing" class="underline underline-offset-4 hover:text-fg">Discord</a>{makerEnd}
       </p>
-      <div class="mt-5 max-w-[42ch] mx-auto lg:mx-0 text-sm text-fg-2" data-support-proof>
-        <p class="font-medium text-fg">{copy.pricing.supportTitle}</p>
-        <div class="mt-2 flex flex-wrap justify-center lg:justify-start gap-x-4 gap-y-2 text-xs">
+      <div class="pricing-support text-sm text-fg-2">
+        <div class="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-xs">
           <a href="mailto:hello@linerfm.xyz" class="underline underline-offset-4 hover:text-fg">{copy.pricing.supportEmail}</a>
           <a href={MS_STORE_URL} class="underline underline-offset-4 hover:text-fg">{copy.pricing.storeProof}</a>
           <a href={base + "changelog/"} class="underline underline-offset-4 hover:text-fg" hreflang="en">{copy.pricing.releaseProof}{locale !== "en" && ` (${copy.nav.english})`}</a>
         </div>
       </div>
-      <aside class="community-proof mt-6 mx-auto lg:mx-0" aria-labelledby="community-proof-title" data-community-proof>
+      </div>
+      <aside class="community-proof pricing-details-panel" aria-labelledby="community-proof-title" data-community-proof>
         <h3 id="community-proof-title">{copy.pricing.communityTitle}</h3>
         <div class="community-quotes">
           <blockquote lang="en">“The sidebar feature is amazing btw!”</blockquote>
@@ -95,15 +99,17 @@ const perks = [perkTrial, perkUpdates, perkLicense, perkHistory];
           <p>{copy.pricing.communityPermission}</p>
         </div>
       </aside>
-      <p class="mt-5 text-sm text-fg-2 max-w-[42ch] mx-auto lg:mx-0">
+      <div class="pricing-explore">
+      <p class="text-sm text-fg-2">
         {copy.pricing.whyPay} {copy.pricing.compareWith}
         <a href={`${base}vs/rainmeter/`} class="underline underline-offset-4 hover:text-fg" hreflang="en">Rainmeter</a> ·
         <a href={`${base}vs/notchnook/`} class="underline underline-offset-4 hover:text-fg" hreflang="en">NotchNook</a>{locale !== "en" && ` (${copy.nav.english})`}.
       </p>
-      <div class="mt-7 flex flex-wrap gap-2 justify-center lg:justify-start max-w-md mx-auto lg:mx-0">
+      <div class="pricing-feature-links flex flex-wrap gap-2">
         {Object.entries(copy.explore.labels).map(([id,label]) => (
           <a class="text-sm text-fg-2 border border-white/15 hover:border-white/50 hover:text-fg px-3 py-1.5 rounded-full" href={`#${id}`}>{label}</a>
         ))}
+      </div>
       </div>
     </div>
 
@@ -112,34 +118,51 @@ const perks = [perkTrial, perkUpdates, perkLicense, perkHistory];
 
 <style>
   #pricing { padding-block:2rem 3.5rem; scroll-margin-top:64px; }
-  .pricing-grid { grid-template-areas:"intro" "card" "reassurance"; align-items:start; }
+  .pricing-grid { grid-template-areas:"intro" "card" "benefits" "reassurance"; align-items:start; }
   .pricing-intro { grid-area:intro; }
   .pricing-intro h2 { margin-top:.7rem; font-size:clamp(2.2rem,7vw,3.8rem); }
-  .pricing-reassurance .t-lead { margin-top:1rem; font-size:clamp(.95rem,1.3vw,1.1rem); line-height:1.4; }
-  .pricing-reassurance { grid-area:reassurance; }
+  .pricing-benefits { grid-area:benefits; }
+  .pricing-benefits .t-lead { margin-top:.2rem; font-size:clamp(.95rem,1.3vw,1.1rem); line-height:1.45; }
   .price-card { grid-area:card; max-width:32rem; }
-  .price-card__inner { padding:clamp(1rem,2vw,1.3rem); }
-  .pricing-card-header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.3rem .6rem; }
-  .pricing-card-header .pricing-amount { margin-top:.3rem; }
-  .pricing-card-header .pricing-amount > span:first-child { font-size:clamp(2.5rem,5.5vw,3.4rem); }
-  .pricing-reassurance [data-license-delivery],.pricing-reassurance [data-license-delivery] ~ p { max-width:44ch; margin-inline:auto; }
-  @media(min-width:1024px) { .pricing-reassurance [data-license-delivery],.pricing-reassurance [data-license-delivery] ~ p { margin-inline:0; } }
-  .pricing-amount { margin-top:.65rem; line-height:1; }
+  .price-card__inner { padding:clamp(1rem,2vw,1.5rem); }
+  .pricing-card-header { display:flex; flex-direction:column; align-items:center; text-align:center; gap:.7rem; }
+  .pricing-identity { min-height:44px; }
+  .pricing-card-header .pricing-amount { margin-top:0; gap:.65rem; line-height:1; justify-content:center; text-align:left; }
+  [data-week-offer-detail] { text-align:center; }
+  @media(max-width:767px) {
+    .pricing-intro h2 { max-width:none; font-size:clamp(1.65rem,6.6vw,2.4rem); line-height:1.04; }
+    .pricing-title-line { display:block; white-space:nowrap; }
+  }
+  .pricing-card-header .pricing-amount > span:first-child { font-size:clamp(3rem,5.6vw,4.25rem); }
+  .pricing-card-header .pricing-amount > span:last-child { font-size:.9rem; }
   .pricing-buy { min-height:46px; padding-block:.65rem; }
+  .pricing-reassurance { grid-area:reassurance; display:grid; grid-template-columns:minmax(0,1fr); gap:1rem; text-align:left; }
+  .pricing-details-panel { min-width:0; width:100%; padding:1.15rem 1.25rem; border:1px solid var(--color-hairline); border-radius:1rem; background:rgba(255,255,255,.025); }
+  .pricing-details-panel p { overflow-wrap:anywhere; }
+  .pricing-details-panel h3 { font-size:.95rem; color:var(--color-fg); font-weight:650; line-height:1.35; margin-bottom:.65rem; }
+  .pricing-maker { margin-top:1rem; padding-top:1rem; border-top:1px solid var(--color-hairline); }
+  .pricing-support { margin-top:.9rem; }
+  .pricing-explore { display:grid; gap:.9rem; padding:.25rem .25rem 0; }
+  .pricing-feature-links { justify-content:flex-start; }
+  .community-proof { text-align:left; max-width:none; }
   @media(min-width:1024px) {
-    .pricing-grid { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); grid-template-areas:"intro card" "reassurance card"; column-gap:clamp(2rem,5vw,4rem); row-gap:1.1rem; }
+    .pricing-grid { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); grid-template-areas:"intro card" "benefits card" "reassurance reassurance"; grid-template-rows:min-content auto auto; column-gap:clamp(2rem,5vw,4rem); row-gap:1.1rem; }
     .pricing-intro h2 { font-size:clamp(2.5rem,min(5vw,8vh),4.4rem); }
     .pricing-perks { margin-top:.85rem; }
+    .pricing-reassurance { grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem 1.5rem; margin-top:.4rem; align-items:stretch; }
+    .pricing-details-panel { padding:1.35rem 1.55rem; }
+    .pricing-explore { grid-column:1/-1; grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr); align-items:start; column-gap:clamp(1.5rem,5vw,4rem); border-top:1px solid var(--color-hairline); padding:1.1rem 0 0; }
+    .pricing-feature-links { justify-content:flex-end; }
   }
   @media(min-width:1024px) and (max-height:760px) {
     #pricing { padding-top:.75rem; }
     .pricing-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
     .price-card { max-width:34rem; }
     .price-card__inner { padding:1rem; }
+    .pricing-card-header { gap:.25rem; }
+    .pricing-card-header .pricing-amount > span:first-child { font-size:clamp(3rem,4.5vw,3.35rem); }
     .pricing-buy { margin-top:.75rem; }
   }
-  .community-proof { text-align:left; max-width:32rem; padding:.9rem 1rem; border:1px solid var(--color-hairline); border-radius:1rem; background:rgba(255,255,255,.025); }
-  .community-proof h3 { font-size:.8rem; color:var(--color-fg-2); font-weight:600; }
   .community-quotes { display:grid; gap:.65rem; margin:.75rem 0; }
   .community-quotes blockquote, .community-private-excerpt blockquote { border-left:2px solid #707070; padding-left:.75rem; font-size:.88rem; font-weight:550; color:var(--color-fg); line-height:1.55; }
   .community-private-excerpt { border-top:1px solid var(--color-hairline); padding-top:.7rem; margin-top:.75rem; }

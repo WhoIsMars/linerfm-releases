@@ -5,6 +5,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Nav from "./Nav.astro";
 import AmbientVideo from "./AmbientVideo.astro";
+import LitFrame from "./LitFrame.astro";
 import DownloadButton from "./DownloadButton.tsx";
 import Footer from "./Footer.astro";
 import BuyCTA from "./BuyCTA.astro";
@@ -35,39 +36,40 @@ const faqLd = JSON.stringify({
   description={copy.windows.description}
 >
   <script type="application/ld+json" set:html={faqLd} />
-  <Nav locale={locale} languagePage="windows/" />
+  <Nav locale={locale} languagePage="windows/" downloadAnchor="#windows-download" />
   <main id="main-content">
-    <section class="max-w-5xl mx-auto px-5 pt-16 pb-10 grid md:grid-cols-2 gap-10 items-center">
-      <div>
-        <p class="text-sm text-fg-3">{copy.footer.windows}</p>
-        <h1 class="mt-2 text-4xl md:text-5xl font-semibold tracking-[-0.03em]">{copy.windows.heading}</h1>
-        <p class="mt-5 text-lg text-fg-2">{copy.windows.lead}</p>
-        <div class="mt-6 flex flex-col items-start gap-2">
-          <BuyCTA locale={locale} />
-          <CheckoutShortcuts locale={locale} />
-          <p class="text-sm font-semibold">{copy.hero.fullLicense} {copy.pricing.perkUpdates}</p>
-          <p class="text-xs leading-snug text-fg-2" data-checkout-trust>{copy.hero.checkoutTrust}</p>
-          <p class="text-sm text-fg-2">{copy.pricing.subscription}</p>
+    <section id="top" class="hero windows-hero" aria-labelledby="windows-hero-title" style="--c1:#45bfea;--c2:#ea9c69">
+      <div class="hero-backdrop" aria-hidden="true"><div class="hero-grooves"></div><div class="hero-glow hero-glow--a"></div><div class="hero-glow hero-glow--b"></div></div>
+      <div class="windows-hero-grid relative max-w-[1240px] w-full mx-auto px-5 sm:px-6">
+        <div class="windows-hero-copy" data-windows-hero-copy>
+          <p class="windows-eyebrow">Windows 10 &amp; 11</p>
+          <h1 id="windows-hero-title" class="t-display">{copy.windows.heroTitle} <span class="text-halo">{copy.windows.heroHalo}</span></h1>
+          <p class="windows-lead t-lead">{copy.windows.heroLead}</p>
+          <div class="windows-actions">
+            <div class="windows-cta" id="windows-download">
+              <BuyCTA locale={locale} />
+              <DownloadButton labels={{ ...copy.installer, keyTitle: copy.windows.demoTitle, keyText: [copy.windows.play, copy.windows.start, copy.windows.demoA].join(" ") }} downloadLabel={copy.nav.download} client:load windowsOnly secondary />
+            </div>
+            <p class="windows-license" data-purchase-note>{copy.hero.fullLicense} {copy.pricing.perkUpdates} {copy.pricing.subscription}</p>
+            <p class="windows-demo-line">{copy.windows.heroDemo}</p>
+            <CheckoutShortcuts locale={locale} class="windows-checkout" />
+          </div>
         </div>
-        <div class="mt-4">
-          <DownloadButton labels={{
-            ...copy.installer,
-            keyTitle: copy.windows.demoTitle,
-            keyText: [copy.windows.play, copy.windows.start, copy.windows.demoA].join(" "),
-          }} downloadLabel={copy.nav.download} client:load preferWindows secondary />
+        <div class="windows-hero-proof" data-windows-hero-proof>
+          <LitFrame kind="screen" glow={["#aebff2", "#e7c84d"]} ratio="960 / 540" class="windows-proof-frame">
+            <AmbientVideo src="video/windows-hero-2026-12-30.mp4" webm="video/windows-hero-2026-12-30.webm" poster="video/windows-hero-2026-12-30.webp" description={copy.windows.alt} labels={copy.video} />
+          </LitFrame>
+          <p class="take-caption">{copy.windows.heroCaption}</p>
         </div>
-        <p class="mt-3 text-sm text-fg-2">{copy.windows.offer} {copy.hero.offer}</p>
-        <LicenseValue locale={locale} compact />
       </div>
-      <div class="panel p-2">
-        <AmbientVideo
-          src="video/clip-windows.mp4"
-          webm="video/clip-windows.webm"
-          poster="video/clip-windows.jpg"
-          description={copy.windows.alt}
-          labels={copy.video}
-          videoClass="rounded-[10px] bg-ink-900"
-        />
+    </section>
+
+    <section class="windows-below max-w-[1240px] mx-auto px-5 sm:px-6 pb-8" aria-label={copy.value.title}>
+      <LicenseValue locale={locale} compact />
+      <div class="windows-below-trust">
+        <p class="text-sm font-semibold">{copy.hero.fullLicense} {copy.pricing.perkUpdates}</p>
+        <p class="mt-2 text-sm text-fg-2" data-checkout-trust>{copy.hero.checkoutTrust}</p>
+        <p class="mt-2 text-sm text-fg-2">{copy.hero.offer}</p>
       </div>
     </section>
 
@@ -116,3 +118,59 @@ const faqLd = JSON.stringify({
   </main>
   <Footer locale={locale} />
 </BaseLayout>
+
+<style>
+  .windows-hero { padding-block:clamp(1rem,3vh,2rem) 2rem; min-height:0; align-content:start; }
+  .windows-hero-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:1.2rem; align-items:start; }
+  .windows-hero-copy { text-align:center; min-width:0; }
+  .windows-eyebrow { font-size:.72rem; color:var(--color-fg-3); font-weight:650; letter-spacing:.12em; text-transform:uppercase; margin-bottom:.55rem; }
+  .windows-hero-copy h1 { font-size:clamp(2rem,7.8vw,3rem); max-width:15ch; margin-inline:auto; line-height:1; text-wrap:balance; }
+  .windows-lead { max-width:40ch; margin:.8rem auto 0; font-size:clamp(.97rem,1.8vw,1.1rem); line-height:1.42; }
+  .windows-actions { display:grid; gap:.55rem; margin-top:1rem; text-align:center; }
+  .windows-cta { display:grid; gap:.55rem; width:min(100%,32rem); margin-inline:auto; align-items:start; }
+  .windows-cta :global(.purchase-cta) { min-width:0; width:100%; min-height:70px; box-sizing:border-box; padding:10px 12px; }
+  .windows-cta :global(.windows-download-cluster) { min-width:0; display:grid; gap:.35rem; }
+  .windows-cta :global(.windows-download-cluster > a) { width:100%; min-height:70px; box-sizing:border-box; justify-content:center; text-align:center; line-height:1.15; padding:10px 12px; }
+  .windows-cta :global(.windows-exe) { text-align:center; line-height:1.35; }
+  .windows-license { font-size:.8rem; font-weight:650; line-height:1.4; color:var(--color-fg); }
+  .windows-demo-line { font-size:.78rem; color:var(--color-fg-2); line-height:1.4; }
+  .windows-actions :global(.windows-checkout) { max-width:32rem; margin-inline:auto; }
+  .windows-hero-proof { grid-row:1; width:min(100%,36rem); margin-inline:auto; min-width:0; align-self:start; }
+  .windows-hero-proof .take-caption { margin-top:.65rem; font-size:.72rem; text-align:center; }
+  .windows-hero-proof :global(.ambient-video) { margin:0; }
+  .windows-hero-proof :global(video) { width:100%; height:auto; object-fit:contain; }
+  .windows-below { display:grid; align-items:start; gap:1rem; }
+  .windows-below :global(.license-value) { width:100%; max-width:none; margin:0; }
+  .windows-below-trust { border:1px solid var(--color-hairline); background:rgba(255,255,255,.025); border-radius:1rem; padding:1rem; text-align:left; }
+  @media(min-width:768px) {
+    .windows-hero-grid { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(1.7rem,3.8vw,4rem); }
+    .windows-hero-proof { grid-row:auto; margin-inline:0; align-self:start; }
+    .windows-hero-copy, .windows-actions { text-align:left; }
+    .windows-hero-copy h1 { font-size:clamp(2.4rem,min(4.5vw,7.1vh),4.6rem); margin-inline:0; max-width:14ch; text-wrap:balance; }
+    .windows-lead { margin-inline:0; max-width:36ch; }
+    .windows-cta { grid-template-columns:minmax(0,1fr) minmax(0,1fr); margin-inline:0; }
+    .windows-actions :global(.windows-checkout) { margin-inline:0; }
+    .windows-below { grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); }
+  }
+  @media(min-width:1024px) {
+    .windows-hero-grid { grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr); gap:clamp(1.7rem,3vw,3rem); }
+    .windows-hero-proof { width:100%; align-self:center; }
+  }
+  @media(max-width:767px) {
+    .windows-hero { padding-block:1rem 1.8rem; }
+    .windows-hero-proof { width:100%; }
+    .windows-hero-proof .take-caption { font-size:.65rem; margin-top:.35rem; }
+    .windows-hero-grid { gap:.8rem; }
+    .windows-cta { width:min(100%,21rem); }
+    .windows-cta :global(.purchase-cta), .windows-cta :global(.windows-download-cluster > a) { min-height:64px; }
+    .windows-actions :global(.windows-checkout) { max-width:21rem; }
+  }
+  @media(max-width:359px) {
+    .windows-hero-copy h1 { font-size:clamp(1.7rem,8vw,2rem); max-width:100%; }
+    .windows-hero-grid { gap:.55rem; }
+    .windows-eyebrow { margin-bottom:.35rem; }
+    .windows-lead { margin-top:.55rem; font-size:.9rem; line-height:1.35; }
+    .windows-actions { margin-top:.7rem; }
+    .windows-cta { gap:.4rem; }
+  }
+</style>

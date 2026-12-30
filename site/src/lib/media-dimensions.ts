@@ -32,6 +32,8 @@ const SIZES: Record<string, MediaSize> = {
   "video/clip-live-desktop.mp4": { width: 960, height: 960 },
   // Desktop intero registrato su un PC Windows con la 2.3.1 (28/12/2026), senza la barra di Windows.
   "video/clip-windows.mp4": { width: 1280, height: 684 },
+  // Owner footage 30 Dec, Windows taskbar and complete widget Look changes.
+  "video/windows-hero-2026-12-30.mp4": { width: 960, height: 540 },
   "screenshots/gatekeeper-1.png": { width: 1320, height: 800 },
   "screenshots/gatekeeper-2.png": { width: 586, height: 572 },
   "screenshots/gatekeeper-3.png": { width: 584, height: 702 },
