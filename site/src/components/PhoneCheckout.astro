@@ -2,11 +2,19 @@
 import type { Locale } from "../i18n";
 interface Props { locale: Locale }
 const {locale} = Astro.props;
-// Generated offline: qrencode -l M -s 8 -m 4 -t PNG -o site/public/checkout-phone-qr.png 'https://linerfm.xyz/#pricing'
+// The owner-supplied record artwork and its center crop both decode to the
+// existing public pricing URL. Preserve the full artwork in the larger overlay.
 // No checkout/session ID, offer marker, analytics or personal data in this static URL.
 // The phone loads the current price and available checkout options itself.
 const url = "https://linerfm.xyz/#pricing";
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const interaction = {
+  en:{expand:"Enlarge payment QR",close:"Close QR code"},
+  it:{expand:"Ingrandisci il codice QR",close:"Chiudi il codice QR"},
+  es:{expand:"Ampliar código QR",close:"Cerrar código QR"},
+  fr:{expand:"Agrandir le code QR",close:"Fermer le code QR"},
+  de:{expand:"QR-Code vergrößern",close:"QR-Code schließen"}
+}[locale];
 const copy = {
   en:{title:"Continue checkout on your phone",description:"Scan to open pricing and choose a secure checkout. Apple Pay or Google Pay may be available on compatible devices.",alt:"QR code to open LinerFM pricing on your phone"},
   it:{title:"Continua l’acquisto sul telefono",description:"Inquadra il codice per aprire i prezzi e scegliere un pagamento sicuro. Apple Pay o Google Pay possono essere disponibili sui dispositivi compatibili.",alt:"Codice QR per aprire i prezzi di LinerFM sul telefono"},
@@ -17,7 +25,9 @@ const copy = {
 ---
 <div class="desktop-only phone-checkout" data-phone-checkout>
   <div class="phone-checkout-inner" role="group" aria-labelledby="phone-checkout-title">
-    <img src={base+"checkout-phone-qr.png"} width="296" height="296" alt={copy.alt} loading="lazy" decoding="async" />
+    <button type="button" class="phone-qr-trigger" data-qr-expand aria-label={interaction.expand} aria-expanded="false" aria-controls="phone-qr-expanded" disabled>
+      <img src={base+"checkout-phone-record-thumb.png"} width="224" height="224" alt={copy.alt} loading="lazy" decoding="async" />
+    </button>
     <div>
       <p class="phone-checkout-title" id="phone-checkout-title">{copy.title}</p>
       <p class="phone-checkout-copy">{copy.description}</p>
@@ -25,12 +35,116 @@ const copy = {
     </div>
   </div>
 </div>
+<div class="phone-qr-overlay" id="phone-qr-expanded" role="dialog" aria-labelledby="phone-qr-heading" hidden data-qr-overlay data-pinned="false">
+  <div class="phone-qr-panel" data-qr-panel>
+    <button type="button" class="phone-qr-close" data-qr-close aria-label={interaction.close}>×</button>
+    <h2 id="phone-qr-heading">{copy.title}</h2>
+    <img src={base+"checkout-phone-record-original.jpeg"} width="1024" height="1024" alt={copy.alt} decoding="async" loading="lazy" />
+    <p>{copy.description}</p>
+    <span class="phone-qr-caption">linerfm.xyz/#pricing</span>
+  </div>
+</div>
+<script>
+  const trigger = document.querySelector<HTMLButtonElement>("[data-qr-expand]");
+  const overlay = document.querySelector<HTMLElement>("[data-qr-overlay]");
+  const panel = overlay?.querySelector<HTMLElement>("[data-qr-panel]");
+  const closeButton = overlay?.querySelector<HTMLButtonElement>("[data-qr-close]");
+  if (trigger && overlay && panel && closeButton) {
+    // The animated pricing card can establish a transformed containing block.
+    // Portal the overlay to body so it fills the viewport, not the card.
+    document.body.append(overlay);
+    trigger.disabled = false;
+    let closeTimer: ReturnType<typeof setTimeout> | undefined;
+    let pinned = false;
+    let suppressFocus = false;
+    const cancelClose = () => { if (closeTimer !== undefined) clearTimeout(closeTimer); closeTimer = undefined; };
+    const close = (restoreFocus = false) => {
+      cancelClose();
+      overlay.hidden = true;
+      overlay.dataset.pinned = "false";
+      trigger.setAttribute("aria-expanded", "false");
+      pinned = false;
+      if (restoreFocus) {
+        suppressFocus = true;
+        trigger.focus({preventScroll:true});
+        suppressFocus = false;
+      }
+    };
+    const open = (pin = false) => {
+      cancelClose();
+      if (!trigger.getClientRects().length) return;
+      pinned = pinned || pin;
+      overlay.hidden = false;
+      overlay.dataset.pinned = String(pinned);
+      trigger.setAttribute("aria-expanded", "true");
+      if (pin) closeButton.focus({preventScroll:true});
+    };
+    const scheduleClose = () => {
+      cancelClose();
+      if (!pinned) closeTimer = setTimeout(() => {
+        if (!trigger.matches(":hover") && !panel.matches(":hover") &&
+            document.activeElement !== trigger && !panel.contains(document.activeElement)) close();
+      }, 400);
+    };
+    trigger.addEventListener("pointerenter", event => { if (event.pointerType === "mouse") open(); });
+    trigger.addEventListener("pointerleave", scheduleClose);
+    trigger.addEventListener("focus", () => { if (!suppressFocus && trigger.matches(":focus-visible")) open(); });
+    trigger.addEventListener("click", () => open(true));
+    trigger.addEventListener("focusout", event => {
+      if (!panel.contains(event.relatedTarget as Node | null)) scheduleClose();
+    });
+    panel.addEventListener("pointerenter", cancelClose);
+    panel.addEventListener("pointerleave", scheduleClose);
+    panel.addEventListener("click", event => {
+      if (!pinned && event.target instanceof Node && !closeButton.contains(event.target)) open(true);
+    });
+    panel.addEventListener("focusout", event => {
+      const next = event.relatedTarget as Node | null;
+      if (next !== trigger && !panel.contains(next)) close();
+    });
+    closeButton.addEventListener("click", () => close(true));
+    overlay.addEventListener("click", event => { if (event.target === overlay) close(true); });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !overlay.hidden) {
+        event.preventDefault();
+        close(panel.contains(document.activeElement) || document.activeElement === trigger);
+      }
+    });
+    const checkVisibility = () => { if (!trigger.getClientRects().length && !overlay.hidden) close(); };
+    window.addEventListener("resize", checkVisibility);
+  }
+</script>
 <style>
   .phone-checkout { margin-top:1rem; }
   .phone-checkout-inner { display:grid; grid-template-columns:111px minmax(0,1fr); align-items:center; gap:12px; padding:12px; border:1px solid #ffffff24; background:#ffffff04; border-radius:14px; text-align:left; }
-  .phone-checkout img { display:block; width:111px; height:111px; border-radius:5px; background:#fff; image-rendering:pixelated; }
+  .phone-qr-trigger { display:block; border:0; background:none; padding:0; border-radius:5px; cursor:zoom-in; }
+  .phone-qr-trigger:focus-visible { outline:2px solid #1db954; outline-offset:4px; }
+  .phone-qr-trigger:disabled { cursor:default; }
+  .phone-checkout img { display:block; width:111px; height:111px; border-radius:5px; background:#101113; image-rendering:auto; }
   .phone-checkout-title { color:var(--color-fg); font-weight:650; font-size:.8rem; line-height:1.35; }
   .phone-checkout-copy { margin-top:.32rem; font-size:.71rem; line-height:1.45; color:var(--color-fg-2); overflow-wrap:anywhere; }
   .phone-checkout-url { display:inline-block; margin-top:.35rem; font-size:.7rem; color:var(--color-fg-2); text-decoration:underline; text-underline-offset:.18em; overflow-wrap:anywhere; }
   .phone-checkout-url:hover,.phone-checkout-url:focus-visible { color:var(--color-fg); }
+</style>
+
+<style is:global>
+  .phone-qr-overlay[hidden] { display:none !important; }
+  .phone-qr-overlay {
+    position:fixed; inset:0; z-index:9999; padding:12px;
+    display:grid; place-items:center; background:rgba(0,0,0,.92);
+    pointer-events:none; overscroll-behavior:contain;
+  }
+  .phone-qr-overlay[data-pinned="true"] { pointer-events:auto; }
+  .phone-qr-panel {
+    position:relative; pointer-events:auto; display:grid; justify-items:center; align-content:center;
+    width:min(680px,100%); max-height:100%; overflow:auto; gap:12px; padding:24px;
+    border:1px solid #ffffff25; border-radius:20px; background:#0b0b0c; color:#f5f5f5;
+    text-align:center; box-shadow:0 12px 70px #000b; box-sizing:border-box;
+  }
+  .phone-qr-panel h2 { font-size:clamp(1rem,2vw,1.35rem); font-weight:650; line-height:1.3; margin:0 34px; }
+  .phone-qr-panel img { width:min(540px,100%,calc(100dvh - 180px)); height:auto; aspect-ratio:1; border-radius:8px; background:#101113; image-rendering:auto; display:block; }
+  .phone-qr-panel p { color:#bcbcbc; font-size:.8rem; line-height:1.4; max-width:42ch; margin:0; }
+  .phone-qr-caption { color:#99f5ba; font-size:.8rem; }
+  .phone-qr-close { position:absolute; top:8px; right:8px; min-width:44px; min-height:44px; border:1px solid #ffffff25; border-radius:50%; font-size:1.5rem; color:#f5f5f5; background:#151515; cursor:pointer; }
+  .phone-qr-close:focus-visible { outline:2px solid #1db954; outline-offset:2px; }
 </style>
