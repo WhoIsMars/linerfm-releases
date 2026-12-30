@@ -1,6 +1,6 @@
 import {test,expect} from "@playwright/test";
 import {weekOfferStart,weekOfferEnd} from "../src/lib/week-offer";
-const URL="https://linerfm.xyz/#pricing";
+const URL="https://linerfm.xyz/pay/";
 const phone="Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
 for(const locale of ["en","it","es","fr","de"])test("static desktop checkout phone QR "+locale,async({browser})=>{
  const prefix=locale==="en"?"/":"/"+locale+"/";
@@ -19,7 +19,7 @@ for(const locale of ["en","it","es","fr","de"])test("static desktop checkout pho
   await expect(card.locator("[data-direct-checkout]").first()).toBeVisible();
   expect(await handoff.isVisible()).toBe(!mobile);
   await expect(handoff.locator("a")).toHaveAttribute("href",URL);
-  await expect(handoff.locator("img")).toHaveAttribute("src","/checkout-phone-record-thumb.png");
+  await expect(handoff.locator("img")).toHaveAttribute("src","/checkout-phone-pay-thumb.png");
   await expect(handoff.locator("img")).toHaveAttribute("alt",/.+/);
   if(!mobile){
    await handoff.scrollIntoViewIfNeeded();

@@ -1,0 +1,73 @@
+---
+import { CHECKOUT_URL, STRIPE_CHECKOUT_URL } from "../config/links";
+const paypal = `${CHECKOUT_URL}?provider=lemon`;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Secure checkout · LinerFM</title>
+</head>
+<body>
+  <main>
+    <span class="brand">Liner<span>FM</span></span>
+    <h1 data-phone-title>Opening secure checkout…</h1>
+    <p data-phone-copy>Pay once. No subscription. Available payment methods and final price appear at checkout.</p>
+    <p data-phone-price></p>
+    <a class="primary" data-phone-stripe href={STRIPE_CHECKOUT_URL} rel="noreferrer">Continue to checkout</a>
+    <a class="secondary" data-phone-paypal href={paypal} rel="noreferrer">PayPal or card</a>
+    <a class="back" data-phone-back href="/#pricing">Back to LinerFM</a>
+  </main>
+  <script>
+    import {isWeekOffer} from "../lib/week-offer";
+    const translations = {
+      en:["Opening secure checkout…","Pay once. No subscription. Available methods and final price appear at checkout.","Continue to checkout","PayPal or card","Back to LinerFM"],
+      it:["Apertura del checkout sicuro…","Paghi una volta sola. Nessun abbonamento. Metodi disponibili e prezzo finale nel checkout.","Vai al checkout","PayPal o carta","Torna a LinerFM"],
+      es:["Abriendo el pago seguro…","Un solo pago. Sin suscripción. Los métodos disponibles y el precio final aparecen al pagar.","Continuar al pago","PayPal o tarjeta","Volver a LinerFM"],
+      fr:["Ouverture du paiement sécurisé…","Un seul paiement. Sans abonnement. Les moyens disponibles et le prix final apparaissent au paiement.","Continuer vers le paiement","PayPal ou carte","Retour à LinerFM"],
+      de:["Sicherer Bezahlvorgang wird geöffnet…","Einmal zahlen. Kein Abo. Verfügbare Methoden und Endpreis erscheinen beim Bezahlen.","Weiter zur Zahlung","PayPal oder Karte","Zurück zu LinerFM"]
+    } as const;
+    const lang = (navigator.language||"en").toLowerCase().split("-")[0];
+    const locale = lang in translations?lang as keyof typeof translations:"en";
+    document.documentElement.lang=locale;
+    const copy=translations[locale];
+    for (const [i,key] of ["title","copy","stripe","paypal","back"].entries()) {
+      const target=document.querySelector<HTMLElement>(`[data-phone-${key}]`);
+      if(target)target.textContent=copy[i];
+    }
+    const price=document.querySelector<HTMLElement>("[data-phone-price]");
+    if(price) price.textContent=new Intl.NumberFormat(navigator.language||"en",{style:"currency",currency:"EUR"}).format(isWeekOffer()?9.99:13.49);
+    const back=document.querySelector<HTMLAnchorElement>("[data-phone-back]");
+    if(back&&locale!=="en")back.href=`/${locale}/#pricing`;
+    const stripe=document.querySelector<HTMLAnchorElement>("[data-phone-stripe]");
+    let started=false;
+    const activate=()=>{
+      // Speculative image scanners, prerender and hidden tabs must not create
+      // checkout sessions. Only a genuinely visible navigation continues.
+      if(started||document.visibilityState!=="visible"||(document as Document&{prerendering?:boolean}).prerendering||!stripe)return;
+      started=true;
+      // Static QR has no expiry marker or identifiers. The Worker creates a
+      // fresh, current-price hosted session and selects eligible wallet methods.
+      location.replace(stripe.href);
+    };
+    document.addEventListener("visibilitychange",activate);
+    document.addEventListener("prerenderingchange",activate);
+    window.addEventListener("pageshow",activate);
+    activate();
+  </script>
+</body>
+</html>
+<style>
+  :global(body){margin:0;min-height:100svh;display:grid;place-items:center;background:#050505;color:#f2f4f2;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
+  main{box-sizing:border-box;width:min(440px,100%);padding:24px;display:grid;gap:14px;text-align:center;}
+  .brand{font-weight:780;font-size:21px;} .brand span{color:#1db954;}
+  h1{font-size:clamp(25px,7vw,34px);line-height:1.07;letter-spacing:-.04em;margin:8px 0 0;}
+  p{margin:0;color:#d0d0d0;} [data-phone-price]{font-size:28px;font-weight:750;color:#f2f4f2;}
+  [data-phone-price]:empty{display:none;}
+  a{border-radius:999px;text-decoration:none;padding:13px;font-weight:650;}
+  .primary{background:#1db954;color:#03190d;}.secondary{border:1px solid #ffffff44;color:#f2f4f2;}.back{color:#bcbcbc;font-size:14px;}
+  a:focus-visible{outline:2px solid #f2f4f2;outline-offset:3px;}
+</style>

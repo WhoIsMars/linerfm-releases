@@ -2,11 +2,11 @@
 import type { Locale } from "../i18n";
 interface Props { locale: Locale }
 const {locale} = Astro.props;
-// The owner-supplied record artwork and its center crop both decode to the
-// existing public pricing URL. Preserve the full artwork in the larger overlay.
-// No checkout/session ID, offer marker, analytics or personal data in this static URL.
-// The phone loads the current price and available checkout options itself.
-const url = "https://linerfm.xyz/#pricing";
+// Stable first-party payment URL; only visible phone navigation redirects to
+// hosted checkout. No session/device IDs, offer markers or personal data.
+// The original owner artwork remains intact; its new machine-encoded center
+// is used in the full-size and desktop thumbnail assets.
+const url = "https://linerfm.xyz/pay/";
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const interaction = {
   en:{expand:"Enlarge payment QR",close:"Close QR code"},
@@ -16,22 +16,22 @@ const interaction = {
   de:{expand:"QR-Code vergrößern",close:"QR-Code schließen"}
 }[locale];
 const copy = {
-  en:{title:"Continue checkout on your phone",description:"Scan to open pricing and choose a secure checkout. Apple Pay or Google Pay may be available on compatible devices.",alt:"QR code to open LinerFM pricing on your phone"},
-  it:{title:"Continua l’acquisto sul telefono",description:"Inquadra il codice per aprire i prezzi e scegliere un pagamento sicuro. Apple Pay o Google Pay possono essere disponibili sui dispositivi compatibili.",alt:"Codice QR per aprire i prezzi di LinerFM sul telefono"},
-  es:{title:"Continúa la compra en tu teléfono",description:"Escanea el código para abrir los precios y elegir un pago seguro. Apple Pay o Google Pay pueden estar disponibles en dispositivos compatibles.",alt:"Código QR para abrir los precios de LinerFM en tu teléfono"},
-  fr:{title:"Poursuivez l’achat sur votre téléphone",description:"Scannez le code pour consulter les tarifs et choisir un paiement sécurisé. Apple Pay ou Google Pay peuvent être disponibles sur les appareils compatibles.",alt:"Code QR pour ouvrir les tarifs LinerFM sur votre téléphone"},
-  de:{title:"Kauf auf dem Smartphone fortsetzen",description:"Scanne den Code, um die Preise zu öffnen und sicher zu bezahlen. Apple Pay oder Google Pay können auf kompatiblen Geräten verfügbar sein.",alt:"QR-Code zum Öffnen der LinerFM-Preise auf deinem Smartphone"}
+  en:{title:"Continue checkout on your phone",description:"Scan to open secure checkout directly. Apple Pay or Google Pay may be available on compatible devices.",alt:"QR code to open secure LinerFM checkout on your phone"},
+  it:{title:"Continua l’acquisto sul telefono",description:"Inquadra il codice per aprire subito il checkout sicuro. Apple Pay o Google Pay possono essere disponibili sui dispositivi compatibili.",alt:"Codice QR per aprire il checkout sicuro di LinerFM sul telefono"},
+  es:{title:"Continúa la compra en tu teléfono",description:"Escanea el código para abrir directamente el pago seguro. Apple Pay o Google Pay pueden estar disponibles en dispositivos compatibles.",alt:"Código QR para abrir el pago seguro de LinerFM en tu teléfono"},
+  fr:{title:"Poursuivez l’achat sur votre téléphone",description:"Scannez le code pour ouvrir directement le paiement sécurisé. Apple Pay ou Google Pay peuvent être disponibles sur les appareils compatibles.",alt:"Code QR pour ouvrir le paiement sécurisé LinerFM sur votre téléphone"},
+  de:{title:"Kauf auf dem Smartphone fortsetzen",description:"Scanne den Code, um direkt sicher zu bezahlen. Apple Pay oder Google Pay können auf kompatiblen Geräten verfügbar sein.",alt:"QR-Code zum Öffnen des sicheren LinerFM-Bezahlvorgangs auf deinem Smartphone"}
 }[locale];
 ---
 <div class="desktop-only phone-checkout" data-phone-checkout>
   <div class="phone-checkout-inner" role="group" aria-labelledby="phone-checkout-title">
     <button type="button" class="phone-qr-trigger" data-qr-expand aria-label={interaction.expand} aria-expanded="false" aria-controls="phone-qr-expanded" disabled>
-      <img src={base+"checkout-phone-record-thumb.png"} width="224" height="224" alt={copy.alt} loading="lazy" decoding="async" />
+      <img src={base+"checkout-phone-pay-thumb.png"} width="224" height="224" alt={copy.alt} loading="lazy" decoding="async" />
     </button>
     <div>
       <p class="phone-checkout-title" id="phone-checkout-title">{copy.title}</p>
       <p class="phone-checkout-copy">{copy.description}</p>
-      <a href={url} class="phone-checkout-url">linerfm.xyz/#pricing</a>
+      <a href={url} class="phone-checkout-url">linerfm.xyz/pay/</a>
     </div>
   </div>
 </div>
@@ -39,9 +39,9 @@ const copy = {
   <div class="phone-qr-panel" data-qr-panel>
     <button type="button" class="phone-qr-close" data-qr-close aria-label={interaction.close}>×</button>
     <h2 id="phone-qr-heading">{copy.title}</h2>
-    <img src={base+"checkout-phone-record-original.jpeg"} width="1024" height="1024" alt={copy.alt} decoding="async" loading="lazy" />
+    <img src={base+"checkout-phone-pay-record.png"} width="1024" height="1024" alt={copy.alt} decoding="async" loading="lazy" />
     <p>{copy.description}</p>
-    <span class="phone-qr-caption">linerfm.xyz/#pricing</span>
+    <span class="phone-qr-caption">linerfm.xyz/pay/</span>
   </div>
 </div>
 <script>
