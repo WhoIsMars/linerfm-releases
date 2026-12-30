@@ -152,6 +152,10 @@ const faqLd = JSON.stringify({
     .windows-actions :global(.windows-checkout) { margin-inline:0; }
     .windows-below { grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); }
   }
+  @media(min-width:1024px) {
+    .windows-hero-grid { grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr); gap:clamp(1.7rem,3vw,3rem); }
+    .windows-hero-proof { width:100%; align-self:center; }
+  }
   @media(max-width:767px) {
     .windows-hero { padding-block:1rem 1.8rem; }
     .windows-hero-proof { width:100%; }
