@@ -19,12 +19,12 @@ for(const locale of ["en","it","es","fr","de"])test("static desktop checkout pho
   await expect(card.locator("[data-direct-checkout]").first()).toBeVisible();
   expect(await handoff.isVisible()).toBe(!mobile);
   await expect(handoff.locator("a")).toHaveAttribute("href",URL);
-  await expect(handoff.locator("img")).toHaveAttribute("src","/checkout-phone-qr.png");
+  await expect(handoff.locator("img")).toHaveAttribute("src","/checkout-phone-record-thumb.png");
   await expect(handoff.locator("img")).toHaveAttribute("alt",/.+/);
   if(!mobile){
    await handoff.scrollIntoViewIfNeeded();
    await expect(handoff.locator("img")).toBeVisible();
-   await expect.poll(()=>handoff.locator("img").evaluate(e=>(e as HTMLImageElement).complete&&(e as HTMLImageElement).naturalWidth)).toBe(296);
+   await expect.poll(()=>handoff.locator("img").evaluate(e=>(e as HTMLImageElement).complete&&(e as HTMLImageElement).naturalWidth)).toBe(224);
    expect(await handoff.evaluate(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth;})).toBe(true);
    expect(await buy.evaluate(e=>e.getBoundingClientRect().bottom)).toBeLessThan(await handoff.evaluate(e=>e.getBoundingClientRect().top));
    if(locale==="en"&&width===1440){
