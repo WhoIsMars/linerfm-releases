@@ -32,7 +32,7 @@ const windows = localizedPath(base, locale, "windows/");
     <div class="text-center lg:text-left" data-hero-copy>
       <h1 id="hero-title" class="t-display mx-auto lg:mx-0 max-w-[12ch]" data-words data-words-now>{copy.hero.title} <span class="text-halo">{copy.hero.halo}</span></h1>
       <p class="t-lead mt-7 mx-auto lg:mx-0 max-w-[40ch]" data-reveal style="--i:3">{copy.hero.lead}</p>
-      <div class="mt-9 flex flex-col items-center lg:items-start gap-3" data-reveal style="--i:4">
+      <div class="hero-actions mt-6 flex flex-col items-center lg:items-start gap-2" data-reveal style="--i:4">
         <div class="hero-cta flex flex-wrap justify-center lg:justify-start items-stretch gap-3">
           {/* Buy first, without hiding the direct installer or the 3-minute demo. */}
           <BuyCTA locale={locale} />
@@ -46,19 +46,6 @@ const windows = localizedPath(base, locale, "windows/");
         <p class="text-xs leading-snug text-fg-2" data-checkout-trust>{copy.hero.checkoutTrust}</p>
         <p class="text-sm text-fg-2">{copy.hero.offer}</p>
       </div>
-      <LicenseValue locale={locale} />
-      <a href={windows} class="windows-proof mt-4" data-windows-proof>
-        <picture>
-        <source type="image/webp" srcset={base + "video/clip-windows-thumb.webp"} />
-        <img src={base + "video/clip-windows.jpg"} alt={copy.hero.windowsProofAlt} width="1280" height="684" loading="lazy" decoding="async" />
-        </picture>
-        <span><strong>{copy.hero.windowsProofTitle}</strong><small>{copy.hero.windowsProofText}</small><span class="windows-proof-link">{copy.hero.windowsGuide} <span aria-hidden="true">↗</span></span></span>
-      </a>
-      <p class="mt-4 text-xs text-fg-3" data-reveal style="--i:5">{copy.hero.platforms}</p>
-      {/* I profili: chi arriva da un reel cerca la community e il resto dei video (23/10). */}
-      <p class="mt-2 text-xs text-fg-3 flex flex-wrap justify-center lg:justify-start gap-x-4 gap-y-1" data-reveal style="--i:5">
-        {SOCIAL_LINKS.map((s) => <a href={s.href} data-discord={s.name === "Discord" ? "hero" : undefined} class="underline underline-offset-4 hover:text-fg" rel="me">{s.name}</a>)}
-      </p>
     </div>
 
     <figure class="hero-preview take m-0">
@@ -72,6 +59,23 @@ const windows = localizedPath(base, locale, "windows/");
       </LitFrame>
       <figcaption class="take-caption">{copy.hero.caption}</figcaption>
     </figure>
+    <div class="hero-details">
+      <LicenseValue locale={locale} />
+      <div class="hero-proof-group">
+      <a href={windows} class="windows-proof mt-4" data-windows-proof>
+        <picture>
+        <source type="image/webp" srcset={base + "video/clip-windows-thumb.webp"} />
+        <img src={base + "video/clip-windows.jpg"} alt={copy.hero.windowsProofAlt} width="1280" height="684" loading="lazy" decoding="async" />
+        </picture>
+        <span><strong>{copy.hero.windowsProofTitle}</strong><small>{copy.hero.windowsProofText}</small><span class="windows-proof-link">{copy.hero.windowsGuide} <span aria-hidden="true">↗</span></span></span>
+      </a>
+      <p class="mt-4 text-xs text-fg-3" data-reveal style="--i:5">{copy.hero.platforms}</p>
+      {/* I profili: chi arriva da un reel cerca la community e il resto dei video (23/10). */}
+      <p class="mt-2 text-xs text-fg-3 flex flex-wrap justify-center lg:justify-start gap-x-4 gap-y-1" data-reveal style="--i:5">
+        {SOCIAL_LINKS.map((s) => <a href={s.href} data-discord={s.name === "Discord" ? "hero" : undefined} class="underline underline-offset-4 hover:text-fg" rel="me">{s.name}</a>)}
+      </p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -85,11 +89,26 @@ const windows = localizedPath(base, locale, "windows/");
   @media(min-width:1024px) { .windows-proof { margin-left:0; } }
   @media(max-width:359px) { .windows-proof { grid-template-columns:minmax(0, 6.3rem) minmax(0,1fr); gap:.6rem; padding:.65rem; } }
 
+  .hero { padding-block:clamp(1.2rem,4vh,2.4rem) 3rem; min-height:0; align-content:start; }
+  .hero-grid { column-gap:clamp(2rem,4vw,4rem); row-gap:1.75rem; align-items:start; }
+  .hero-details { grid-column:1/-1; display:grid; gap:1rem; text-align:center; }
+  .hero-details :global(.license-value) { margin-top:0; width:100%; max-width:none; }
+  .hero-proof-group { align-self:start; }
+  .hero-proof-group .windows-proof { margin-top:0; }
+  @media(min-width:1024px) {
+    .hero-details { grid-template-columns:1.4fr 1fr; text-align:left; gap:1.5rem; }
+    .hero-preview { width:min(100%,33rem,calc((100svh - var(--offer-stack-height, 0px) - 115px)*.69)); margin-inline:auto; }
+    [data-hero-copy] .t-display { font-size:clamp(2.6rem,min(5.5vw,9.3vh),5.35rem); }
+    [data-hero-copy] .t-lead { margin-top:1.1rem; line-height:1.42; }
+    .hero-actions { margin-top:1.2rem; }
+    .hero-cta { gap:.5rem; }
+  }
   .hero-mail { min-height:64px; flex-direction:column; gap:4px; line-height:1.15; font-size:.92rem; }
   .hero-mail small { color:var(--color-fg-2); font-size:.73rem; font-weight:500; }
   @media(max-width:767px) {
-    .hero { padding-block:2rem 4rem; }
-    .hero-grid { gap:1.15rem; }
+    .hero { padding-block:1.1rem 2.5rem; }
+    .hero-grid { gap:.9rem; }
+    .hero-details { row-gap:.8rem; }
     .hero-preview { grid-row:1; width:min(100%, 85vw, 23rem); }
     .hero-preview .take-caption { font-size:.65rem; margin-top:.4rem; }
     [data-hero-copy] h1 { font-size:clamp(2rem,7.8vw,2.8rem); line-height:1.06; max-width:15ch; }

@@ -124,18 +124,19 @@ const families = Object.entries(labels).filter(([id]) => id !== "edge-light" && 
 </script>
 
 <style>
-  main :global(.hero) { padding-block:clamp(3rem,5vw,5rem) 4rem; }
+  main :global(.hero) { padding-block:clamp(1.15rem,3vh,1.8rem) 2.5rem; }
   @media(min-width:1024px) {
-    main :global(.hero h1) { font-size:clamp(3.35rem,4.9vw,4.8rem); max-width:13ch; }
+    main :global(.hero h1) { font-size:clamp(3rem,4.5vw,4.15rem); max-width:none; }
+    main :global(.hero h1 .text-halo) { display:block; }
     main :global(.hero [data-hero-copy] > .mt-9) { margin-top:1.55rem; }
   }
   /* Su computer i pezzi di DownloadButton entrano nella stessa riga di Buy: i due pulsanti stanno
      accanto e "Also for" va a capo sotto, invece di allargare la colonna del Download. */
   @media (min-width:768px) {
     :global(:root:not(.ua-mobile) .hero-dl), :global(:root:not(.ua-mobile) .hero-dl > astro-island), :global(:root:not(.ua-mobile) .hero-dl > astro-island > div) { display:contents; }
-    :global(.hero-cta > a), :global(.hero-dl > astro-island > a), :global(.hero-dl > astro-island > div > a) { min-height:70px; min-width:13.5rem; justify-content:center; }
+    :global(.hero-cta > a), :global(.hero-dl > astro-island > a), :global(.hero-dl > astro-island > div > a) { min-height:58px; min-width:0; justify-content:center; }
     :global(.hero-cta > .purchase-cta) { order:0; }
-    :global(.hero-dl > astro-island > a), :global(.hero-dl > astro-island > div > a) { order:1; }
+    :global(.hero-dl > astro-island > a), :global(.hero-dl > astro-island > div > a) { order:1; flex:1 1 11rem; padding:.7rem 1rem; text-wrap:balance; font-size:.85rem; }
     :global(.hero-dl > astro-island > div > :not(a)) { order:2; flex-basis:100%; }
   }
   main :global(#search), main :global(#edge-light) { padding-block:clamp(2rem,4vw,4rem); }
@@ -166,7 +167,7 @@ const families = Object.entries(labels).filter(([id]) => id !== "edge-light" && 
   main :global(.section), main :global(#colors) { padding-block:clamp(3rem,6vw,5.5rem); }
   @media(max-width:640px) {
     .picker { gap:.35rem; }
-    main :global(.hero) { padding-top:clamp(2rem,7vw,3rem); }
+    main :global(.hero) { padding-top:1rem; }
     main :global(.hero .t-lead) { margin-top:1rem; }
     main :global(.hero [data-hero-copy] > .mt-9) { margin-top:1.3rem; gap:.55rem; }
     main :global(.hero .purchase-cta) { min-height:56px; padding-inline:1.1rem; }

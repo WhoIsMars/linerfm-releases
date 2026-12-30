@@ -22,13 +22,56 @@ const perks = [perkTrial, perkUpdates, perkLicense, perkHistory];
 
 ---
 <section id="pricing" class="section" aria-labelledby="pricing-title">
-  <div class="max-w-[1240px] w-full mx-auto px-5 sm:px-6 grid lg:grid-cols-2 gap-14 lg:gap-20 items-center">
-    <div class="text-center lg:text-left">
+  <div class="pricing-grid max-w-[1240px] w-full mx-auto px-5 sm:px-6 grid gap-6">
+    <div class="pricing-intro text-center lg:text-left">
       <p class="eyebrow" data-reveal>{copy.pricing.label}</p>
       <h2 id="pricing-title" class="t-section mt-5 mx-auto lg:mx-0 max-w-[11ch]" data-words>{copy.pricing.title} <span class="text-halo">{copy.pricing.halo}</span></h2>
+    </div>
+    {/* Il bordo che gira e l'alone dietro (price-card di iBaila): i colori delle copertine della
+        pagina, perche' ogni canzone porta il suo. Il verde resta sul pulsante. */}
+    <div class="price-card w-full max-w-md mx-auto" data-reveal="media" data-edge-light>
+      <span class="price-card__glow" aria-hidden="true"></span>
+      <span class="price-card__spin" aria-hidden="true"></span>
+      <div class="price-card__inner">
+      <div class="pricing-card-header">
+      <div class="flex items-center gap-3">
+        <img src={`${base}icon-512.png`} alt="" width="44" height="44" class="w-11 h-11" loading="lazy" />
+        <div>
+          <p class="font-semibold">LinerFM</p>
+          <p class="text-xs text-fg-3">{copy.pricing.platforms}</p>
+        </div>
+      </div>
+      <div class="pricing-amount flex flex-wrap items-baseline gap-2">
+        <span class="text-[clamp(2.5rem,8vw,3.8rem)] font-extrabold tracking-[-0.05em] tabular-nums">{copy.pricing.price}</span>
+        <span class="text-fg-3 leading-tight">{copy.pricing.once} <br class="hidden sm:block" />{copy.pricing.subscription}</span>
+      </div>
+      </div>
+      {/* Mirror the time-limited discount next to the pricing CTA. Price and deadline are kept in sync with the global offer by mountWeekOffer. */}
+      <p data-week-offer-detail hidden class="mt-2 text-sm text-fg-2 leading-snug">
+        <span class="sr-only">{copy.pricing.offerRegular}</span> <s>{copy.pricing.price}</s>
+        <span class="ml-1.5 text-[#99f5ba]" data-week-offer-deadline></span>
+      </p>
+      <a href={STRIPE_CHECKOUT_URL} aria-label={`${copy.pricing.buy}. ${copy.pricing.quickPrimary}`} class="lemonsqueezy-button btn-primary pricing-buy mt-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center font-semibold px-6 py-3.5 rounded-full"><span>{copy.pricing.buy}</span><s data-offer-regular={copy.pricing.price} class="offer-old text-xs" aria-hidden="true" hidden></s></a>
+      <CheckoutShortcuts locale={locale} class="mt-2 mx-auto" />
+      <p class="mt-3 text-center text-xs font-medium leading-relaxed text-fg-2" data-checkout-trust-detail>{copy.pricing.checkout}</p>
+      <PhoneCheckout locale={locale} />
+      </div>
+    </div>
+    <div class="pricing-reassurance text-center lg:text-left">
       <p class="t-lead mt-6 mx-auto lg:mx-0 max-w-[38ch]" data-reveal style="--i:1">
         {leadStart}<a href={`${base}privacy/#song-details`} hreflang="en" class="underline underline-offset-4 hover:text-fg">{copy.pricing.clips}{locale !== "en" && ` (${copy.nav.english})`}</a>{leadEnd}
       </p>
+      <ul class="pricing-perks mt-4 space-y-2 text-left max-w-[44ch] mx-auto lg:mx-0">
+        {perks.map((p) => (
+          <li class="flex items-start gap-3 text-sm text-fg-2">
+            <svg viewBox="0 0 16 16" width="16" height="16" class="mt-0.5 flex-none text-fg-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>
+            <span>{p}</span>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-3 text-left text-sm leading-relaxed text-fg-2" data-license-delivery>{copy.pricing.gift}</p>
+      <p class="mt-1 text-left text-xs text-fg-2">{copy.pricing.paid}</p>
+      <p class="mt-1 text-left text-xs text-fg-2">{refundsStart}<a href={`${base}eula/`} hreflang="en" class="underline underline-offset-4 hover:text-fg">{copy.pricing.terms}{locale !== "en" && ` (${copy.nav.english})`}</a>{refundsEnd}</p>
       <p class="mt-6 text-sm text-fg-3 max-w-[40ch] mx-auto lg:mx-0" data-reveal style="--i:2">
         {makerStart}<a href={DISCORD_URL} data-discord="pricing" class="underline underline-offset-4 hover:text-fg">Discord</a>{makerEnd}
       </p>
@@ -64,49 +107,30 @@ const perks = [perkTrial, perkUpdates, perkLicense, perkHistory];
       </div>
     </div>
 
-    {/* Il bordo che gira e l'alone dietro (price-card di iBaila): i colori delle copertine della
-        pagina, perche' ogni canzone porta il suo. Il verde resta sul pulsante. */}
-    <div class="price-card w-full max-w-md mx-auto" data-reveal="media" data-edge-light>
-      <span class="price-card__glow" aria-hidden="true"></span>
-      <span class="price-card__spin" aria-hidden="true"></span>
-      <div class="price-card__inner p-8 md:p-10">
-      <div class="flex items-center gap-3">
-        <img src={`${base}icon-512.png`} alt="" width="44" height="44" class="w-11 h-11" loading="lazy" />
-        <div>
-          <p class="font-semibold">LinerFM</p>
-          <p class="text-xs text-fg-3">{copy.pricing.platforms}</p>
-        </div>
-      </div>
-      <div class="mt-7 flex flex-wrap items-baseline gap-2">
-        <span class="text-[clamp(2.5rem,11vw,4.5rem)] font-extrabold tracking-[-0.05em] tabular-nums">{copy.pricing.price}</span>
-        <span class="text-fg-3 leading-tight">{copy.pricing.once} <br class="hidden sm:block" />{copy.pricing.subscription}</span>
-      </div>
-      {/* Mirror the time-limited discount next to the pricing CTA. Price and deadline are kept in sync with the global offer by mountWeekOffer. */}
-      <p data-week-offer-detail hidden class="mt-2 text-sm text-fg-2 leading-snug">
-        <span class="sr-only">{copy.pricing.offerRegular}</span> <s>{copy.pricing.price}</s>
-        <span class="ml-1.5 text-[#99f5ba]" data-week-offer-deadline></span>
-      </p>
-      <ul class="mt-7 space-y-3">
-        {perks.map((p) => (
-          <li class="flex items-start gap-3 text-sm text-fg-2">
-            <svg viewBox="0 0 16 16" width="16" height="16" class="mt-0.5 flex-none text-fg-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>
-            <span>{p}</span>
-          </li>
-        ))}
-      </ul>
-      <a href={STRIPE_CHECKOUT_URL} aria-label={`${copy.pricing.buy}. ${copy.pricing.quickPrimary}`} class="lemonsqueezy-button btn-primary mt-8 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center font-semibold px-6 py-3.5 rounded-full"><span>{copy.pricing.buy}</span><s data-offer-regular={copy.pricing.price} class="offer-old text-xs" aria-hidden="true" hidden></s></a>
-      <CheckoutShortcuts locale={locale} class="mt-2 mx-auto" />
-      <p class="mt-3 text-center text-xs font-medium leading-relaxed text-fg-2" data-checkout-trust-detail>{copy.pricing.checkout}</p>
-      <PhoneCheckout locale={locale} />
-      <p class="mt-3 text-center text-sm leading-relaxed text-fg-2" data-license-delivery>{copy.pricing.gift}</p>
-      <p class="mt-1 text-center text-xs text-fg-2">{copy.pricing.paid}</p>
-      <p class="mt-1 text-center text-xs text-fg-2">{refundsStart}<a href={`${base}eula/`} hreflang="en" class="underline underline-offset-4 hover:text-fg">{copy.pricing.terms}{locale !== "en" && ` (${copy.nav.english})`}</a>{refundsEnd}</p>
-      </div>
-    </div>
   </div>
 </section>
 
 <style>
+  #pricing { padding-block:2rem 3.5rem; scroll-margin-top:54px; }
+  .pricing-grid { grid-template-areas:"intro" "card" "reassurance"; align-items:start; }
+  .pricing-intro { grid-area:intro; }
+  .pricing-intro h2 { margin-top:.7rem; font-size:clamp(2.2rem,7vw,3.8rem); }
+  .pricing-reassurance .t-lead { margin-top:1rem; font-size:clamp(.95rem,1.3vw,1.1rem); line-height:1.4; }
+  .pricing-reassurance { grid-area:reassurance; }
+  .price-card { grid-area:card; max-width:32rem; }
+  .price-card__inner { padding:clamp(1rem,2vw,1.3rem); }
+  .pricing-card-header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.3rem .6rem; }
+  .pricing-card-header .pricing-amount { margin-top:.3rem; }
+  .pricing-card-header .pricing-amount > span:first-child { font-size:clamp(2.5rem,5.5vw,3.4rem); }
+  .pricing-reassurance [data-license-delivery],.pricing-reassurance [data-license-delivery] ~ p { max-width:44ch; margin-inline:auto; }
+  @media(min-width:1024px) { .pricing-reassurance [data-license-delivery],.pricing-reassurance [data-license-delivery] ~ p { margin-inline:0; } }
+  .pricing-amount { margin-top:.65rem; line-height:1; }
+  .pricing-buy { min-height:46px; padding-block:.65rem; }
+  @media(min-width:1024px) {
+    .pricing-grid { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); grid-template-areas:"intro card" "reassurance card"; column-gap:clamp(2rem,5vw,4rem); row-gap:1.1rem; }
+    .pricing-intro h2 { font-size:clamp(2.5rem,min(5vw,8vh),4.4rem); }
+    .pricing-perks { margin-top:.85rem; }
+  }
   .community-proof { text-align:left; max-width:32rem; padding:.9rem 1rem; border:1px solid var(--color-hairline); border-radius:1rem; background:rgba(255,255,255,.025); }
   .community-proof h3 { font-size:.8rem; color:var(--color-fg-2); font-weight:600; }
   .community-quotes { display:grid; gap:.65rem; margin:.75rem 0; }
