@@ -19,7 +19,8 @@ for(const locale of ["en","it","es","fr","de"] as const) test(`${locale}: compac
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
   const b=(await buy.boundingBox())!;expect(b.y+b.height).toBeLessThan(height+20);
   if(width>=768){
-   const r=(await card.boundingBox())!;expect(r.y+r.height).toBeLessThanOrEqual(height+20);
+   const r=(await card.boundingBox())!;expect(r.y+r.height).toBeLessThanOrEqual(height);
+   await expect(handoff.locator("img")).toBeInViewport({ratio:1});
    await expect(handoff.locator("a")).toHaveAttribute("href","https://linerfm.xyz/#pricing");
    if(locale==="en")await page.screenshot({path:`/tmp/liner-compact-layout-only-${width}x${height}.png`,animations:"disabled"});
   }

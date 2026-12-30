@@ -1,14 +1,14 @@
 import {test, expect} from "@playwright/test";
 const PHONE="Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1";
 test.beforeEach(async({page})=>{
-  await page.addInitScript(()=>localStorage.setItem("linerfm.tt-consent","denied"));
+  await page.addInitScript(()=>{localStorage.setItem("linerfm.tt-consent","denied");localStorage.setItem("linerfm.heycatch-consent-v1","denied");});
   await page.route("https://**/*",route=>route.abort());
 });
 for(const width of [320,390,414]) {
   test("mobile video first and readable toolbar at "+width,async({browser})=>{
     const ctx=await browser.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true,userAgent:PHONE});
     const page=await ctx.newPage();
-    await page.addInitScript(()=>localStorage.setItem("linerfm.tt-consent","denied"));
+    await page.addInitScript(()=>{localStorage.setItem("linerfm.tt-consent","denied");localStorage.setItem("linerfm.heycatch-consent-v1","denied");});
     await page.emulateMedia({reducedMotion:"reduce"});
     await page.route("https://**/*",route=>route.abort());
     for(const loc of ["","it/","de/","es/","fr/"]) {
@@ -64,6 +64,7 @@ test("desktop opacity, keyboard and scroll return",async({page})=>{
   await page.keyboard.press("Escape");
   await expect(summary).toBeFocused();
   await expect(page.locator(".language-menu")).not.toBeVisible();
+  await expect(page.locator("#tt-consent")).not.toBeVisible();
   const back=page.locator("[data-back-to-top]");
   await expect(back).not.toBeVisible();
   await page.evaluate(()=>window.scrollTo(0,1200));
