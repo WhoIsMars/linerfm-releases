@@ -30,7 +30,10 @@ for (const locale of locales) {
       const card = page.locator("#pricing .price-card");
       await expect(card.locator("[data-checkout-trust-detail]")).toHaveText(copy.pricing.checkout);
       await expect(card.locator("[data-checkout-trust-detail]")).toContainText(/Stripe.*Lemon Squeezy.*PayPal/);
-      await expect(card.locator("[data-license-delivery]")).toHaveText(copy.pricing.gift);
+      // Delivery disclosure has been below the primary purchase card since #85.
+      const delivery = page.locator("#pricing [data-license-delivery]");
+      await expect(delivery).toBeVisible();
+      await expect(delivery).toHaveText(copy.pricing.gift);
       await expect(hero.locator("a.purchase-cta")).toContainText(/9[.,]99/);
       await expect(card.locator("[data-week-offer-detail]")).toBeVisible();
       await expect(card.locator("[data-week-offer-detail] s")).toHaveText(/13[.,]49/);
