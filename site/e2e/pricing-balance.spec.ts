@@ -31,7 +31,10 @@ for(const locale of ["en","it","es","fr","de"] as const)test(`${locale} balanced
    await expect(panels.nth(0)).toBeInViewport({ratio:.8});await expect(panels.nth(1)).toBeInViewport({ratio:.8});
    if(locale==="en"||locale==="it")await page.screenshot({path:`/tmp/liner-pricing-balance-${locale}-${width}x${height}-details.png`,animations:"disabled"});
   }else{
-   await expect(handoff).toBeHidden();expect((await benefits.boundingBox())!.y).toBeGreaterThan(c.y+c.height);expect(d.y).toBeGreaterThan((await benefits.boundingBox())!.y);
+   await expect(handoff).toBeHidden();
+   const title=page.locator("#pricing-title");
+   expect(await title.evaluate(e=>{const spans=[...e.querySelectorAll(".pricing-title-line")];return spans.length===2&&spans.every(s=>{const range=document.createRange();range.selectNodeContents(s);const boxes=range.getClientRects();return boxes.length===1&&boxes[0].left>=0&&boxes[0].right<=innerWidth})&&Math.abs(spans[0].getBoundingClientRect().bottom-spans[1].getBoundingClientRect().top)<2})).toBe(true);
+   expect((await benefits.boundingBox())!.y).toBeGreaterThan(c.y+c.height);expect(d.y).toBeGreaterThan((await benefits.boundingBox())!.y);
    if(locale==="en"||locale==="it")await page.screenshot({path:`/tmp/liner-pricing-balance-${locale}-${width}x${height}-card.png`,animations:"disabled"});
   }
  }
