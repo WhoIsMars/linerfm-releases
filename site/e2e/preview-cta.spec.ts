@@ -1,10 +1,10 @@
 import { test, expect } from "@playwright/test";
 const values={
- en:{action:"Try the 3-minute demo",mail:"Email demo link · To Mac or PC",paid:"Full app requires a paid one-time license."},
- it:{action:"Prova la demo di 3 minuti",mail:"Invia link demo · Al Mac o PC",paid:"L’app completa richiede una licenza a pagamento una tantum."},
- es:{action:"Prueba la demo de 3 minutos",mail:"Enviar enlace de demo · A Mac o PC",paid:"La aplicación completa requiere una licencia de pago único."},
- fr:{action:"Essayer la démo de 3 min",mail:"Envoyer le lien de démo · Vers Mac ou PC",paid:"L’application complète nécessite une licence payante, à paiement unique."},
- de:{action:"3-Minuten-Demo testen",mail:"Demo-Link per E-Mail · Für Mac oder PC",paid:"Die Vollversion erfordert eine kostenpflichtige Einmallizenz."},
+ en:{action:"Download LinerFM",mail:"Email download link · To Mac or PC",paid:"3-minute preview · Paid lifetime license required for the full app."},
+ it:{action:"Scarica LinerFM",mail:"Invia link di download · Al Mac o PC",paid:"Demo di 3 minuti · Per l’app completa serve una licenza a vita a pagamento."},
+ es:{action:"Descargar LinerFM",mail:"Enviar enlace de descarga · A Mac o PC",paid:"Demo de 3 minutos · La aplicación completa requiere una licencia de por vida de pago."},
+ fr:{action:"Télécharger LinerFM",mail:"Envoyer le lien de téléchargement · Vers Mac ou PC",paid:"Démo de 3 minutes · La version complète nécessite une licence à vie payante."},
+ de:{action:"LinerFM herunterladen",mail:"Download-Link per E-Mail · Für Mac oder PC",paid:"3-Minuten-Demo · Für die Vollversion ist eine kostenpflichtige Dauerlizenz erforderlich."},
 } as const;
 const locales=Object.keys(values) as (keyof typeof values)[];
 const STORE="https://apps.microsoft.com/detail/9NZ88VX8KH51";
