@@ -3,12 +3,13 @@
 // vengono dalle card live-desktop, desktop-cover, lyrics-bubble, one-word-lyrics, lyric-effects-1-7,
 // vinyl-covers, desktop-presets e saved-setups di features.json (linerfm/docs/product-surface.json).
 import LandingPage from "../components/LandingPage.astro";
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 ---
 <LandingPage
   directDownload
   relatedGuide={{ label: "How to choose a music visualizer for Mac", path: "music-visualizer-mac/" }}
   title="Spotify live wallpaper for Mac and PC | LinerFM"
-  description="Turn your desktop into the current song with artwork, available Spotify Canvas or video and synced lyrics. Mac and Windows, €13.49 once."
+  description="Turn your desktop into the current song with artwork, available Spotify Canvas or video and synced lyrics. Mac and Windows. Try the three-minute demo with your own song; pay once."
   eyebrow="Music live wallpaper"
   h1="A Spotify live wallpaper that changes with every song"
   lead="LinerFM is a music-reactive live wallpaper app. Available artwork, Spotify Canvas or video fills the desktop beneath your icons, with synced lyrics when available."
@@ -27,6 +28,23 @@ import LandingPage from "../components/LandingPage.astro";
     { q: "Does it work with any artist?", a: "Yes. The wallpaper comes from the song that is playing, so every artist gets their own: the Canvas or the video when there is one, the cover otherwise." },
     { q: "Which music apps does it follow?", a: "Spotify, Apple Music, YouTube Music, SoundCloud and Amazon Music on the Mac. On Windows: Spotify, and YouTube, YouTube Music and SoundCloud playing in your browser." },
     { q: "Mac or Windows?", a: "Both: macOS 11 or later, and Windows 10 and 11." },
-    { q: "How much is it?", a: "€13.49 once, no subscription, with every feature. Before you buy, you can play a 3-minute demo with your own song, once per computer." },
+    { q: "How much is it?", a: "One paid license, no subscription. See the current price above. Before you buy, you can play a 3-minute demo with your own song, once per computer." },
   ]}
-/>
+>
+  <section slot="guide-content" class="max-w-5xl mx-auto px-5 py-12" aria-labelledby="windows-setup">
+    <h2 id="windows-setup" class="text-2xl font-semibold tracking-[-0.02em]">How to make your Windows wallpaper follow music</h2>
+    <p class="mt-4 max-w-3xl text-fg-2 leading-relaxed">A music-reactive wallpaper follows your current song instead of rotating through a folder of photos. In LinerFM, album artwork and available synced lyrics can live on your desktop alongside your playback controls.</p>
+    <ol class="mt-6 grid md:grid-cols-3 gap-4 list-none">
+      <li class="panel p-5"><h3 class="font-semibold"><span aria-hidden="true" class="text-fg-3 text-xs mr-1">01</span> Start your music</h3><p class="mt-2 text-sm text-fg-2 leading-relaxed">On Windows 10 or 11, play a song in Spotify or supported browser playback of YouTube, YouTube Music or SoundCloud. See the <a href={base+"windows/"} class="underline underline-offset-4">Windows compatibility and installation guide</a>; Apple Music and Amazon Music support differs on Mac.</p></li>
+      <li class="panel p-5"><h3 class="font-semibold"><span aria-hidden="true" class="text-fg-3 text-xs mr-1">02</span> Turn on the desktop</h3><p class="mt-2 text-sm text-fg-2 leading-relaxed">In LinerFM Settings, open Appearance → Desktop and enable Desktop background. Choose Cover for still artwork or Video for a supported moving visual when available. Start with a simple look and add lyrics if you want them.</p></li>
+      <li class="panel p-5"><h3 class="font-semibold"><span aria-hidden="true" class="text-fg-3 text-xs mr-1">03</span> Change the track</h3><p class="mt-2 text-sm text-fg-2 leading-relaxed">Try songs from two different albums to see the artwork change. If multiple displays are detected, choose the Screen in Desktop settings, then use Show on this screen and the visual controls to adjust each display.</p></li>
+    </ol>
+    <div class="mt-8 border-t border-hairline pt-6 max-w-3xl">
+      <h3 class="font-semibold">Make it fit your desk</h3>
+      <p class="mt-3 text-sm text-fg-2 leading-relaxed">Keep the work screen quieter with a <a href={base+"now-playing-widget/"} class="underline underline-offset-4">compact player</a> and artwork without lyrics. Use a second display for larger lyrics or a different look. The real playback clip above shows the desktop reacting to music; see more features in the <a href="https://youtu.be/Ynu_Lmq8njI" class="underline underline-offset-4">LinerFM 2.3.4 walkthrough</a>.</p>
+      <h3 class="mt-6 font-semibold">If the wallpaper stays the same</h3>
+      <p class="mt-3 text-sm text-fg-2 leading-relaxed">Check that a supported source is actively playing, then try another album. Artwork, lyrics and visual media vary by track and source. If detection still fails, follow the <a href={base+"windows/"} class="underline underline-offset-4">official Windows guide</a> rather than disabling Windows security features.</p>
+      <p class="mt-6 text-sm text-fg-2 leading-relaxed">LinerFM is a music companion, not a streaming service. Try the three-minute demo with your own music once per computer, then pay once if the app suits your setup. See the current price above.</p>
+    </div>
+  </section>
+</LandingPage>
