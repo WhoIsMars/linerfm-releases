@@ -10,6 +10,17 @@ interface Props { id: string; class?: string; locale?: Locale }
 const { id, class: cls = "", locale = "en" } = Astro.props;
 const { lead } = messages(locale);
 const { ok, invalid, limit, failed } = lead;
+// A phone visitor can transfer the public installer page without providing
+// an address. Never include a tab identifier, campaign tag or checkout URL.
+const desktopUrl = "https://linerfm.xyz" + (locale === "en" ? "/" : "/" + locale + "/") + "#download";
+const transfer = {
+  en: {intro:"Prefer not to use email?",share:"Share desktop link",copy:"Copy link",copied:"Link copied. Open it on your computer.",failed:"Copy or share the link manually.",manual:"Open this link on your Mac or PC:",title:"LinerFM for Mac and Windows"},
+  it: {intro:"Preferisci non usare l’e-mail?",share:"Condividi link per computer",copy:"Copia link",copied:"Link copiato. Aprilo sul tuo computer.",failed:"Copia o condividi il link manualmente.",manual:"Apri questo link sul Mac o PC:",title:"LinerFM per Mac e Windows"},
+  es: {intro:"¿Prefieres no usar el correo?",share:"Compartir enlace para el ordenador",copy:"Copiar enlace",copied:"Enlace copiado. Ábrelo en tu ordenador.",failed:"Copia o comparte el enlace manualmente.",manual:"Abre este enlace en tu Mac o PC:",title:"LinerFM para Mac y Windows"},
+  fr: {intro:"Vous préférez ne pas utiliser l’e-mail ?",share:"Partager le lien ordinateur",copy:"Copier le lien",copied:"Lien copié. Ouvrez-le sur votre ordinateur.",failed:"Copiez ou partagez le lien manuellement.",manual:"Ouvrez ce lien sur votre Mac ou PC :",title:"LinerFM pour Mac et Windows"},
+  de: {intro:"Lieber ohne E-Mail?",share:"Computer-Link teilen",copy:"Link kopieren",copied:"Link kopiert. Öffne ihn auf deinem Computer.",failed:"Kopiere oder teile den Link manuell.",manual:"Öffne diesen Link auf deinem Mac oder PC:",title:"LinerFM für Mac und Windows"},
+}[locale];
+
 ---
 <div class:list={["phone-only", "lead-target", cls]} id={id+"-panel"} tabindex="-1" aria-labelledby={id+"-title"}>
   <h3 id={id+"-title"} class="lead-title">{lead.panelTitle}</h3>
@@ -38,15 +49,58 @@ const { ok, invalid, limit, failed } = lead;
     <p role="status" data-lead-done hidden class="panel px-4 py-3 text-sm text-fg"></p>
     <p class="mt-2 text-xs text-fg-3 text-center">{lead.privacy}</p>
   </form>
+  <div class="lead-transfer ph-no-capture" data-desktop-transfer data-url={desktopUrl} data-labels={JSON.stringify(transfer)}>
+    <p>{transfer.intro}</p>
+    <div class="lead-transfer-actions">
+      <button type="button" class="btn-ghost" data-transfer-share hidden>{transfer.share}</button>
+      <button type="button" class="btn-ghost" data-transfer-copy hidden>{transfer.copy}</button>
+    </div>
+    <p role="status" data-transfer-status hidden></p>
+    <p data-transfer-manual>{transfer.manual} <span class="lead-transfer-url" tabindex="0">{desktopUrl}</span></p>
+  </div>
 </div>
 <style>
   .lead-target { max-width:32rem; margin-inline:auto; scroll-margin-top:5rem; }
   .lead-title { font-weight:650; font-size:1.05rem; line-height:1.3; }
   .lead-hint { color:var(--color-fg-2); font-size:.83rem; line-height:1.5; margin:.4rem auto 1rem; max-width:36ch; }
   .lead-target:focus-visible { outline-offset:8px; }
+  .lead-transfer { margin: .85rem auto 0; max-width:24rem; color:var(--color-fg-2); font-size:.78rem; display:grid; gap:.4rem; }
+  .lead-transfer-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:.4rem; }
+  .lead-transfer-actions button { padding:.35rem .7rem; min-height:44px; border-radius:999px; font-size:.78rem; }
+  .lead-transfer-url { overflow-wrap:anywhere; user-select:all; text-decoration:underline; text-underline-offset:2px; color:var(--color-fg); }
+  [data-desktop-transfer] [hidden] { display:none !important; }
+
 </style>
 <script>
   import { isValidEmail, sendLead, type LeadFeedback } from "../lib/leads";
+
+  for (const section of document.querySelectorAll<HTMLElement>("[data-desktop-transfer]")) {
+    const share = section.querySelector<HTMLButtonElement>("[data-transfer-share]")!;
+    const copy = section.querySelector<HTMLButtonElement>("[data-transfer-copy]")!;
+    const status = section.querySelector<HTMLElement>("[data-transfer-status]")!;
+    const manual = section.querySelector<HTMLElement>("[data-transfer-manual]")!;
+    const labels = JSON.parse(section.dataset.labels!);
+    const url = section.dataset.url!;
+    const data = {title: labels.title, url};
+    let canShare = false;
+    try {
+      canShare = typeof navigator.share === "function" && (typeof navigator.canShare !== "function" || navigator.canShare(data));
+    } catch { /* Unsupported native share; keep other transfer paths. */ }
+    const canCopy = typeof navigator.clipboard?.writeText === "function";
+    share.hidden = !canShare;
+    copy.hidden = !canCopy;
+    manual.hidden = canShare || canCopy;
+    function announce(text: string) { status.textContent = text; status.hidden = false; }
+    function fallback() { manual.hidden = false; announce(labels.failed); }
+    share.addEventListener("click", async () => {
+      try { await navigator.share(data); }
+      catch (error) { if ((error as Error)?.name !== "AbortError") fallback(); }
+    });
+    copy.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(url); announce(labels.copied); }
+      catch { fallback(); }
+    });
+  }
 
   for(const link of document.querySelectorAll<HTMLAnchorElement>("[data-mobile-email-link]")){
     link.addEventListener("click", ev=>{
