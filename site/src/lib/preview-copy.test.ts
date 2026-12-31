@@ -6,11 +6,12 @@ import { MS_STORE_URL, RELEASES_LATEST_URL } from "../config/links";
 
 describe("paid preview label only", () => {
   for (const locale of locales) {
-    it(`${locale}: explicit demo label, price disclosure, unchanged installers and Store routing`, () => {
+    it(`${locale}: download label, explicit preview and paid license disclosure, unchanged installers and Store routing`, () => {
       const p = previewCopy(locale);
-      expect(p.action).toContain("3");
-      expect(p.action.toLowerCase()).toMatch(/d[eé]mo/);
-      expect(p.email.toLowerCase()).toMatch(/d[eé]mo/);
+      expect(p.action).toBe(messages(locale).installer.product);
+      expect(p.paid).toContain("3");
+      expect(p.paid.toLowerCase()).toMatch(/preview|d[eé]mo/);
+      expect(p.email.toLowerCase()).not.toMatch(/d[eé]mo/);
       expect(p.paid).not.toBe(messages(locale).hero.fullLicense);
       const previous = messages(locale).installer;
       expect(p.installer).toEqual({ ...previous, product:p.action, mac:`${p.action} · Mac`, windows:`${p.action} · Windows` });

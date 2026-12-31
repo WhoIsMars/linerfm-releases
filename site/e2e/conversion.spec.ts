@@ -50,7 +50,7 @@ test.describe("on a phone (375 px, iPhone)", () => {
     await expect(line).toBeVisible();
     const box = (await line.boundingBox())!;
     expect(box.y + box.height).toBeLessThanOrEqual(667);
-    await expect(hero.getByRole("link", { name: "Email demo link · To Mac or PC", exact: true })).toBeVisible();
+    await expect(hero.getByRole("link", { name: "Email download link · To Mac or PC", exact: true })).toBeVisible();
     await expect(hero.getByRole("link", { name: "Buy · €13.49" })).toBeVisible();
   });
 
@@ -95,7 +95,7 @@ test.describe("on a desktop (1280 px, Mac)", () => {
     await page.clock.setFixedTime(new Date("2026-12-28T12:00:00Z")); // Regular price before the offer.
     await page.goto("/");
     const hero = page.locator("#top");
-    const main = hero.getByRole("link", { name: /Try the 3-minute demo · Mac/ });
+    const main = hero.getByRole("link", { name: /Download LinerFM · Mac/ });
     await expect(main).toBeVisible();
     await expect(main).toHaveAttribute("href", /aarch64\.dmg$/);
     await expect(main).not.toContainText("free");

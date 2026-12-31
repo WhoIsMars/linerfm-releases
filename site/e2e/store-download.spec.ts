@@ -22,7 +22,7 @@ test.beforeEach(async ({ page }) => {
 test("on Windows the hero's main button opens the Microsoft Store, the .exe is a small link", async ({ page }) => {
   await page.goto("/");
   const hero = page.locator("#top");
-  const main = hero.getByRole("link", { name: /Try the 3-minute demo · Windows/ });
+  const main = hero.getByRole("link", { name: /Download LinerFM · Windows/ });
   await expect(main).toBeVisible();
   await expect(main).toHaveAttribute("href", STORE);
   await expect(main).toContainText("From the Microsoft Store");
@@ -36,7 +36,7 @@ test(`${path} ${where}: Store button first, .exe as a line of small text under t
   const dl = page.locator(where).first();
   // in #download the buttons load when scrolled to (client:visible)
   await dl.evaluate((e) => e.scrollIntoView());
-  const store = dl.getByRole("link", { name: path === "/windows" ? /Try the 3-minute demo · Windows/ : /Download · Windows/ });
+  const store = dl.getByRole("link", { name: path === "/windows" ? /Download LinerFM · Windows/ : /Download · Windows/ });
   await expect(store).toBeVisible();
   await expect(store).toHaveAttribute("href", STORE);
   const exe = dl.getByRole("link", { name: "Windows .exe installer" });
@@ -54,13 +54,13 @@ test("#download says the Store installs with no warning, the .exe shows SmartScr
 test("while GitHub is unreachable, Windows still gets the Store button", async ({ page }) => {
   await page.route("**/api.github.com/**", (r) => r.fulfill({ status: 503 }));
   await page.goto("/");
-  await expect(page.locator("#top").getByRole("link", { name: /Try the 3-minute demo · Windows/ })).toHaveAttribute("href", STORE);
+  await expect(page.locator("#top").getByRole("link", { name: /Download LinerFM · Windows/ })).toHaveAttribute("href", STORE);
 });
 
 test("Windows page explains the demo after opening the Store", async ({ page }) => {
   await page.route(STORE, route => route.fulfill({ status: 200, body: "" }));
   await page.goto("/windows/");
-  await page.locator("main").getByRole("link", { name: /Try the 3-minute demo · Windows/ }).click();
+  await page.locator("main").getByRole("link", { name: /Download LinerFM · Windows/ }).click();
   const hint = page.locator("main [role=status]");
   await expect(hint).toContainText("See it with your song");
   await expect(hint).toContainText("3-minute");

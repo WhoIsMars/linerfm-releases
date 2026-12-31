@@ -61,7 +61,7 @@ test("late download hint shows actual promotional price and restores after expir
   await page.clock.setFixedTime(weekOfferStart+60000);
   await page.goto("/windows/");
   // Wait for the React island to hydrate and click its Store download link. No real purchase request.
-  const store=page.locator("main section").first().getByRole("link",{name:/Try the 3-minute demo · Windows/});
+  const store=page.locator("main section").first().getByRole("link",{name:/Download LinerFM · Windows/});
   await store.click();
   const hint=page.locator("main [data-offer-managed] a.lemonsqueezy-button");
   await expect(hint).toContainText("€9.99");
