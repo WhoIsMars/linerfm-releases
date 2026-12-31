@@ -3,6 +3,14 @@
 // le frasi vengono dalle card widget, dynamic-color, search, karaoke, listening-stats, lastfm,
 // discord-presence e auto-updates di features.json (linerfm/docs/product-surface.json).
 import LandingPage from "../components/LandingPage.astro";
+import AmbientVideo from "../components/AmbientVideo.astro";
+import BuyCTA from "../components/BuyCTA.astro";
+import DownloadButton from "../components/DownloadButton.tsx";
+import CheckoutShortcuts from "../components/CheckoutShortcuts.astro";
+import LicenseValue from "../components/LicenseValue.astro";
+import { messages } from "../i18n";
+const copy = messages("en");
+const demoLabels = { ...copy.installer, mac: "Try the 3-minute demo · Mac", windows: "Try the 3-minute demo · Windows", product: "Try the 3-minute demo (download)", fallback: "Try the demo · GitHub download" };
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const setups = [
   { title: "Keep it out of the way", detail: "For focused work, use the compact player widget to check the track, pause or skip without covering the rest of the desktop.", image: "media/widget.jpg", width:1888, height:1440, alt:"Compact artwork player widget with progress and transport controls." },
@@ -36,6 +44,36 @@ const setups = [
     { q: "How much is it?", a: "One paid license, no subscription, with future updates included. See the current price above. Before you buy, you can play a 3-minute demo with your own song, once per computer." },
   ]}
 >
+  <section slot="hero-content" class="widget-hero max-w-5xl mx-auto px-5 pt-10 pb-8" aria-labelledby="widget-hero-title">
+    <div class="widget-intro">
+      <p class="text-sm text-fg-3">Now playing widget</p>
+      <h1 id="widget-hero-title" class="mt-2 text-4xl md:text-5xl font-semibold tracking-[-0.03em] text-balance">A Spotify now playing widget for your desktop</h1>
+      <p class="mt-4 text-base md:text-lg text-fg-2 text-pretty">Track, artwork and controls on your desktop. Custom looks, artwork colors and synced lyrics when available.</p>
+    </div>
+    <div class="widget-proof">
+      <div class="panel p-2">
+        <AmbientVideo src="video/clip-windows.mp4" webm="video/clip-windows.webm" poster="video/clip-windows.jpg" description="LinerFM on a real Windows desktop: watch the song change and the now playing widget follow its artwork and playback." videoClass="rounded-[10px] bg-ink-900" />
+      </div>
+      <p class="widget-caption text-xs text-fg-2"><span class="widget-live-dot" aria-hidden="true"></span> Real Windows desktop · the widget follows the song</p>
+    </div>
+    <div class="widget-actions">
+      <p class="widget-demo-note text-sm text-fg-2"><strong class="text-fg">Try it with your own song for 3 minutes.</strong> No account or key; once per computer.</p>
+      <p class="widget-license text-sm font-semibold">Full license {copy.pricing.price} once · No subscription</p>
+      <p class="widget-deadline text-xs text-fg-2" data-week-offer-detail hidden><span data-week-offer-deadline></span></p>
+      <div class="widget-cta mt-4">
+        <BuyCTA />
+        <div class="desktop-only widget-download"><DownloadButton compact secondary labels={demoLabels} client:load /></div>
+        <a href={`${base}#lead-download-panel`} class="phone-only btn-ghost font-semibold px-5 py-3.5 rounded-full widget-mail">Send demo link to my Mac/PC</a>
+      </div>
+      <CheckoutShortcuts class="mt-2" />
+      <p class="mt-3 text-xs leading-snug text-fg-2" data-checkout-trust>{copy.hero.checkoutTrust}</p>
+      <p class="mt-1 text-xs text-fg-3">Every future update included · Mac &amp; Windows</p>
+      <a class="mt-3 inline-block text-sm underline underline-offset-4 hover:text-fg" href={`${base}windows/`}>Set up the Spotify widget on Windows 11 or 10</a>
+    </div>
+    <div class="widget-value">
+      <LicenseValue compact />
+    </div>
+  </section>
   <section slot="guide-content" class="max-w-5xl mx-auto px-5 py-12" aria-labelledby="mini-player-setups">
     <h2 id="mini-player-setups" class="text-2xl font-semibold tracking-[-0.02em]">How to choose a desktop music mini player</h2>
     <p class="mt-4 max-w-3xl text-fg-2 leading-relaxed">The right player is the one you can leave open without interrupting what you are doing. Start with one of these three setups, then choose how much of the desktop you want to personalize.</p>
@@ -57,3 +95,35 @@ const setups = [
     </div>
   </section>
 </LandingPage>
+
+<style>
+  .widget-hero { display:grid; grid-template-columns:minmax(0,1fr); gap:1.15rem; }
+  .widget-intro,.widget-proof,.widget-actions,.widget-value { min-width:0; }
+  .widget-caption { margin:.6rem 0 0; display:flex; align-items:center; gap:.45rem; line-height:1.4; }
+  .widget-live-dot { width:.42rem; height:.42rem; flex:none; border-radius:50%; background:#1ed760; }
+  .widget-demo-note { line-height:1.45; }
+  .widget-license { margin-top:.5rem; }
+  .widget-deadline { margin-top:.25rem; }
+  .widget-cta { display:grid; grid-template-columns:1fr; gap:.65rem; }
+  .widget-cta :global(.purchase-cta), .widget-download :global(a.btn-ghost) { width:100%; min-height:64px; text-align:center; }
+  .widget-download { min-width:0; }
+  .widget-value { border-top:1px solid var(--color-hairline); padding-top:.2rem; }
+  .widget-value :global(.license-value) { width:100%; max-width:none; }
+  @media(min-width:768px) {
+    .widget-hero { grid-template-columns:minmax(0,1fr) minmax(0,1.08fr); grid-template-areas:"intro proof" "actions value"; gap:1.4rem 2.2rem; align-items:start; }
+    .widget-intro { grid-area:intro; }
+    .widget-proof { grid-area:proof; align-self:start; margin-top:1.75rem; }
+    .widget-actions { grid-area:actions; }
+    .widget-value { grid-area:value; border-top:0; padding-top:0; }
+    .widget-value :global(.license-value) { margin-top:0; }
+  }
+  @media(max-width:767px) {
+    .widget-hero { padding-top:1.2rem; gap:.95rem; }
+    .widget-intro h1 { font-size:clamp(1.95rem,7.8vw,2.4rem); line-height:1.08; }
+    .widget-intro p:last-child { margin-top:.65rem; line-height:1.45; }
+    .widget-cta { display:grid; grid-template-columns:1fr; gap:.6rem; }
+    .widget-cta :global(.purchase-cta), .widget-mail { width:100%; min-height:58px; text-align:center; }
+    .widget-mail { display:flex; align-items:center; justify-content:center; }
+  }
+  :global(:root.ua-mobile) .widget-mail { display:flex; align-items:center; justify-content:center; min-height:64px; }
+</style>
