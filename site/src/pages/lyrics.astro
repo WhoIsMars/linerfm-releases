@@ -2,16 +2,17 @@
 // Per chi cerca "spotify lyrics desktop" (autocomplete Google, LinerFM-Social research 2026-10-21-seo.md).
 // Le frasi su LinerFM vengono dalle card karaoke, side-panel, screensaver e windows di features.json.
 import LandingPage from "../components/LandingPage.astro";
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 ---
 <LandingPage
   directDownload
   windowsGuide="See how to try synced lyrics on Windows"
   relatedGuide={{ label: "Keep playback controls within reach", path: "now-playing-widget/" }}
   title="Spotify lyrics on desktop for Mac and Windows | LinerFM"
-  description="Keep synced Spotify lyrics on your desktop wallpaper or in a top-screen strip while you work. Mac and Windows 10/11, €13.49 once."
+  description="Show synced Spotify lyrics on your second monitor or desktop, with independent looks for each display. Mac and Windows 10/11. Pay once, no subscription."
   eyebrow="Lyrics on your desktop"
   h1="Spotify lyrics on your desktop"
-  lead="LinerFM is a desktop lyrics app. Synced lyrics follow the song on your wallpaper or in a strip at the top of your screen, even when Spotify is minimized."
+  lead="LinerFM is a desktop lyrics app. Available synced lyrics follow the song on your wallpaper or in a strip at the top of your screen, even when Spotify is minimized. Choose a separate look for each connected display."
   clip={{ src: "media/lyrics.mp4", alt: "Rolling in the Deep by Adele on a desktop: the word being sung is huge over the cover, then the words stack up to fill the screen, then a line crumbles into dust" }}
   featuresTitle="Where the lyrics show up"
   features={[
@@ -23,10 +24,27 @@ import LandingPage from "../components/LandingPage.astro";
     { t: "Nothing to set up", d: "No account: LinerFM runs on your computer." },
   ]}
   faq={[
-    { q: "Doesn't Spotify already show lyrics?", a: "Yes, inside its own window: play a song and click the Lyrics icon at the bottom of the player. LinerFM is for when that window is minimized or behind your work: the lyrics stay on the desktop." },
-    { q: "Do lyrics show for every song?", a: "Almost always. They come from Spotify first, then from LRCLIB. When a song has lyrics nowhere, LinerFM listens to the player and writes them as the song plays." },
+    { q: "Doesn't Spotify already show lyrics?", a: "Yes, inside its own window. LinerFM can show available lyrics on a separate desktop display, so you can keep Spotify or your other work open on your main screen." },
+    { q: "Do lyrics show for every song?", a: "Not every track has timed lyrics. LinerFM searches supported lyric sources, including Spotify and LRCLIB. Optional transcription can help with missing lyrics where supported; it sends short audio clips for transcription and can be turned off in Settings." },
     { q: "Does it work on Windows?", a: "Yes, on Windows 10 and 11. There the lyrics run across the top of the screen, since there is no notch." },
-    { q: "Do I have to keep the Spotify window open?", a: "No. The lyrics stay on your desktop whatever app is in front." },
-    { q: "How much is it?", a: "€13.49 once, no subscription, with every feature. Before you buy, you can play a 3-minute demo with your own song, once per computer." },
+    { q: "Do I have to keep the Spotify window open?", a: "No. The lyrics can follow the currently playing song even when Spotify is minimized. Wallpaper lyrics sit behind other windows; the compact top-screen karaoke strip is a separate option." },
+    { q: "Can I show Spotify lyrics on a second monitor?", a: "Yes. In Appearance → Desktop, enable Desktop background, choose the second screen and turn on Lyrics for that display. You can keep a different look, or no lyrics, on the main screen. Lyrics are shown when available." },
+    { q: "How much is it?", a: "One paid license, no subscription. See the current price above. Before you buy, you can play a 3-minute demo with your own song, once per computer." },
   ]}
-/>
+>
+  <section slot="guide-content" class="max-w-5xl mx-auto px-5 py-12" aria-labelledby="second-screen-lyrics">
+    <h2 id="second-screen-lyrics" class="text-2xl font-semibold tracking-[-0.02em]">How to show lyrics on a second monitor</h2>
+    <p class="mt-4 max-w-3xl text-fg-2 leading-relaxed">Keep your music library, browser or work on one display and use the other for the lyrics of the song that is playing. LinerFM renders lyrics as part of your desktop so the music player itself does not need to be full screen.</p>
+    <ol class="mt-6 grid md:grid-cols-3 gap-4 list-none">
+      <li class="panel p-5"><h3 class="font-semibold"><span aria-hidden="true" class="text-fg-3 text-xs mr-1">01</span> Start a song</h3><p class="mt-2 text-sm text-fg-2 leading-relaxed">Connect both displays and start a song in Spotify or another supported music player. Choose a track with synced lyrics; availability varies by source and song. See the <a href={base+"windows/"} class="underline underline-offset-4">Windows compatibility guide</a>.</p></li>
+      <li class="panel p-5"><h3 class="font-semibold"><span aria-hidden="true" class="text-fg-3 text-xs mr-1">02</span> Pick your lyrics screen</h3><p class="mt-2 text-sm text-fg-2 leading-relaxed">In Settings, open Appearance → Desktop and enable Desktop background. Select the second display under Screen, enable Show on this screen and choose Lyrics. Turn lyrics on for that display.</p></li>
+      <li class="panel p-5"><h3 class="font-semibold"><span aria-hidden="true" class="text-fg-3 text-xs mr-1">03</span> Give each display its own look</h3><p class="mt-2 text-sm text-fg-2 leading-relaxed">Choose a Lyrics style, position and color for that display. Switch the Screen selection to your main monitor to change its look or turn lyrics off. Keep the player or your work there, while the other desktop follows the song.</p></li>
+    </ol>
+    <div class="mt-8 border-t border-hairline pt-6 max-w-3xl">
+      <h3 class="font-semibold">If you only have one display</h3>
+      <p class="mt-3 text-sm text-fg-2 leading-relaxed">Wallpaper lyrics are behind your app windows, not a floating overlay on top of every app. Try the compact karaoke strip under the notch on Mac or at the top of the screen on Windows instead. Read the <a href={base+"live-wallpaper/"} class="underline underline-offset-4">live wallpaper setup guide</a> for more desktop controls.</p>
+      <h3 class="mt-6 font-semibold">See the real application</h3>
+      <p class="mt-3 text-sm text-fg-2 leading-relaxed">The playback clip above shows genuine lyric styles. Our <a href="https://youtu.be/Ynu_Lmq8njI" class="underline underline-offset-4">2.3.4 walkthrough</a> shows more ways to use the app. Try the three-minute demo with your song before buying; the full desktop features require the one-time license.</p>
+    </div>
+  </section>
+</LandingPage>
