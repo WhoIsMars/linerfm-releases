@@ -5,17 +5,17 @@
 export const PAGE_LASTMOD = Object.freeze({
   // 574fe89: contextual playlist-transfer guide link in the English home content.
   "/": "2026-12-31",
-  // 5a31999 / 924fd6a / 60926f1: localized buying/demo and checkout content.
-  "/de/": "2026-12-30",
-  "/es/": "2026-12-30",
-  "/fr/": "2026-12-30",
-  "/it/": "2026-12-30",
-  // 5a31999: real Windows footage and new localized demo/download content.
-  "/windows/": "2026-12-30",
-  "/de/windows/": "2026-12-30",
-  "/es/windows/": "2026-12-30",
-  "/fr/windows/": "2026-12-30",
-  "/it/windows/": "2026-12-30",
+  // 31 Dec: explicit paid-demo CTA and mobile email label (previous 5a31999 / 924fd6a / 60926f1).
+  "/de/": "2026-12-31",
+  "/es/": "2026-12-31",
+  "/fr/": "2026-12-31",
+  "/it/": "2026-12-31",
+  // 31 Dec: explicit paid-demo CTA on Windows (previous 5a31999 real footage and demo content).
+  "/windows/": "2026-12-31",
+  "/de/windows/": "2026-12-31",
+  "/es/windows/": "2026-12-31",
+  "/fr/windows/": "2026-12-31",
+  "/it/windows/": "2026-12-31",
   // 47370c6 / 8af87a5 / e796be3 / 574fe89: new practical guide or hero proof.
   "/live-wallpaper/": "2026-12-31",
   "/lyrics/": "2026-12-31",

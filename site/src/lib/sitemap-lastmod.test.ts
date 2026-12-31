@@ -19,7 +19,7 @@ describe("reviewed sitemap modification dates", () => {
   });
   it("handles the legacy GitHub project base without affecting other routes", () => {
     expect(sitemapRoute("https://whoismars.github.io/linerfm-releases/", "/linerfm-releases")).toBe("/");
-    expect(sitemapLastmod("https://whoismars.github.io/linerfm-releases/de/windows/", "/linerfm-releases")).toBe("2026-12-30");
+    expect(sitemapLastmod("https://whoismars.github.io/linerfm-releases/de/windows/", "/linerfm-releases")).toBe("2026-12-31");
     expect(sitemapLastmod("https://whoismars.github.io/linerfm-releases-other/lyrics/", "/linerfm-releases")).toBeUndefined();
   });
 });
