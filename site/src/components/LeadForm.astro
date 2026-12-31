@@ -60,7 +60,9 @@ const transfer = {
   </div>
 </div>
 <style>
-  .lead-target { max-width:32rem; margin-inline:auto; scroll-margin-top:5rem; }
+  /* Keep the destination title below the floating navigation, including the
+     dynamically measured promotion ribbon on narrow phone viewports. */
+  .lead-target { max-width:32rem; margin-inline:auto; scroll-margin-top:calc(6rem + var(--offer-stack-height, 0px)); }
   .lead-title { font-weight:650; font-size:1.05rem; line-height:1.3; }
   .lead-hint { color:var(--color-fg-2); font-size:.83rem; line-height:1.5; margin:.4rem auto 1rem; max-width:36ch; }
   .lead-target:focus-visible { outline-offset:8px; }
