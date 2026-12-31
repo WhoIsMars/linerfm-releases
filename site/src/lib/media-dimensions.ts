@@ -26,6 +26,7 @@ const SIZES: Record<string, MediaSize> = {
   "media/styles.mp4": { width: 1152, height: 720 },
   "media/screensaver.mp4": { width: 1280, height: 800 },
   "media/ai.mp4": { width: 1140, height: 840 },
+  "video/clip-playlist-transfer.mp4": { width: 1140, height: 840 },
   "video/clip-notch.mp4": { width: 1200, height: 900 },
   "video/clip-screensaver.mp4": { width: 1200, height: 900 },
   "video/clip-search.mp4": { width: 1200, height: 900 },

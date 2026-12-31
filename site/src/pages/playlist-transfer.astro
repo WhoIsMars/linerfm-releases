@@ -1,0 +1,51 @@
+---
+import LandingPage from "../components/LandingPage.astro";
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const faq = [
+  { q: "Will copying a playlist delete any songs?", a: "No. Copy and Align create playlists or add missing songs. Neither removes tracks from your original or destination playlists." },
+  { q: "Will every song transfer?", a: "Not necessarily. Matches depend on the destination catalog, the version of a song and availability. Review the result and any missing tracks or errors before relying on it." },
+  { q: "Can I keep all of my playlists synced automatically?", a: "Align playlists is a manually started operation with a preview. It creates playlists or adds missing songs; it is not continuous background synchronization." },
+  { q: "Which music services can I copy between?", a: "The available sources and destinations depend on your connected accounts, catalog access and platform. Check the Copy to menu for the options available to you. Some destinations require a browser or manual save. Playback support alone does not guarantee playlist-write access. Apple Music library features differ between Mac and Windows." },
+  { q: "Do I need AI to transfer a playlist?", a: "No. Direct copying and aligning do not use the separate AI playlist-generation feature or its Groq key. You still need supported connected music accounts." },
+  { q: "Can I transfer playlists during the three-minute demo?", a: "Playlist transfer is part of the licensed app. The three-minute demo lets you preview the desktop music experience with your song; it is not a free playlist transfer." },
+  { q: "Do I need another subscription?", a: "LinerFM is a one-time paid desktop app, not a streaming service. Your music services have their own account and subscription requirements. See the current LinerFM price above." },
+];
+const steps = [
+  { t: "Open the source playlist", d: "In LinerFM, connect your supported music accounts, open Playlists and select the playlist you want to copy." },
+  { t: "Choose Copy to…", d: "Select an available destination. The preview shows whether a playlist will be created or an existing matching playlist will receive missing songs. Check the destination account before continuing." },
+  { t: "Confirm Copy playlist", d: "LinerFM looks up tracks in the destination catalog and adds matches. Some destinations require Chrome sign-in or a manual save. Larger playlists take longer; keep the browser open if the app asks." },
+  { t: "Check the results", d: "Read the found and added counts and any missing tracks or errors. Open the destination playlist to check its contents. Unavailable or unmatched tracks may need your attention." },
+];
+---
+<LandingPage
+  directDownload
+  relatedGuide={{ label: "Windows compatibility and installation", path: "windows/" }}
+  title="Transfer playlists between music services | LinerFM"
+  description="Copy a playlist between supported music services on Mac and Windows. Review the destination, confirm the transfer and see which tracks were found or missed."
+  eyebrow="Playlist transfer"
+  h1="Copy a playlist to another music service"
+  lead="Switching from Spotify to YouTube Music, or using more than one music account? LinerFM helps you move an existing playlist without searching every track again. Select a supported connected destination and review the result. Your original playlist stays where it is."
+  clip={{ src: "video/clip-playlist-transfer.mp4", alt: "Illustrative LinerFM sample playlist showing Copy to YouTube Music, the preview and a result with an unmatched track. Actual matches vary." }}
+  featuresTitle="Keep the playlists you already made"
+  features={[
+    { t: "Copy one playlist", d: "Use Copy to… to create a playlist on an available destination service, or add missing tracks to its existing matching playlist." },
+    { t: "See what will happen", d: "Review the destination and planned creation or update before confirming. The source playlist is left untouched." },
+    { t: "Align your playlists", d: "If you use several services, Align playlists previews which playlists are missing and which can receive additional tracks. Start it when you choose." },
+  ]}
+  faq={faq}
+>
+  <section slot="guide-content" class="max-w-5xl mx-auto px-5 py-12" aria-labelledby="playlist-guide-title">
+    <h2 id="playlist-guide-title" class="text-2xl font-semibold tracking-[-0.02em]">How to transfer a playlist to another music service</h2>
+    <p class="mt-4 max-w-3xl text-fg-2 leading-relaxed">The demonstration above uses a sample library to show the workflow. Available destinations and track matches vary with the accounts you connect.</p>
+    <ol class="mt-6 grid sm:grid-cols-2 gap-4">
+      {steps.map((step,i)=><li class="panel p-5"><h3 class="font-semibold"><span aria-hidden="true" class="text-fg-3 text-xs mr-2">0{i+1}</span>{step.t}</h3><p class="mt-2 text-sm leading-relaxed text-fg-2">{step.d}</p></li>)}
+    </ol>
+    <div class="mt-8 border-t border-hairline pt-6 max-w-3xl">
+      <h3 class="font-semibold">A real transfer, not a guaranteed match rate</h3>
+      <p class="mt-3 text-sm text-fg-2 leading-relaxed">In a recorded LinerFM test on November 23, a playlist copied from Apple Music to YouTube Music returned “Created. 13 of 13 songs found, 13 added”. That was one actual test. Other playlists may contain tracks that are unavailable or have no matching version.</p>
+      <h3 class="font-semibold mt-6">Using more than one service?</h3>
+      <p class="mt-3 text-sm text-fg-2 leading-relaxed">Align playlists is a separate, additive operation. Review its plan, then choose Align now. It does not remove existing songs and it is not continuous background sync. Playback and playlist-write access can differ by platform and connected account.</p>
+      <p class="mt-4 text-sm text-fg-2"><a href={base+"windows/"} class="underline underline-offset-4">Windows compatibility and installation</a> · <a href={base+"now-playing-widget/"} class="underline underline-offset-4">Desktop music widget guide</a></p>
+    </div>
+  </section>
+</LandingPage>
