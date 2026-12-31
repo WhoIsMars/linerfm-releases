@@ -13,10 +13,12 @@ import AmbientVideo from "./AmbientVideo.astro";
 import LitFrame from "./LitFrame.astro";
 import DownloadButton from "./DownloadButton.tsx";
 import { previewCopy } from "../lib/preview-copy";
+import { heroProofCopy } from "../lib/hero-proof-copy";
 interface Props { locale?: Locale }
 const { locale = "en" } = Astro.props;
 const copy = messages(locale);
 const demo = previewCopy(locale);
+const proof = heroProofCopy[locale];
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const windows = localizedPath(base, locale, "windows/");
 
@@ -33,7 +35,7 @@ const windows = localizedPath(base, locale, "windows/");
   <div class="hero-grid relative max-w-[1240px] w-full mx-auto px-5 sm:px-6 grid lg:grid-cols-[1.15fr_1fr] gap-14 lg:gap-16 items-center lg:items-start">
     <div class="text-center lg:text-left" data-hero-copy>
       <h1 id="hero-title" class="t-display mx-auto lg:mx-0 max-w-[12ch]" data-words data-words-now>{copy.hero.title} <span class="text-halo">{copy.hero.halo}</span></h1>
-      <p class="t-lead mt-7 mx-auto lg:mx-0 max-w-[40ch]" data-reveal style="--i:3">{copy.hero.lead}</p>
+      <p class="t-lead mt-7 mx-auto lg:mx-0 max-w-[40ch]" data-reveal style="--i:3">{proof.lead}</p>
       <div class="hero-actions mt-6 flex flex-col items-center lg:items-start gap-2" data-reveal style="--i:4">
         <div class="hero-cta flex flex-wrap justify-center lg:justify-start items-stretch gap-3">
           {/* Buy first, without hiding the direct installer or the 3-minute demo. */}
@@ -50,16 +52,19 @@ const windows = localizedPath(base, locale, "windows/");
       </div>
     </div>
 
-    <figure class="hero-preview take m-0">
-      <LitFrame kind="phone" glow={["#45bfea", "#ea9c69"]} ratio="720 / 1000" class="lf--hero">
+    <figure class="hero-preview take m-0" data-hero-proof>
+      <LitFrame kind="screen" glow={["#45bfea", "#ea9c69"]} ratio="960 / 720" class="lf--hero">
       <AmbientVideo
-        src="media/hero.mp4"
-        poster="media/hero.jpg"
-        description={copy.hero.alt}
+        src="media/hero-proof-2026-12-31.mp4"
+        poster="media/hero-proof-2026-12-31.jpg"
+        description={proof.description}
         labels={copy.video}
       />
       </LitFrame>
-      <figcaption class="take-caption">{copy.hero.caption}</figcaption>
+      <div class="hero-chapters" role="group" aria-label={proof.chaptersLabel}>
+        {proof.chapters.map((chapter, i) => <button type="button" class="hero-chapter" data-hero-chapter={[0,6,9.2][i]} aria-pressed={i === 0 ? "true" : "false"}><span aria-hidden="true">0{i+1}</span> {chapter}</button>)}
+      </div>
+      <figcaption class="take-caption">{proof.caption}</figcaption>
     </figure>
     <div class="hero-details">
       <LicenseValue locale={locale} />
@@ -81,7 +86,35 @@ const windows = localizedPath(base, locale, "windows/");
   </div>
 </section>
 
+<script>
+  const proof = document.querySelector<HTMLElement>("[data-hero-proof]");
+  const video = proof?.querySelector("video");
+  const chapters = Array.from(proof?.querySelectorAll<HTMLButtonElement>("[data-hero-chapter]") ?? []);
+  if (video && chapters.length) {
+    const sync = () => {
+      const current = chapters.reduce((active, button, index) => video.currentTime >= Number(button.dataset.heroChapter) ? index : active, 0);
+      chapters.forEach((button, index) => button.setAttribute("aria-pressed", String(index === Math.max(0, current))));
+    };
+    for (const button of chapters) button.addEventListener("click", () => {
+      video.currentTime = Number(button.dataset.heroChapter);
+      sync();
+      // Explicitly selecting a chapter is a user playback request, even with reduced motion.
+      video.play().catch(() => {});
+    });
+    video.addEventListener("timeupdate", sync);
+    video.addEventListener("seeked", sync);
+  }
+</script>
+
 <style>
+  .hero-chapters { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.4rem; margin-top:.85rem; }
+  .hero-chapter { min-height:42px; padding:.45rem .25rem; color:var(--color-fg-2); background:transparent; border:0; border-top:2px solid var(--color-hairline); font-size:.78rem; font-weight:600; line-height:1.28; text-align:left; cursor:pointer; }
+  .hero-chapter span { color:var(--color-fg-3); font-variant-numeric:tabular-nums; margin-right:.15em; }
+  .hero-chapter[aria-pressed="true"], .hero-chapter:hover { color:var(--color-fg); border-color:#45bfea; }
+  .hero-chapter[aria-pressed="true"] span { color:#45bfea; }
+  .hero-chapter:focus-visible { outline:2px solid #45bfea; outline-offset:3px; }
+  @media(max-width:767px) { .hero-chapters { margin-top:.45rem; gap:.3rem; } .hero-chapter { font-size:.7rem; } }
+
   .windows-proof { display:grid; grid-template-columns:minmax(0, 9.5rem) minmax(0,1fr); align-items:center; gap:.85rem; max-width:36rem; margin-inline:auto; text-align:left; border:1px solid var(--color-hairline); border-radius:1rem; padding:.75rem; background:rgba(255,255,255,.025); color:var(--color-fg); }
   .windows-proof img { width:100%; height:auto; border:1px solid var(--color-hairline); border-radius:.5rem; }
   .windows-proof strong { display:block; font-size:.86rem; line-height:1.25; }
@@ -99,7 +132,7 @@ const windows = localizedPath(base, locale, "windows/");
   .hero-proof-group .windows-proof { margin-top:0; }
   @media(min-width:1024px) {
     .hero-details { grid-template-columns:1.4fr 1fr; text-align:left; gap:1.5rem; }
-    .hero-preview { width:min(100%,33rem,calc((100svh - var(--offer-stack-height, 0px) - 115px)*.69)); margin-inline:auto; }
+    .hero-preview { width:min(100%,35rem,calc((100svh - var(--offer-stack-height, 0px) - 175px)*1.3)); margin-inline:auto; }
     [data-hero-copy] .t-display { font-size:clamp(2.6rem,min(5.5vw,9.3vh),5.35rem); }
     [data-hero-copy] .t-lead { margin-top:1.1rem; line-height:1.42; }
     .hero-actions { margin-top:1.2rem; }

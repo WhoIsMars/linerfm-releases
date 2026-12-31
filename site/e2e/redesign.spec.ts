@@ -56,7 +56,7 @@ test.describe("at 1440x900", () => {
     );
     expect(srcs.length).toBeGreaterThanOrEqual(4);
     for (const s of srcs) expect(s).toMatch(/\/media\/[a-z-]+\.mp4$/);
-    await expect(page.locator("#top video[src$='media/hero.mp4']")).toHaveCount(1);
+    await expect(page.locator("#top video[src$='media/hero-proof-2026-12-31.mp4']")).toHaveCount(1);
   });
 
   test("each feature section has one title and one media, and the ones without media stay out", async ({ page }) => {

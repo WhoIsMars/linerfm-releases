@@ -19,9 +19,9 @@ test("the title is the one promise, shown by the live desktop footage", async ({
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(PROMISE);
   const hero = page.locator("#top");
   // 24/10/2026: la ripresa vera del telefono dell'owner al posto della clip resa dalla UI
-  await expect(hero.locator("video[src$='media/hero.mp4']")).toHaveCount(1);
+  await expect(hero.locator("video[src$='media/hero-proof-2026-12-31.mp4']")).toHaveCount(1);
   // dalla 1.1.0 il desktop dal vivo c'e' anche su Windows: il sito lo dice dove lo mostra
-  await expect(hero.getByText("The live wallpaper runs on Windows too", { exact: false })).toBeVisible();
+  await expect(hero.getByText("Real recordings", { exact: false })).toBeVisible();
 });
 
 // Dalla 1.1.0 Windows ha notch (come striscia in alto), screensaver e desktop dal vivo:
@@ -36,7 +36,7 @@ for (const path of ["/", "/windows"]) {
 
 test("the live desktop footage is shown once, in the hero", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("video[src$='media/hero.mp4']")).toHaveCount(1);
+  await expect(page.locator("video[src$='media/hero-proof-2026-12-31.mp4']")).toHaveCount(1);
 });
 
 test.describe("on a phone (375 px, iPhone)", () => {
