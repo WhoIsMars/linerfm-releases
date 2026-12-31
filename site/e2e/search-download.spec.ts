@@ -15,7 +15,7 @@ for (const path of ["lyrics", "now-playing-widget", "live-wallpaper", "screensav
       await expect(hero.locator('a[href="' + store + '"]')).toBeVisible({ timeout: 3000 });
       await expect(hero.locator("a.lemonsqueezy-button")).toBeVisible();
       await page.setViewportSize({ width: 390, height: 844 });
-      await expect(hero.locator('a[href="/#download"]')).toBeVisible();
+      await expect(hero.locator('a[href="'+(path === 'now-playing-widget' ? '/#lead-download-panel' : '/#download')+'"]')).toBeVisible();
       await expect(hero.locator('a[href="' + store + '"]')).toBeHidden();
     });
   });

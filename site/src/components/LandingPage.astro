@@ -50,6 +50,7 @@ const faqLd = JSON.stringify({
   <script type="application/ld+json" set:html={faqLd} />
   <Nav />
   <main id="main-content">
+    <slot name="hero-content">
     <section class="max-w-5xl mx-auto px-5 pt-16 pb-10 grid md:grid-cols-2 gap-10 items-center">
       <div>
         <p class="text-sm text-fg-3">{eyebrow}</p>
@@ -72,6 +73,7 @@ const faqLd = JSON.stringify({
         <AmbientVideo src={clip.src} webm={clip.webm} poster={clip.src.replace(/\.mp4$/, ".jpg")} description={clip.alt} videoClass="rounded-[10px] bg-ink-900" />
       </div>
     </section>
+    </slot>
 
     <section class="max-w-5xl mx-auto px-5 py-12">
       <h2 class="text-2xl font-semibold tracking-[-0.02em]">{featuresTitle}</h2>
