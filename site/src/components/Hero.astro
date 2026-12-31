@@ -12,9 +12,11 @@ import LicenseValue from "./LicenseValue.astro";
 import AmbientVideo from "./AmbientVideo.astro";
 import LitFrame from "./LitFrame.astro";
 import DownloadButton from "./DownloadButton.tsx";
+import { previewCopy } from "../lib/preview-copy";
 interface Props { locale?: Locale }
 const { locale = "en" } = Astro.props;
 const copy = messages(locale);
+const demo = previewCopy(locale);
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const windows = localizedPath(base, locale, "windows/");
 
@@ -36,13 +38,13 @@ const windows = localizedPath(base, locale, "windows/");
         <div class="hero-cta flex flex-wrap justify-center lg:justify-start items-stretch gap-3">
           {/* Buy first, without hiding the direct installer or the 3-minute demo. */}
           <BuyCTA locale={locale} />
-          <div class="desktop-only hero-dl"><DownloadButton labels={locale === "en" ? undefined : copy.installer} downloadLabel={copy.nav.download} compact secondary client:load /></div>
-          <a href="#lead-download-panel" class="phone-only btn-ghost hero-mail font-semibold px-5 py-3.5 rounded-full" aria-label={copy.lead.cta+" · "+copy.lead.toComputer} data-mobile-email-link><span>{copy.lead.cta}</span><small>{copy.lead.toComputer}</small></a>
+          <div class="desktop-only hero-dl"><DownloadButton labels={demo.installer} downloadLabel={demo.action} compact secondary client:load /></div>
+          <a href="#lead-download-panel" class="phone-only btn-ghost hero-mail font-semibold px-5 py-3.5 rounded-full" aria-label={demo.email+" · "+copy.lead.toComputer} data-mobile-email-link><span>{demo.email}</span><small>{copy.lead.toComputer}</small></a>
         </div>
         {/* Solo su telefono: prima delle scorciatoie di pagamento, chiarire su quale dispositivo si installa l'app. */}
         <p class="phone-only mx-auto max-w-sm text-fg-2 text-sm leading-snug text-pretty">{copy.hero.phone}</p>
+        <p class="text-sm font-semibold text-fg" data-purchase-note>{demo.paid} {copy.pricing.perkUpdates}</p>
         <CheckoutShortcuts locale={locale} />
-        <p class="text-sm font-semibold text-fg" data-purchase-note>{copy.hero.fullLicense} {copy.pricing.perkUpdates}</p>
         <p class="text-xs leading-snug text-fg-2" data-checkout-trust>{copy.hero.checkoutTrust}</p>
         <p class="text-sm text-fg-2">{copy.hero.offer}</p>
       </div>
