@@ -11,7 +11,8 @@ export type MediaSize = { width: number; height: number };
 const SIZES: Record<string, MediaSize> = {
   "media/lyrics.mp4": { width: 960, height: 624 },
   // Riprese vere del telefono dell'owner (24/10/2026), ritagliate in verticale per la home.
-  "media/hero-proof-2026-12-31.mp4": { width: 960, height: 720 },
+  "media/hero.mp4": { width: 720, height: 1000 },
+  "video/hero-proof-2026-12-31.mp4": { width: 960, height: 720 },
   "media/colors.mp4": { width: 720, height: 1000 },
   "media/lyric-styles.mp4": { width: 864, height: 728 },
   "media/light.mp4": { width: 720, height: 1000 },

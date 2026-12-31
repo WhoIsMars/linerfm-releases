@@ -47,3 +47,14 @@ describe("public/media", () => {
     expect(total).toBeLessThan(13_000_000);
   });
 });
+
+// The second hero film is a deferred optional feature video, not another initial
+// home media request. Keep the four thumbnails and proof film within a separate
+// 900 KB budget rather than silently raising the existing home media ceiling.
+describe("deferred hero proofs", () => {
+  it("keeps the secondary clip, poster and four stills under 900 KB", () => {
+    const files = readdirSync(dir("video")).filter(f => /^(hero-proof-2026-12-31|hero-chapter-)/.test(f));
+    expect(files).toHaveLength(6);
+    expect(files.reduce((sum,f)=>sum+statSync(dir("video")+f).size,0)).toBeLessThan(900_000);
+  });
+});

@@ -18,12 +18,12 @@ for(const locale of Object.keys(heroProofCopy) as Locale[]){
     const hero=page.locator("#top");
     const proof=hero.locator("[data-hero-proof]");
     const video=proof.locator("video");
-    await expect(video).toHaveAttribute("src",/media\/hero-proof-2026-12-31\.mp4$/);
+    await expect(video).toHaveAttribute("src",/media\/hero\.mp4$/);
     await expect(proof.getByText(copy.caption,{exact:true})).toBeVisible();
     await expect(hero.locator("a.purchase-cta")).toHaveAttribute("href",/^https:\/\/linerfm-license\.piccoletto\.workers\.dev\/buy\?/);
     await expect(hero.locator("a.purchase-cta")).toBeInViewport();
     await expect(video).toBeInViewport();
-    await expect(proof.locator("button[data-hero-chapter] img")).toHaveCount(3);
+    await expect(proof.locator("button[data-hero-chapter] img")).toHaveCount(4);
     const frame=await proof.locator(".lf__bezel").boundingBox();
     if(locale==="en"){
       expect(frame?.width).toBeGreaterThanOrEqual(489);
@@ -42,14 +42,28 @@ for(const locale of Object.keys(heroProofCopy) as Locale[]){
       });
       await page.evaluate(()=>document.fonts.ready);
       await page.screenshot({path:test.info().outputPath("hero-proof-desktop.png")});
+      await expect(proof.getByRole("button",{name:copy.chapters[0]})).toHaveAttribute("aria-pressed","true");
       await proof.getByRole("button",{name:copy.chapters[1]}).click();
-      await expect.poll(()=>video.evaluate(v=>v.currentTime)).toBeGreaterThanOrEqual(6);
+      await expect(video).toHaveAttribute("src",/video\/hero-proof-2026-12-31\.mp4$/);
+      await expect.poll(()=>video.evaluate(v=>v.readyState)).toBeGreaterThanOrEqual(2);
       await video.evaluate(v=>v.pause());
       await expect(proof.getByRole("button",{name:copy.chapters[1]})).toHaveAttribute("aria-pressed","true");
       await proof.getByRole("button",{name:copy.chapters[2]}).click();
-      await expect.poll(()=>video.evaluate(v=>v.currentTime)).toBeGreaterThanOrEqual(9.2);
+      await expect.poll(()=>video.evaluate(v=>v.currentTime)).toBeGreaterThanOrEqual(6);
       await video.evaluate(v=>v.pause());
       await expect(proof.getByRole("button",{name:copy.chapters[2]})).toHaveAttribute("aria-pressed","true");
+      await proof.getByRole("button",{name:copy.chapters[3]}).click();
+      await expect.poll(()=>video.evaluate(v=>v.currentTime)).toBeGreaterThanOrEqual(9.2);
+      await video.evaluate(v=>v.pause());
+      await expect(proof.getByRole("button",{name:copy.chapters[3]})).toHaveAttribute("aria-pressed","true");
+      await proof.getByRole("button",{name:copy.chapters[0]}).click();
+      await expect(video).toHaveAttribute("src",/media\/hero\.mp4$/);
+      await expect.poll(()=>video.evaluate(v=>v.readyState)).toBeGreaterThanOrEqual(2);
+      await expect(proof.getByRole("button",{name:copy.chapters[0]})).toHaveAttribute("aria-pressed","true");
+      // Normal playback proceeds from the real overview into the three real proof chapters.
+      await video.evaluate(v=>{v.currentTime=v.duration-.25;});
+      await expect(video).toHaveAttribute("src",/video\/hero-proof-2026-12-31\.mp4$/);
+      await video.evaluate(v=>v.pause());
     }
     await page.setViewportSize({width:390,height:844});
     await page.reload();
