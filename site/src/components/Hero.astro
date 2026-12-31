@@ -13,10 +13,12 @@ import AmbientVideo from "./AmbientVideo.astro";
 import LitFrame from "./LitFrame.astro";
 import DownloadButton from "./DownloadButton.tsx";
 import { previewCopy } from "../lib/preview-copy";
+import { heroProofCopy } from "../lib/hero-proof-copy";
 interface Props { locale?: Locale }
 const { locale = "en" } = Astro.props;
 const copy = messages(locale);
 const demo = previewCopy(locale);
+const proof = heroProofCopy[locale];
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const windows = localizedPath(base, locale, "windows/");
 
@@ -33,7 +35,7 @@ const windows = localizedPath(base, locale, "windows/");
   <div class="hero-grid relative max-w-[1240px] w-full mx-auto px-5 sm:px-6 grid lg:grid-cols-[1.15fr_1fr] gap-14 lg:gap-16 items-center lg:items-start">
     <div class="text-center lg:text-left" data-hero-copy>
       <h1 id="hero-title" class="t-display mx-auto lg:mx-0 max-w-[12ch]" data-words data-words-now>{copy.hero.title} <span class="text-halo">{copy.hero.halo}</span></h1>
-      <p class="t-lead mt-7 mx-auto lg:mx-0 max-w-[40ch]" data-reveal style="--i:3">{copy.hero.lead}</p>
+      <p class="t-lead mt-7 mx-auto lg:mx-0 max-w-[40ch]" data-reveal style="--i:3">{proof.lead}</p>
       <div class="hero-actions mt-6 flex flex-col items-center lg:items-start gap-2" data-reveal style="--i:4">
         <div class="hero-cta flex flex-wrap justify-center lg:justify-start items-stretch gap-3">
           {/* Buy first, without hiding the direct installer or the 3-minute demo. */}
@@ -50,16 +52,27 @@ const windows = localizedPath(base, locale, "windows/");
       </div>
     </div>
 
-    <figure class="hero-preview take m-0">
-      <LitFrame kind="phone" glow={["#45bfea", "#ea9c69"]} ratio="720 / 1000" class="lf--hero">
-      <AmbientVideo
-        src="media/hero.mp4"
-        poster="media/hero.jpg"
-        description={copy.hero.alt}
-        labels={copy.video}
-      />
+    <figure class="hero-preview take m-0" data-hero-proof data-overview-src={base + "media/hero.mp4"} data-overview-poster={base + "media/hero.jpg"} data-proof-src={base + "video/hero-proof-2026-12-31.mp4"} data-proof-poster={base + "video/hero-proof-2026-12-31.jpg"}>
+      <LitFrame kind="phone" glow={["#45bfea", "#ea9c69"]} class="lf--hero lf--hero-proof">
+        <div class="hero-proof-content">
+          <div class="hero-proof-video">
+            <AmbientVideo
+              src="media/hero.mp4"
+              poster="media/hero.jpg"
+              description={copy.hero.alt + " " + proof.description}
+              labels={copy.video}
+            />
+          </div>
+          <div class="hero-chapters" role="group" aria-label={proof.chaptersLabel}>
+            {proof.chapters.map((chapter, i) => <button type="button" class="hero-chapter" data-hero-chapter={[-1,0,6,9.2][i]} aria-pressed={i === 0 ? "true" : "false"}>
+              <img src={base + ["video/hero-chapter-overview.jpg","video/hero-chapter-find.jpg","video/hero-chapter-screens.jpg","video/hero-chapter-playlists.jpg"][i]} alt="" width={i === 0 ? 121 : 224} height="168" decoding="async" />
+              <span class="hero-chapter-title"><span class="hero-chapter-number" aria-hidden="true">0{i+1}</span> {chapter}</span>
+
+            </button>)}
+          </div>
+        </div>
       </LitFrame>
-      <figcaption class="take-caption">{copy.hero.caption}</figcaption>
+      <figcaption class="take-caption">{proof.caption}</figcaption>
     </figure>
     <div class="hero-details">
       <LicenseValue locale={locale} />
@@ -81,7 +94,78 @@ const windows = localizedPath(base, locale, "windows/");
   </div>
 </section>
 
+<script>
+  const proof = document.querySelector<HTMLElement>("[data-hero-proof]");
+  const video = proof?.querySelector("video");
+  const chapters = Array.from(proof?.querySelectorAll<HTMLButtonElement>("[data-hero-chapter]") ?? []);
+  if (proof && video && chapters.length) {
+    let showingOverview = true;
+    let pendingTime: number | null = null;
+    const sync = () => {
+      const current = showingOverview ? 0 : chapters.reduce((active, button, index) => {
+        return index > 0 && (pendingTime ?? video.currentTime) >= Number(button.dataset.heroChapter) ? index : active;
+      }, 1);
+      chapters.forEach((button, index) => button.setAttribute("aria-pressed", String(index === current)));
+    };
+
+    const show = (chapter: number) => {
+      const overview = chapter < 0;
+      const start = overview ? 0 : chapter;
+      if (overview !== showingOverview) {
+        showingOverview = overview;
+        pendingTime = start;
+        video.poster = (overview ? proof.dataset.overviewPoster : proof.dataset.proofPoster)!;
+        video.src = (overview ? proof.dataset.overviewSrc : proof.dataset.proofSrc)!;
+        video.width = overview ? 720 : 960;
+        video.height = overview ? 1000 : 720;
+        video.load();
+      } else {
+        pendingTime = null;
+        video.currentTime = start;
+      }
+      sync();
+      // The next clip is loaded only when selected or when the playing clip ends.
+      video.play().catch(() => {});
+    };
+    video.loop = false;
+    video.addEventListener("loadedmetadata", () => {
+      if (pendingTime === null) return;
+      video.currentTime = pendingTime;
+      pendingTime = null;
+      sync();
+    });
+    for (const button of chapters) button.addEventListener("click", () => show(Number(button.dataset.heroChapter)));
+    video.addEventListener("ended", () => show(showingOverview ? 0 : -1));
+    video.addEventListener("timeupdate", sync);
+    video.addEventListener("seeked", sync);
+  }
+</script>
+
 <style>
+  .hero-preview :global(.lf--hero-proof .lf__screen) { aspect-ratio:auto; background:#0b0b10; }
+  .hero-proof-content { display:flex; flex-direction:column; }
+  .hero-proof-video { height:clamp(360px,calc(100svh - var(--offer-stack-height, 0px) - 260px),570px); flex:none; overflow:hidden; background:#07080c; }
+  .hero-proof-video :global(video) { object-fit:contain; }
+  .hero-chapters { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.45rem; padding:.45rem .65rem .4rem; background:linear-gradient(180deg,#0d0e13,#09090d); }
+  .hero-chapter { display:flex; flex-direction:column; gap:.3rem; padding:.3rem 0; min-height:82px; align-items:flex-start; color:var(--color-fg-2); background:transparent; border:0; border-top:2px solid var(--color-hairline); font-size:.78rem; font-weight:600; line-height:1.28; text-align:left; cursor:pointer; }
+  .hero-chapter img { width:100%; height:auto; aspect-ratio:4/3; object-fit:contain; border-radius:.35rem; opacity:.88; background:#08090d; }
+  .hero-chapter-title { display:block; align-self:stretch; }
+  .hero-chapter-number { color:var(--color-fg-3); font-variant-numeric:tabular-nums; margin-right:.25em; font-size:.75em; }
+  .hero-chapter[aria-pressed="true"], .hero-chapter:hover { color:var(--color-fg); border-color:#45bfea; }
+  .hero-chapter[aria-pressed="true"] img,.hero-chapter:hover img { opacity:1; }
+  .hero-chapter[aria-pressed="true"] .hero-chapter-number { color:#45bfea; }
+  .hero-chapter:focus-visible { outline:2px solid #45bfea; outline-offset:2px; }
+  @media(min-width:1024px) { .hero-chapter img { height:64px; aspect-ratio:auto; } .hero-chapter { min-height:82px; } }
+  @media(max-width:1023px) {
+    .hero-proof-video { height:clamp(234px,77vw,420px); }
+    .hero-chapters { gap:.3rem; padding:.4rem; }
+    .hero-chapter { font-size:.72rem; min-height:64px; }
+  }
+  @media(max-width:767px) {
+    .hero-chapter { font-size:.66rem; }
+    .hero-proof-video { height:clamp(234px,69vw,315px); }
+    .hero-chapter-number { display:none; }
+  }
   .windows-proof { display:grid; grid-template-columns:minmax(0, 9.5rem) minmax(0,1fr); align-items:center; gap:.85rem; max-width:36rem; margin-inline:auto; text-align:left; border:1px solid var(--color-hairline); border-radius:1rem; padding:.75rem; background:rgba(255,255,255,.025); color:var(--color-fg); }
   .windows-proof img { width:100%; height:auto; border:1px solid var(--color-hairline); border-radius:.5rem; }
   .windows-proof strong { display:block; font-size:.86rem; line-height:1.25; }
@@ -99,7 +183,7 @@ const windows = localizedPath(base, locale, "windows/");
   .hero-proof-group .windows-proof { margin-top:0; }
   @media(min-width:1024px) {
     .hero-details { grid-template-columns:1.4fr 1fr; text-align:left; gap:1.5rem; }
-    .hero-preview { width:min(100%,33rem,calc((100svh - var(--offer-stack-height, 0px) - 115px)*.69)); margin-inline:auto; }
+    .hero-preview { width:min(100%,34rem,calc((100svh - var(--offer-stack-height, 0px) - 100px)*.74)); margin-inline:auto; }
     [data-hero-copy] .t-display { font-size:clamp(2.6rem,min(5.5vw,9.3vh),5.35rem); }
     [data-hero-copy] .t-lead { margin-top:1.1rem; line-height:1.42; }
     .hero-actions { margin-top:1.2rem; }

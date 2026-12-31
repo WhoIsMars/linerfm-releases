@@ -21,7 +21,7 @@ test("the title is the one promise, shown by the live desktop footage", async ({
   // 24/10/2026: la ripresa vera del telefono dell'owner al posto della clip resa dalla UI
   await expect(hero.locator("video[src$='media/hero.mp4']")).toHaveCount(1);
   // dalla 1.1.0 il desktop dal vivo c'e' anche su Windows: il sito lo dice dove lo mostra
-  await expect(hero.getByText("The live wallpaper runs on Windows too", { exact: false })).toBeVisible();
+  await expect(hero.getByText("Real recordings", { exact: false })).toBeVisible();
 });
 
 // Dalla 1.1.0 Windows ha notch (come striscia in alto), screensaver e desktop dal vivo:
