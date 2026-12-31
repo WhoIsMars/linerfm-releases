@@ -12,6 +12,7 @@ import { cachedJson, loadGithub, readDevices, readLedger, readOrders, type GhRel
 import { stripeCashFlow, stripeVerifiedSalesNet, type StripeSaleReceipt } from "./stripe-finance";
 import { STRIPE_SALES_SQL, stripeSaleTimes, stripeCheckoutGross, stripeAccountBalance, grossByCurrency, type GrossAmount } from "./stripe-sales";
 import { dashData, type FirstRunRow, type SocialFiles } from "./dash-data";
+import { readCheckoutFunnel } from "./checkout-funnel";
 import { metricoolInstagram, recordInstagram, type IgReading } from "./social-snapshots";
 import { PAGE } from "./dash/page";
 import { todayData } from "./dash-today";
@@ -174,7 +175,7 @@ async function numbers(env: Env, now: number, force: boolean, fetchImpl: typeof 
   const since = now - 30 * DAY;
   const load = async () => {
     const all = <T>(sql: string, ...b: unknown[]) => env.DB.prepare(sql).bind(...b).all<T>().then((r) => r.results ?? []);
-    const [hits, access, devices, social, ledger, orders, stripeRows, gh, firstRun] = await Promise.all([
+    const [hits, access, devices, social, ledger, orders, stripeRows, gh, firstRun, checkoutFunnel] = await Promise.all([
       all<Row>("SELECT ts, kind, ref, src, arch, sid, country FROM hits WHERE ts > ? ORDER BY ts", since),
       all<AccessRow>("SELECT rowid AS id, ts, kind, outcome, reason, device, key, country, os FROM access WHERE ts > ? AND rowid NOT IN (SELECT id FROM dismissed) ORDER BY ts", since),
       readDevices(env.DB),
@@ -184,6 +185,7 @@ async function numbers(env: Env, now: number, force: boolean, fetchImpl: typeof 
       all<{ created_at: number; sale_ref: string }>(STRIPE_SALES_SQL).catch(() => null),
       cachedJson<GhRelease[]>(env.DB, "github-releases", now, 30 * 60_000, () => loadGithub(fetchImpl)),
       all<FirstRunRow>("SELECT device, step, secs, ts, os, country FROM first_run WHERE ts > ? ORDER BY ts", since).catch(() => [] as FirstRunRow[]),
+      readCheckoutFunnel(env.DB, now),
     ]);
     let stripeSales: number[] | null = null;
     try { if (stripeRows !== null) stripeSales = stripeSaleTimes(stripeRows); } catch { /* unreadable Stripe ledger */ }
@@ -212,10 +214,10 @@ async function numbers(env: Env, now: number, force: boolean, fetchImpl: typeof 
     }
     const socialFiles = await piece<SocialFiles | null>(env, "social", null);
     if (socialFiles) socialFiles.igHistory = await piece<IgReading[]>(env, "instagram-metricool-history", []);
-    return { readAt: new Date(now).toISOString(), stripeStatus, dash: dashData({ hits, access: access.map((r) => ({ ...r, os: r.os ?? "" })), devices, social, ledger, orders, stripeSales, stripeGross, stripeGrossAsOf, stripeBalance, stripeNet, stripeCashFlow: cashFlow, gh, firstRun, socialFiles }, now) };
+    return { readAt: new Date(now).toISOString(), stripeStatus, dash: { ...dashData({ hits, access: access.map((r) => ({ ...r, os: r.os ?? "" })), devices, social, ledger, orders, stripeSales, stripeGross, stripeGrossAsOf, stripeBalance, stripeNet, stripeCashFlow: cashFlow, gh, firstRun, socialFiles }, now), checkoutFunnel } };
   };
   let data: Awaited<ReturnType<typeof load>> | null = null, error: string | null = null;
-  try { data = await cachedJson(env.DB, "dash-numbers-v10", now, force ? 0 : 5 * 60_000, load); } catch (e) { error = String(e); }
+  try { data = await cachedJson(env.DB, "dash-numbers-v11", now, force ? 0 : 5 * 60_000, load); } catch (e) { error = String(e); }
   if (!data) error ??= "numbers not read";
   const discord = await piece<unknown>(env, "discord", { err: "not pushed from the Mac yet" });
   const at = data ? romeStamp(Date.parse(String(data.readAt)), "").ts : null;

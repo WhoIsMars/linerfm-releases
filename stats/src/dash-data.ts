@@ -29,7 +29,7 @@ const accessOut = (r: AccessRow) => ({ id: r.id, ts: r.ts, kind: r.kind, outcome
 
 // I passi mostrati in "Downloaded, not bought", nell'ordine del primo avvio (nomi di usage.rs STEPS).
 const FUNNEL = ["launch", "track", "widget_shown", "main_window", "desktop_on", "alive_10m", "alive_30m", "second_launch", "buy_click"];
-const OWN_DEVICES = new Set(["8a995069"]);  // server Windows di prova dell'owner (Hetzner)
+export const OWN_DEVICES = new Set(["8a995069"]);  // server Windows di prova dell'owner (Hetzner)
 const STILL = 3 * DAY;                      // visto negli ultimi 3 giorni: non ha ancora smesso
 
 /** Chi apre l'app e non compra (la prova non c'è più dalla 1.7.2, 19/11/2026). Coorte: computer visti la prima volta
