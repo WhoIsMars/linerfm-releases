@@ -23,6 +23,13 @@ for(const locale of Object.keys(heroProofCopy) as Locale[]){
     await expect(hero.locator("a.purchase-cta")).toHaveAttribute("href",/^https:\/\/linerfm-license\.piccoletto\.workers\.dev\/buy\?/);
     await expect(hero.locator("a.purchase-cta")).toBeInViewport();
     await expect(video).toBeInViewport();
+    await expect(proof.locator("button[data-hero-chapter] img")).toHaveCount(3);
+    const frame=await proof.locator(".lf__bezel").boundingBox();
+    if(locale==="en"){
+      expect(frame?.width).toBeGreaterThanOrEqual(489);
+      expect(frame?.height).toBeGreaterThanOrEqual(671);
+    }
+    await expect.poll(()=>video.evaluate(v=>getComputedStyle(v).objectFit)).toBe("contain");
     await expect.poll(()=>video.evaluate(v=>v.paused)).toBe(true);
     if(locale==="en"){
       const decline=page.getByRole("button",{name:"Decline all",exact:true});
@@ -34,7 +41,7 @@ for(const locale of Object.keys(heroProofCopy) as Locale[]){
         });
       });
       await page.evaluate(()=>document.fonts.ready);
-      await page.screenshot({path:"/private/tmp/liner-hero-proof-31.YppYqw/LinerFM-hero-proof-desktop.png"});
+      await page.screenshot({path:test.info().outputPath("hero-proof-desktop.png")});
       await proof.getByRole("button",{name:copy.chapters[1]}).click();
       await expect.poll(()=>video.evaluate(v=>v.currentTime)).toBeGreaterThanOrEqual(6);
       await video.evaluate(v=>v.pause());
@@ -59,7 +66,11 @@ for(const locale of Object.keys(heroProofCopy) as Locale[]){
         });
       });
       await page.evaluate(()=>document.fonts.ready);
-      await page.screenshot({path:"/private/tmp/liner-hero-proof-31.YppYqw/LinerFM-hero-proof-mobile.png"});
+      const mobile=await proof.locator(".lf__bezel").boundingBox();
+      expect(mobile?.width).toBeGreaterThanOrEqual(330);
+      expect(mobile?.height).toBeLessThan(453);
+      await expect(hero.locator("a.purchase-cta")).toBeInViewport();
+      await page.screenshot({path:test.info().outputPath("hero-proof-mobile.png")});
     }
   });
 }
