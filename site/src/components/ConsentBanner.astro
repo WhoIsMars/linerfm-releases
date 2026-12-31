@@ -47,6 +47,7 @@ const copy = messages(locale);
 <script>
   import { isWeekOffer } from "../lib/week-offer";
   import { CHECKOUT_LINK_SELECTOR } from "../config/links";
+  import { browserAnalyticsOptOut } from "../lib/stats";
   import { HEYCATCH_CONSENT_EVENT, readHeyCatchConsent, writeHeyCatchConsent } from "../lib/heycatch-privacy";
   import {
     readConsent, writeConsent, clearTracking, ttclidFrom, readStoredTtclid, storeTtclid,
@@ -84,7 +85,7 @@ const copy = messages(locale);
 
   let started = false;
   function grant() {
-    if (started) return;
+    if (started || browserAnalyticsOptOut()) return;
     started = true;
     const clid = ttclidFrom(location.search);
     if (clid) storeTtclid(kv, clid);

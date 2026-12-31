@@ -23,6 +23,7 @@ const paypal = `${CHECKOUT_URL}?provider=lemon`;
   </main>
   <script>
     import {isWeekOffer} from "../lib/week-offer";
+    import {browserAnalyticsOptOut, privacyCheckoutHref} from "../lib/stats";
     const translations = {
       en:["Opening secure checkout…","Pay once. No subscription. Available methods and final price appear at checkout.","Continue to checkout","PayPal or card","Back to LinerFM"],
       it:["Apertura del checkout sicuro…","Paghi una volta sola. Nessun abbonamento. Metodi disponibili e prezzo finale nel checkout.","Vai al checkout","PayPal o carta","Torna a LinerFM"],
@@ -43,6 +44,9 @@ const paypal = `${CHECKOUT_URL}?provider=lemon`;
     const back=document.querySelector<HTMLAnchorElement>("[data-phone-back]");
     if(back&&locale!=="en")back.href=`/${locale}/#pricing`;
     const stripe=document.querySelector<HTMLAnchorElement>("[data-phone-stripe]");
+    const optedOut=browserAnalyticsOptOut();
+    document.querySelectorAll<HTMLAnchorElement>("[data-phone-stripe], [data-phone-paypal]").forEach(a=>{a.href=privacyCheckoutHref(a.href,optedOut)});
+    if (optedOut && back) { const u=new URL(back.href); u.searchParams.set("notrack", "1"); back.href=u.toString(); }
     let started=false;
     const activate=()=>{
       // Speculative image scanners, prerender and hidden tabs must not create
