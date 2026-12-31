@@ -53,7 +53,7 @@ test.describe("on a phone (375 px, iPhone)", () => {
     await page.clock.setFixedTime(new Date("2026-12-28T12:00:00Z")); // Regular price before the offer.
     await page.goto("/");
     const hero = page.locator("#top");
-    await expect(hero.getByRole("link", { name: "Email link · To Mac or PC", exact: true })).toBeVisible();
+    await expect(hero.getByRole("link", { name: "Email demo link · To Mac or PC", exact: true })).toBeVisible();
     await expect(hero.getByRole("link", { name: "Buy · €13.49" })).toBeVisible();
     await expect(hero.getByRole("textbox", { name: "Your email" })).toHaveCount(0);
   });

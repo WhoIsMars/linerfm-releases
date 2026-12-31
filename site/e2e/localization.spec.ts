@@ -54,7 +54,7 @@ test("switches languages on the Windows page and links back to the localized hom
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Un widget Spotify per il desktop di Windows");
   await expect(page.locator("link[hreflang=es]")).toHaveAttribute("href", "https://linerfm.xyz/es/windows/");
   await expect(page.getByRole("link", { name: "Pagina iniziale di LinerFM" })).toHaveAttribute("href", "/it/");
-  await expect(page.locator("main").getByRole("link", { name: /Scarica per Windows/ })).toHaveAttribute("href", /microsoft/);
+  await expect(page.locator("main").getByRole("link", { name: /Prova la demo di 3 minuti · Windows/ })).toHaveAttribute("href", /microsoft/);
 });
 
 test("fits the German navigation and language list on a 320px screen", async ({ page }) => {

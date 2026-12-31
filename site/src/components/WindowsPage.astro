@@ -11,11 +11,13 @@ import Footer from "./Footer.astro";
 import BuyCTA from "./BuyCTA.astro";
 import CheckoutShortcuts from "./CheckoutShortcuts.astro";
 import LicenseValue from "./LicenseValue.astro";
+import { previewCopy } from "../lib/preview-copy";
 import { localizedPath, messages, type Locale } from "../i18n";
 
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const copy = messages(locale);
+const demo = previewCopy(locale);
 
 const base = (import.meta.env.BASE_URL as string).replace(/\/?$/, "/");
 const home = localizedPath(base, locale);
@@ -48,9 +50,9 @@ const faqLd = JSON.stringify({
           <div class="windows-actions">
             <div class="windows-cta" id="windows-download">
               <BuyCTA locale={locale} />
-              <DownloadButton labels={{ ...copy.installer, keyTitle: copy.windows.demoTitle, keyText: [copy.windows.play, copy.windows.start, copy.windows.demoA].join(" ") }} downloadLabel={copy.nav.download} client:load windowsOnly secondary />
+              <DownloadButton labels={{ ...demo.installer, keyTitle: copy.windows.demoTitle, keyText: [copy.windows.play, copy.windows.start, copy.windows.demoA].join(" ") }} downloadLabel={demo.action} client:load windowsOnly secondary />
             </div>
-            <p class="windows-license" data-purchase-note>{copy.hero.fullLicense} {copy.pricing.perkUpdates} {copy.pricing.subscription}</p>
+            <p class="windows-license" data-purchase-note>{demo.paid} {copy.pricing.perkUpdates} {copy.pricing.subscription}</p>
             <p class="windows-demo-line">{copy.windows.heroDemo}</p>
             <CheckoutShortcuts locale={locale} class="windows-checkout" />
           </div>
