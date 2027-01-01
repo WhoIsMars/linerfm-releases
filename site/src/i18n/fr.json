@@ -119,7 +119,7 @@
     "checkout": "Paiement sécurisé avec Stripe (carte ou portefeuille numérique) ou Lemon Squeezy (PayPal ou carte), selon disponibilité. Vérifiez les taxes et le total avant de payer.",
     "paid": "Une licence est nécessaire. Il n’existe pas de formule gratuite.",
     "gift": "La clé de licence est envoyée à l’adresse e-mail utilisée lors du paiement. C’est un cadeau ? Transférez la clé.",
-    "refunds": "Les achats sont définitifs, sans remboursement. {link}.",
+    "refunds": "Pas de remboursement volontaire en cas de changement d’avis. Les droits impératifs du consommateur et les conditions applicables du vendeur restent valables. {link}.",
     "terms": "Conditions complètes (CLUF)"
   },
   "community": {
@@ -154,7 +154,7 @@
     "trialQ": "Y a-t-il une période d’essai ?",
     "trialA": "Il existe une démo de 3 minutes : téléchargez LinerFM, lancez un morceau et regardez votre bureau le suivre, une fois par ordinateur. Il n’y a pas d’essai plus long. Ensuite, c’est 13,49 € en paiement unique, sur Mac et Windows.",
     "refundsQ": "Puis-je demander un remboursement ?",
-    "refundsA": "Les achats sont définitifs, sans remboursement. En cas de problème avec l’app, contactez-nous sur Discord ou à hello@linerfm.xyz. Les conditions complètes figurent sur la page de licence (CLUF).",
+    "refundsA": "Nous ne proposons pas de remboursement volontaire en cas de changement d’avis au-delà des droits impératifs du consommateur ou des droits prévus par les conditions du vendeur identifié. En cas de non-livraison, de défaut de conformité, de droit de rétractation ou de contestation de paiement applicable, contactez le vendeur ou hello@linerfm.xyz. Conditions complètes sur la page de licence (CLUF).",
     "giftQ": "Puis-je offrir LinerFM ?",
     "giftA": "Oui. Achetez-le avec votre e-mail et n’activez pas la clé : elle arrive par e-mail, en général en une minute. Transférez cet e-mail à une personne et la licence est à elle, sur son Mac ou son PC Windows. Il lui faut Spotify, Apple Music, YouTube Music ou SoundCloud. Les cadeaux ne sont pas remboursés non plus : vérifiez d’abord que son ordinateur est compatible.",
     "includedQ": "Que comprend la licence ?",

@@ -12,7 +12,15 @@ test("EULA describes the one-time three-minute demo and preserves legacy trial t
   await expect(trial).not.toContainText("watch the videos");
   await expect(page.locator("#license")).toContainText("personal and non-transferable license");
   await expect(page.locator("#updates")).toContainText("including future major versions");
-  await expect(page.locator("#refunds")).toContainText("All purchases are final");
+  const refunds = page.locator("#refunds");
+  await expect(refunds).toContainText("We do not offer a voluntary change-of-mind refund");
+  await expect(refunds).toContainText("does not limit mandatory consumer rights");
+  await expect(refunds).toContainText("separate prior express consent");
+  await expect(refunds).toContainText("durable medium");
+  await expect(refunds).toContainText("Buying or accepting general terms alone does not remove this right");
+  await expect(refunds).toContainText("withdrawal function");
+  await expect(refunds).toContainText("proportionate price reduction");
+  await expect(refunds).not.toContainText("no refunds, for any reason");
   await expect(page.locator("#price")).toContainText("There is no subscription and nothing renews.");
   await expect(page.locator("#price")).toContainText("applicable VAT or sales tax");
   await expect(page.locator("main")).toContainText("Last updated: 2026-12-29.");

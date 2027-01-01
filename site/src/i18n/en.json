@@ -119,7 +119,7 @@
     "checkout": "Secure checkout with Stripe (card or wallet) or Lemon Squeezy (PayPal or card), where available. Review taxes and the final total before paying.",
     "paid": "A license is required: there is no free tier.",
     "gift": "Your license key goes to the email address you use at checkout. Buying it as a gift? Forward the key.",
-    "refunds": "All purchases are final, no refunds. {link}.",
+    "refunds": "No voluntary change-of-mind refunds. Mandatory consumer rights and applicable seller terms still apply. {link}.",
     "terms": "Full terms (EULA)"
   },
   "community": {
@@ -154,7 +154,7 @@
     "trialQ": "Is there a free trial?",
     "trialA": "There is a 3-minute demo: download LinerFM, play a song and see your own desktop follow it, once per computer. There is no free trial beyond that. LinerFM is €13.49 once, on Mac and Windows.",
     "refundsQ": "Can I get a refund?",
-    "refundsA": "No. All purchases are final and there are no refunds. If the app gives you trouble, write to us in Discord or at hello@linerfm.xyz and we help you get it working. Full terms on the License (EULA) page.",
+    "refundsA": "We do not offer voluntary change-of-mind refunds beyond mandatory consumer rights or rights under the identified seller’s terms. If delivery fails, the software does not conform, or you have an applicable withdrawal or payment dispute right, contact the seller or hello@linerfm.xyz. Full terms on the License (EULA) page.",
     "giftQ": "Can I buy LinerFM as a gift?",
     "giftA": "Yes. Buy it with your own email and don't activate the key: it arrives by email, usually within a minute. Forward that email to one person and the license is theirs, on their Mac or Windows PC. They need Spotify, Apple Music, YouTube Music or SoundCloud. Gifts are final too, so check that their computer is supported first.",
     "includedQ": "What does my license include?",

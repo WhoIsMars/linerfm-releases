@@ -119,7 +119,7 @@
     "checkout": "Sicher bezahlen mit Stripe (Karte oder Wallet) oder Lemon Squeezy (PayPal oder Karte), je nach Verfügbarkeit. Prüfe Steuern und Gesamtbetrag vor der Zahlung.",
     "paid": "Eine Lizenz ist erforderlich. Es gibt keine kostenlose Version.",
     "gift": "Der Lizenzschlüssel wird an deine beim Bezahlen angegebene E-Mail-Adresse gesendet. Ein Geschenk? Leite den Schlüssel weiter.",
-    "refunds": "Käufe sind endgültig. Erstattungen sind ausgeschlossen. {link}.",
+    "refunds": "Keine freiwillige Erstattung bei bloßer Meinungsänderung. Zwingende Verbraucherrechte und geltende Verkäuferbedingungen bleiben unberührt. {link}.",
     "terms": "Vollständige Bedingungen (EULA)"
   },
   "community": {
@@ -154,7 +154,7 @@
     "trialQ": "Gibt es eine Testphase?",
     "trialA": "Es gibt eine Demo von 3 Minuten: Lade LinerFM herunter, spiele einen Song ab und sieh, wie dein Desktop ihm folgt, einmal pro Computer. Eine längere Testphase gibt es nicht. Danach kostet es einmalig 13,49 €, auf Mac und Windows.",
     "refundsQ": "Kann ich eine Erstattung bekommen?",
-    "refundsA": "Käufe sind endgültig. Erstattungen sind ausgeschlossen. Bei Problemen helfen wir auf Discord oder unter hello@linerfm.xyz. Die vollständigen Bedingungen stehen auf der Lizenzseite (EULA).",
+    "refundsA": "Wir bieten keine freiwillige Erstattung bei bloßer Meinungsänderung über zwingende Verbraucherrechte oder Rechte nach den Bedingungen des angegebenen Verkäufers hinaus an. Bei Nichtlieferung, Vertragswidrigkeit, einem anwendbaren Widerrufsrecht oder einer Zahlungsbeanstandung wende dich an den Verkäufer oder hello@linerfm.xyz. Vollständige Bedingungen auf der Lizenzseite (EULA).",
     "giftQ": "Kann ich LinerFM verschenken?",
     "giftA": "Ja. Kaufe es mit deiner E-Mail-Adresse und aktiviere den Schlüssel nicht: Er kommt per E-Mail, meist innerhalb einer Minute. Leite diese E-Mail an eine Person weiter, dann gehört die Lizenz ihr, auf ihrem Mac oder Windows-PC. Sie braucht Spotify, Apple Music, YouTube Music oder SoundCloud. Auch Geschenke werden nicht erstattet, prüfe also vorher, ob der Computer unterstützt wird.",
     "includedQ": "Was enthält die Lizenz?",

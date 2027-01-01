@@ -119,7 +119,7 @@
     "checkout": "Pagamento sicuro con Stripe (carta o wallet) o Lemon Squeezy (PayPal o carta), dove disponibili. Verifica le imposte e il totale prima di pagare.",
     "paid": "Serve una licenza. Non esiste un piano gratuito.",
     "gift": "La chiave di licenza viene inviata all’indirizzo email usato al checkout. È un regalo? Inoltra la chiave.",
-    "refunds": "Gli acquisti sono definitivi e non sono previsti rimborsi. {link}.",
+    "refunds": "Nessun rimborso volontario per ripensamento. Restano validi i diritti inderogabili del consumatore e le condizioni applicabili del venditore. {link}.",
     "terms": "Condizioni complete (EULA)"
   },
   "community": {
@@ -154,7 +154,7 @@
     "trialQ": "C’è un periodo di prova?",
     "trialA": "C’è una demo di 3 minuti: scarica LinerFM, metti una canzone e guarda il tuo desktop seguirla, una volta per computer. Non c’è una prova più lunga. Poi costa 13,49 € una tantum, su Mac e Windows.",
     "refundsQ": "Posso chiedere un rimborso?",
-    "refundsA": "Gli acquisti sono definitivi e non sono previsti rimborsi. Per problemi con l’app, scrivici su Discord o a hello@linerfm.xyz e ti aiuteremo. Le condizioni complete sono nella pagina della licenza (EULA).",
+    "refundsA": "Non offriamo rimborsi volontari per ripensamento oltre ai diritti inderogabili del consumatore e quelli previsti dalle condizioni del venditore indicato. Per mancata consegna, difetto di conformità, diritto di recesso o contestazione di pagamento applicabili, contatta il venditore o hello@linerfm.xyz. Condizioni complete nella pagina Licenza (EULA).",
     "giftQ": "Posso regalare LinerFM?",
     "giftA": "Sì. Comprala con la tua email e non attivare la chiave: arriva per email, di solito entro un minuto. Inoltra quell'email a una persona e la licenza è sua, sul suo Mac o PC Windows. Deve usare Spotify, Apple Music, YouTube Music o SoundCloud. Anche i regali non sono rimborsabili, quindi controlla prima che il suo computer sia compatibile.",
     "includedQ": "Cosa include la licenza?",
