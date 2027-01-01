@@ -93,6 +93,49 @@ describe("private Today aggregates", () => {
     ]);
   });
 
+  it("shows the 10 paid-order goal and same-tab acquisition signals without leaking identifiers", async () => {
+    const { db, request } = await setup();
+    db.exec("ALTER TABLE hits ADD COLUMN client TEXT NOT NULL DEFAULT ''");
+    const t = now - 60_000;
+    db.exec(`INSERT INTO hits (ts,kind,path,ref,src,arch,sid,country,client) VALUES
+      (${t - 10},'view','/','','youtube_launch','','session-alpha','','desktop'),
+      (${t - 9},'view','/','','youtube_launch','','session-alpha','','desktop'),
+      (${t - 8},'pricing_view','/','','youtube_launch','','session-alpha','','desktop'),
+      (${t - 7},'pricing_view','/','','youtube_launch','','session-alpha','','desktop'),
+      (${t - 6},'checkout','/','','youtube_launch','','session-alpha','','desktop'),
+      (${t - 5},'checkout','/','','youtube_launch','','session-alpha','','desktop'),
+      (${t - 4},'download','/','','youtube_launch','windows-store','session-alpha','','desktop'),
+      (${t - 3},'download','/','','youtube_launch','windows','session-alpha','','desktop'),
+      (${t - 2},'view','/','google.it','','','session-beta','','mobile'),
+      (${t - 1},'checkout','/','','','','session-beta','','mobile'),
+      (${t},'download','/','','','apple-silicon','session-beta','','mobile'),
+      (${t},'view','/','','','','session-unknown','',''),
+      (${t},'checkout','/','','','','session-orphan','',''),
+      (${t},'view','/','','test','','session-owner','','desktop'),
+      (${t},'checkout','/','','test','','session-owner','','desktop'),
+      (${t - 8 * 86400000},'view','/','','','','session-old','','desktop')`);
+    const response = (await request())!;
+    const raw = await response.text();
+    expect(raw).not.toContain('session-');
+    expect(JSON.parse(raw)).toMatchObject({ growth: {
+      dailyTarget: 10,
+      priorWeek: { from: "2026-11-29", through: "2026-12-05", target: 70, orders: { value: 1, state: "complete" } },
+      acquisition: { from: "2026-11-30", through: "2026-12-06", viewed: 3, pricing: 1, buy: 2, downloads: 2,
+        store: 1, macFile: 1, windowsFile: 1, otherDownload: 0, todayBuyClicks: 3,
+        clients: { desktop: 1, mobile: 1, unknown: 1 },
+        sources: expect.arrayContaining([ { name: "YouTube", viewed: 1, buy: 1 }, { name: "Google", viewed: 1, buy: 1 }, { name: "Direct / unknown", viewed: 1, buy: 0 } ]) },
+    } });
+  });
+
+  it("preserves unknown clients and missing coverage instead of presenting zero", async () => {
+    const { db, request } = await setup(async () => new Response(null, { status: 503 }));
+    db.exec(`INSERT INTO hits (ts,kind,path,ref,src,arch,sid,country) VALUES (${now - 1000},'view','/','','','','legacy-tab','')`);
+    const initial = await (await request())!.json();
+    expect(initial).toMatchObject({ growth: { priorWeek: { orders: { value: 0, state: "partial" } }, acquisition: { clients: { unknown: 1, mobile: 0, desktop: 0 } } } });
+    db.exec("DROP TABLE hits");
+    expect(await (await request(now + 1))!.json()).toMatchObject({ growth: { acquisition: null } });
+  });
+
   it("starts a fresh sales reading at Rome midnight even inside the cache lifetime", async () => {
     const { request } = await setup();
     const before = Date.parse("2026-12-05T23:59:30+01:00");

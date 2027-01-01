@@ -44,6 +44,34 @@ figure and goal are typed in the page and live only in `dash_snapshot` (`wallet-
 Payouts dated up to the day that figure was saved are treated as already in it. Bank dates need the Stripe key to read
 the account's payout schedule; without that permission the page says so and shows no estimated bank date.
 
+### Sales growth (Today)
+
+The 10 paid-order daily target uses the existing Rome-day Stripe license ledger
+and paid Lemon Squeezy orders, never activations or download counts. The previous
+seven **completed** Rome calendar days are compared with 70 orders. Partial or
+missing provider coverage shows known counts only, without a gap or pace estimate.
+The existing gross, verified Stripe net, estimated Lemon net and wallet remain
+separate; no combined net estimate is introduced.
+
+The acquisition section reads only existing `hits` types (`view`, `pricing_view`,
+`download`, `checkout`) in the same Today read. The seven Rome dates including
+Today are deduplicated by viewed tab; pricing, Buy clicks and downloads describe
+signals on those same tabs, not a sequential conversion funnel or people. Source
+and client come from the first view in that range. Other or unknown sources and
+missing client data stay visible; download destination groups may overlap.
+Checkout attention compares the independent current-day Buy-click and paid-order
+counts only when both provider counts are readable; it is not attribution or proof
+of abandonment. Explicit test source tags are excluded using the current filter;
+site opt-out is applied during collection. Historical untagged traffic cannot be
+retroactively attributed to the owner. No extra collection, identifier output,
+provider API call, database migration, or dashboard write is needed.
+
+Use `node test/growth-browser.mjs [screenshot-dir]` to exercise the generated page
+with synthetic data, offline in a transient headless browser. Re-run
+`scripts/copy-dash-page.mjs` from the intended raw template before any authorized
+release and review the generated bundle diff. This change leaves the local raw
+template, all other dashboard tabs and provider/consent/security code unchanged.
+
 ### Newsletter (separate optional consent)
 
 - Uses `POST /newsletter` on this Worker, with plain-text JSON `{email,locale,consent:true,version}`; only linerfm.xyz/www origins. No reuse of leads, order data, customer accounts or trial emails. No public list endpoint.

@@ -1,5 +1,6 @@
 import { cachedJson } from "./admin";
-import { DAY, TEST_SOURCES, type Env, type Row } from "./dashboard";
+import { DAY, TEST_SOURCES, type Env } from "./dashboard";
+import { growthData, type GrowthHit } from "./dash-growth";
 import { grossByCurrency, STRIPE_SALES_SQL, stripeCheckoutGross, stripeSaleTimes, type GrossAmount } from "./stripe-sales";
 
 const ZONE = "Europe/Rome";
@@ -22,7 +23,6 @@ type PaidLemon = { ts: number; cents: number; currency: unknown };
 type Sales = {
   day: string; at: number; stripe: Provider; lemon: Provider; orders: Record<string, Reading>;
 };
-type Hit = Pick<Row, "ts" | "sid"> & { kind: "view" | "download" };
 
 function combined(a: number | null, b: number | null): Reading {
   if (a === null && b === null) return { value: null, state: "unavailable" };
@@ -142,10 +142,13 @@ export async function todayData(env: Env & { DASH_STRIPE_READ_KEY?: string }, fe
   const since = Number.isSafeInteger(cutoff) && cutoff >= first && cutoff < midnight
     ? { at: cutoff, visits: 0, downloads: 0 } : null;
   const tags = [...TEST_SOURCES];
+  // Same read and explicit test-tag exclusion as Today. The optional client
+  // migration may be absent on an older DB; those view tabs stay unknown.
+  const hitQuery = (client: string) => env.DB.prepare(`SELECT ts, kind, sid, src, ref, arch, ${client} FROM hits WHERE ts >= ? AND ts <= ?
+      AND kind IN ('view', 'download', 'checkout', 'pricing_view') AND src NOT IN (${tags.map(() => "?").join(",")}) ORDER BY ts`)
+    .bind(first, now, ...tags).all<GrowthHit>();
   const [hits, sales, refusals] = await Promise.all([
-    env.DB.prepare(`SELECT ts, kind, sid FROM hits WHERE ts >= ? AND ts <= ?
-      AND kind IN ('view', 'download') AND src NOT IN (${tags.map(() => "?").join(",")}) ORDER BY ts`)
-      .bind(first, now, ...tags).all<Hit>().then((r) => r.results ?? []).catch(() => null),
+    hitQuery("client").catch(() => hitQuery("'' AS client")).then((r) => r.results ?? []).catch(() => null),
     readSales(env, fetchImpl, now, dates, force),
     env.DB.prepare(`SELECT COUNT(*) AS n FROM access WHERE ts >= ? AND ts <= ?
       AND kind = 'activate' AND outcome = 'refused' AND rowid NOT IN (SELECT id FROM dismissed)`)
@@ -154,6 +157,7 @@ export async function todayData(env: Env & { DASH_STRIPE_READ_KEY?: string }, fe
 
   const counts = new Map(dates.map((date) => [date, { visits: new Set<string>(), downloads: new Set<string>() }]));
   for (const hit of hits ?? []) {
+    if (hit.kind !== "view" && hit.kind !== "download") continue;
     const date = counts.get(romeDay(hit.ts));
     if (!date) continue;
     const metric = hit.kind === "view" ? "visits" : "downloads";
@@ -168,5 +172,6 @@ export async function todayData(env: Env & { DASH_STRIPE_READ_KEY?: string }, fe
   const unavailable = { orders: null, gross: null };
   const providers = { stripe: sales?.stripe ?? unavailable, lemon: sales?.lemon ?? unavailable };
   return { ...days.at(-1)!, at: now, nextMidnight, salesAt: sales?.at ?? null, gross: grossEur(providers.stripe, providers.lemon),
-    providers, days, since: hits ? since : null, refusals };
+    providers, days, since: hits ? since : null, refusals,
+    growth: growthData(hits, days, romeMidnight(dates.at(-7)!), midnight) };
 }

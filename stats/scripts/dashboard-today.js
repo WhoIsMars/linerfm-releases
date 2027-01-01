@@ -89,6 +89,53 @@ function todayHead(day, message, salesAt = null) {
       <button class="btn" type="button" id="today-refresh">${icon("refresh")}Refresh</button></div></header>`;
 }
 
+function growthGoal(reading, target, unit, period) {
+  const complete = reading?.state === "complete" && Number.isSafeInteger(reading.value);
+  const known = Number.isSafeInteger(reading?.value) ? reading.value : null;
+  if (!complete) return `<div class="growth-target incomplete"><strong>${known == null ? "Unavailable" : N(known) + " known"}</strong><p>${known == null ? "Order coverage unavailable" : "Partial provider coverage"} · target ${N(target)} ${unit}</p></div>`;
+  const left = Math.max(0, target - known);
+  return `<div class="growth-target"><div class="growth-tally"><strong${known > 0 ? ' data-positive="true"' : ""}>${N(known)}</strong><span>/ ${N(target)} ${unit}</span></div>
+    <progress max="${target}" value="${Math.min(known, target)}" aria-label="${esc(period)} goal progress"></progress>
+    <p>${left ? `<b>${N(left)}</b> to goal` : '<b class="growth-achieved">Goal reached</b>'}</p></div>`;
+}
+
+function growthBreakdown(acq) {
+  if (!acq) return '<p class="growth-unavailable">Website acquisition data is unavailable.</p>';
+  const share = (n) => acq.viewed ? `${Math.round(1000 * n / acq.viewed) / 10}%` : "—";
+  const destinations = [["Windows Store", acq.store], ["Mac installer", acq.macFile], ["Windows installer", acq.windowsFile], ["Other / unknown", acq.otherDownload]];
+  const clients = [["Desktop", acq.clients.desktop], ["Mobile / tablet", acq.clients.mobile], ["Unknown", acq.clients.unknown]];
+  return `<details class="growth-breakdown"><summary>Sources, devices &amp; downloads <span>${N(acq.viewed)} viewed tabs</span></summary>
+    <div class="growth-detail-grid">
+      <section><h3>Acquisition sources</h3>
+        ${acq.sources.length ? `<table><thead><tr><th>Source</th><th>Viewed</th><th>Buy clicks</th></tr></thead><tbody>${acq.sources.map(s => `<tr><th>${esc(s.name)}</th><td>${N(s.viewed)}</td><td>${N(s.buy)}</td></tr>`).join("")}</tbody></table>` : '<p class="growth-unavailable">No viewed tabs in this period.</p>'}</section>
+      <section><h3>Device type</h3><dl>${clients.map(([name, value]) => `<div><dt>${name}</dt><dd>${N(value)} <small>${share(value)}</small></dd></div>`).join("")}</dl>
+        <h3>Download destinations</h3><dl>${destinations.map(([name, value]) => `<div><dt>${name}</dt><dd>${N(value)}</dd></div>`).join("")}</dl></section>
+    </div><p>First viewed source and device per tab. Destination counts can overlap when a tab clicks several installers. Direct / unknown and missing device type stay separate.</p></details>`;
+}
+
+function todayGrowth(data) {
+  const g = data.growth;
+  if (!g) return "";
+  const acq = g.acquisition, history = g.priorWeek;
+  const share = (n) => acq.viewed ? `${Math.round(1000 * n / acq.viewed) / 10}% of viewed tabs` : "No viewed tabs";
+  const acquisition = acq ? `<div class="growth-window"><span>${esc(todayDate(acq.from))} – ${esc(todayDate(acq.through))} · today in progress</span></div>
+    <div class="growth-steps">${[["Viewed tabs", acq.viewed, false], ["Saw pricing", acq.pricing, true], ["Download click", acq.downloads, true], ["Buy click", acq.buy, true]].map(([label, count, ratio]) =>
+      `<div><span>${label}</span><strong>${N(count)}</strong>${ratio ? `<small>${share(count)}</small>` : '<small>Unique tabs</small>'}</div>`).join("")}</div>
+    <p class="growth-note">Same-tab website signals, not installs or an ordered funnel. Buy clicks are not payments. Explicit test tags are excluded; opt-outs block site hits at collection. Untagged history cannot be identified as owner traffic.</p>
+    ${acq.todayBuyClicks > 0 && data.orders?.state === "complete" && data.orders.value === 0 ? `<p class="growth-check"><b>Check checkout:</b> ${N(acq.todayBuyClicks)} ${acq.todayBuyClicks === 1 ? "tab clicked" : "tabs clicked"} Buy today; no paid orders recorded. Events are not linked to orders. <a href="#sales">Sales details</a></p>` : ""}`
+    : '<p class="growth-unavailable">Website acquisition data is unavailable.</p>';
+  const average = history.orders.state === "complete" && Number.isSafeInteger(history.orders.value) ? `<small>${(history.orders.value / 7).toFixed(1)} paid orders/day</small>` : "";
+  return `<section class="today-growth" aria-label="Sales growth">
+    <div class="growth-card growth-goals"><header><h2>Sales goal</h2><span>${N(g.dailyTarget)} paid orders per day</span></header>
+      <div class="growth-pair"><div><h3>Today</h3>${growthGoal(data.orders, g.dailyTarget, "paid orders", "Today")}</div>
+        <div><h3>Last 7 completed days</h3>${growthGoal(history.orders, history.target, "paid orders", "Last 7 completed days")}${average}</div></div>
+      <p class="growth-note">Stripe license ledger and paid Lemon Squeezy orders, not activations. Goals are not estimated from incomplete provider data. <a class="growth-link" href="#sales">Revenue and net details</a></p>
+    </div>
+    <div class="growth-card growth-acquisition"><header><h2>Acquisition</h2><span>Recent 7 Rome dates</span></header>${acquisition}</div>
+    ${acq ? growthBreakdown(acq) : ""}
+  </section>`;
+}
+
 function todayRender(data, earlier, message) {
   const prior = overviewVisitKey.previous;
   const since = data.since && prior ? `<section class="today-since"><div><h2>Since your last visit</h2>
@@ -106,6 +153,7 @@ function todayRender(data, earlier, message) {
       ${todayMetric(data, earlier, "gross", "Gross revenue", todayProviders(data.providers))}
     </section>
     <p class="today-comparison">${esc(comparison)} History is saved in this browser.</p>
+    ${todayGrowth(data)}
     <div class="wallet-slot"></div>
     ${since}${todayAttention(data)}${heroHtml(data.days)}
     <p class="today-footnote">Gross is the amount customers paid, including tax, before fees and partial refunds. Fully refunded orders are excluded.${currencies ? " Other currencies appear in the provider breakdown at their original amounts." : ""}</p>
@@ -151,7 +199,10 @@ async function overview(refresh = false) {
     const data = await api("/api/today?" + query);
     if (!onTab("overview")) return;
     const focusIndex = document.activeElement?.dataset.chartIndex;
+    const growthOpen = view.querySelector(".growth-breakdown")?.open ?? false;
     mountWallet(view, () => { view.innerHTML = todayRender(data, todayLast, "Updated " + todayTime(data.at)); });
+    const growthDetails = view.querySelector(".growth-breakdown");
+    if (growthDetails) growthDetails.open = growthOpen;
     bindOverviewChart(view, focusIndex == null ? null : Number(focusIndex));
     todayLast = data;
     const untilMidnight = data.nextMidnight - data.at;
@@ -160,7 +211,10 @@ async function overview(refresh = false) {
   } catch (error) {
     if (error.message === LEFT_VIEW || !onTab("overview")) return;
     if (todayLast?.day === todayRome()) {
+      const growthOpen = view.querySelector(".growth-breakdown")?.open ?? false;
       mountWallet(view, () => { view.innerHTML = todayRender(todayLast, null, "Refresh failed · last reading " + todayTime(todayLast.at)); });
+      const growthDetails = view.querySelector(".growth-breakdown");
+      if (growthDetails) growthDetails.open = growthOpen;
       bindOverviewChart(view);
     } else {
       mountWallet(view, () => { view.innerHTML = `<div class="today-overview">${todayHead(todayRome(), "Today's data is unavailable")}
