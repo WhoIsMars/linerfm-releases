@@ -1,3 +1,4 @@
+import { dodoToday } from "./dash-dodo";
 import { cachedJson } from "./admin";
 import { DAY, TEST_SOURCES, type Env } from "./dashboard";
 import { growthData, type GrowthHit } from "./dash-growth";
@@ -149,12 +150,13 @@ export async function todayData(env: Env & { DASH_STRIPE_READ_KEY?: string }, fe
       AND (kind IN ('view', 'download') OR (ts >= ? AND kind IN ('checkout', 'pricing_view')))
     AND src NOT IN (${tags.map(() => "?").join(",")}) ORDER BY ts`)
     .bind(first, now, acquisitionStart, ...tags).all<GrowthHit>();
-  const [hits, sales, refusals] = await Promise.all([
+  const [hits, sales, refusals, dodo] = await Promise.all([
     hitQuery("client").catch(() => hitQuery("'' AS client")).then((r) => r.results ?? []).catch(() => null),
     readSales(env, fetchImpl, now, dates, force),
     env.DB.prepare(`SELECT COUNT(*) AS n FROM access WHERE ts >= ? AND ts <= ?
       AND kind = 'activate' AND outcome = 'refused' AND rowid NOT IN (SELECT id FROM dismissed)`)
       .bind(midnight, now).first<{ n: number }>().then((r) => r?.n ?? null).catch(() => null),
+    env.DASH_DODO_BOOK === "1" ? dodoToday(env.DB, midnight, now) : undefined,
   ]);
 
   const counts = new Map(dates.map((date) => [date, { visits: new Set<string>(), downloads: new Set<string>() }]));
@@ -174,6 +176,6 @@ export async function todayData(env: Env & { DASH_STRIPE_READ_KEY?: string }, fe
   const unavailable = { orders: null, gross: null };
   const providers = { stripe: sales?.stripe ?? unavailable, lemon: sales?.lemon ?? unavailable };
   return { ...days.at(-1)!, at: now, nextMidnight, salesAt: sales?.at ?? null, gross: grossEur(providers.stripe, providers.lemon),
-    providers, days, since: hits ? since : null, refusals,
+    ...(dodo === undefined ? {} : { dodo }), providers, days, since: hits ? since : null, refusals,
     growth: growthData(hits, days, acquisitionStart, midnight) };
 }

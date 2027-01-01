@@ -31,7 +31,7 @@ async function setup(fetchImpl: typeof fetch = async (input) => {
   const request = (at = now, since = "", headers: HeadersInit = auth) => handleDashOnline(
     new Request("https://stats.example/dashboard/api/today" + since, { headers }), env, at, fetchImpl,
   );
-  return { db, request };
+  return { db, request, env };
 }
 
 describe("private Today aggregates", () => {
@@ -265,4 +265,23 @@ describe("previous successful Overview visit", () => {
     expect(overviewChange(point(prev.day, now, 20, true), prev, "orders")).toBeNull();
     expect(overviewChange(point(prev.day, now, 20, true), prev, "gross")).toBeNull();
   });
+});
+
+it("reports Dodo separately without identifiers, invented net or unknown dates in today",async()=>{
+ const {db,request,env}=await setup();
+ Object.assign(env,{DASH_DODO_BOOK:"1"});
+ db.exec(`CREATE TABLE dodo_live_summary(paid_ms,currency,gross_minor,stage,refund,disputed,net_minor);
+ INSERT INTO dodo_live_summary VALUES(${now-1000},'INR',99900,'held','partial',1,NULL),(NULL,'EUR',999,'pending','none',0,NULL);`);
+ const result=await (await request())!.json() as Today;
+ expect(result.dodo).toMatchObject({undated:1, currencies:[{currency:"INR",paid:1,last_success_ms:now-1000,gross_minor:99900,held:1,fulfilled:0,partial:1,disputed:1,net_minor:null}]});
+ expect(PAGE).toContain("Dodo Payments");
+});
+it("does not imply zero during a Dodo ledger outage and stays absent by default",async()=>{
+ const {env,request,db}=await setup();
+ db.exec(`INSERT INTO licenses VALUES ('stripe','cs_live_a','pi_a',${now / 1000 - 100},'active')`);
+ expect(await (await request())!.json()).not.toHaveProperty("dodo");
+ Object.assign(env,{DASH_DODO_BOOK:"1"});
+ const result=await (await request())!.json() as Today;
+ expect(result.dodo).toBeNull();
+ expect(result.providers.stripe.orders).toBeGreaterThan(0);
 });

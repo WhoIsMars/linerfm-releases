@@ -136,6 +136,22 @@ function todayGrowth(data) {
   </section>`;
 }
 
+function dodoPanel(book) {
+  if (book === undefined) return "";
+  const title = "<h2>Dodo Payments · Today in Rome</h2>";
+  if (book === null) return '<section class="growth-card">' + title + '<p>Ledger unavailable.</p></section>';
+  const entries = book.currencies.map(r => {
+    const gross = Number.isSafeInteger(r.gross_minor) && ["EUR","PLN","INR","BRL"].includes(r.currency)
+      ? todayMoney(r.gross_minor,r.currency) : "Unavailable";
+    return `<h3>${esc(r.currency || "Unknown currency")} · ${N(r.paid)} paid · ${esc(gross)} gross</h3>
+      <p>Last success ${esc(todayTime(r.last_success_ms))} · ${N(r.fulfilled)} fulfilled · ${N(r.pending)} awaiting delivery · ${N(r.held)} held</p>
+      <p>${N(r.full)} full refunds · ${N(r.partial)} partial refunds · ${N(r.disputed)} with disputes</p>`;
+  }).join("");
+  return `<section class="growth-card">${title}${entries || "<p>No dated payments today.</p>"}
+    <p>Fulfilled means the mail service accepted the license message. Net settlement unavailable. Gross is before refunds. ${N(book.undated)} payments without a success timestamp across all dates.</p>
+    <small>Separate ledger. Sales totals and goals cover Stripe and Lemon Squeezy.</small></section>`;
+}
+
 function todayRender(data, earlier, message) {
   const prior = overviewVisitKey.previous;
   const since = data.since && prior ? `<section class="today-since"><div><h2>Since your last visit</h2>
@@ -153,6 +169,7 @@ function todayRender(data, earlier, message) {
       ${todayMetric(data, earlier, "gross", "Gross revenue", todayProviders(data.providers))}
     </section>
     <p class="today-comparison">${esc(comparison)} History is saved in this browser.</p>
+    ${dodoPanel(data.dodo)}
     ${todayGrowth(data)}
     <div class="wallet-slot"></div>
     ${since}${todayAttention(data)}${heroHtml(data.days)}
