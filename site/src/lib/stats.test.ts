@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { shouldCount, hitPayload, optOutFromSearch, checkoutAttribution } from "./stats";
+import { shouldCount, hitPayload, optOutFromSearch, checkoutAttribution, analyticsOptedOut, syncAnalyticsOptOut, privacyCheckoutHref } from "./stats";
 
 describe("checkoutAttribution", () => {
   const LS = "https://linerfm.lemonsqueezy.com/checkout/buy/70b5030a?embed=1";
@@ -163,5 +163,30 @@ describe("track", () => {
     expect(init).toMatchObject({ method: "POST", keepalive: true, credentials: "omit" });
     expect(JSON.parse(await (init.body as Blob).text())).toMatchObject({ k: "download", a: "intel", s: "tiktok", d: "mobile" });
     vi.unstubAllGlobals();
+  });
+});
+
+
+describe("browser analytics privacy opt-out", () => {
+  const throwing = { getItem: () => { throw Error("storage denied"); }, setItem: () => { throw Error("storage denied"); }, removeItem: () => { throw Error("storage denied"); } };
+  const memory = (initial: Record<string,string> = {}) => ({ getItem: (k:string) => initial[k] ?? null, setItem: (k:string,v:string) => { initial[k]=v; }, removeItem: (k:string) => { delete initial[k]; } });
+  it("honors the explicit opt-out this page with blocked or missing storage", () => {
+    expect(syncAnalyticsOptOut("?notrack=1", null, null)).toBe(true);
+    expect(syncAnalyticsOptOut("?notrack=1", throwing, throwing)).toBe(true);
+    expect(analyticsOptedOut("", throwing)).toBe(true);
+  });
+  it("persists choice and removes stale session metadata; explicit opt-in resumes without stale identifiers", () => {
+    const local=memory(), tab=memory({lfm_sid:"old",lfm_src:"youtube"});
+    expect(syncAnalyticsOptOut("?notrack=1",local,tab)).toBe(true);
+    expect(analyticsOptedOut("",local)).toBe(true);
+    expect(tab.getItem("lfm_sid")).toBeNull(); expect(tab.getItem("lfm_src")).toBeNull();
+    expect(syncAnalyticsOptOut("?notrack=0",local,tab)).toBe(false);
+  });
+  it("strips marketing identifiers, not provider or price guard; only tags the first-party Worker", () => {
+    const worker="https://linerfm-license.piccoletto.workers.dev/buy?provider=stripe&offer=week999&src=google&checkout%5Bcustom%5D%5Bsid%5D=old&checkout%5Bcustom%5D%5Btt_consent%5D=1";
+    const q=new URL(checkoutAttribution(worker,{src:"youtube",sid:"old",optedOut:true})).searchParams;
+    expect([...q.entries()].sort()).toEqual([["notrack","1"],["offer","week999"],["provider","stripe"]]);
+    expect(new URL(privacyCheckoutHref("https://other.example/buy?src=google",true)).searchParams.size).toBe(0);
+    expect(new URL(privacyCheckoutHref(worker,false)).searchParams.get("src")).toBe("google");
   });
 });

@@ -2,7 +2,7 @@
 // Sends one small beacon per page view and per DMG click to the stats worker
 // (`stats/` in this repo). Stored server side: path, referrer host, ?src= tag,
 // architecture, phone/tablet or computer, a random per-tab id, country. No IP, no user agent, no cookie.
-import { STATS_URL } from "../config/links";
+import { CHECKOUT_URL, STATS_URL } from "../config/links";
 
 // The custom domain, plus the old GitHub Pages host (it redirects here, but the stats worker still accepts it).
 const PUBLISHED_HOSTS = new Set(["linerfm.xyz", "www.linerfm.xyz", "whoismars.github.io"]);
@@ -19,6 +19,50 @@ export function shouldCount(o: { hostname: string; webdriver: boolean; optedOut:
 export function optOutFromSearch(search: string): "on" | "off" | null {
   const v = new URLSearchParams(search).get("notrack");
   return v === "1" ? "on" : v === "0" ? "off" : null;
+}
+
+// A query opt-out applies to this page even if the browser blocks storage.
+// This is a privacy choice, not proof of an authenticated owner/test identity.
+type LocalChoice = Pick<Storage, "getItem" | "setItem" | "removeItem"> | null;
+export function analyticsOptedOut(search: string, storage: Pick<Storage, "getItem"> | null): boolean {
+  const opt = optOutFromSearch(search);
+  if (opt !== null) return opt === "on";
+  try { return storage?.getItem(OPT_OUT_KEY) === "1"; }
+  catch { return true; }
+}
+
+export function syncAnalyticsOptOut(search: string, local: LocalChoice, session: LocalChoice): boolean {
+  const opt = optOutFromSearch(search);
+  try {
+    if (opt === "on") local?.setItem(OPT_OUT_KEY, "1");
+    if (opt === "off") local?.removeItem(OPT_OUT_KEY);
+  } catch { /* the explicit choice still applies on this page */ }
+  const excluded = analyticsOptedOut(search, local);
+  if (excluded) {
+    try { session?.removeItem(SID_KEY); session?.removeItem(SRC_KEY); } catch { /* never expose stale values */ }
+  }
+  return excluded;
+}
+
+export function browserAnalyticsOptOut(): boolean {
+  return syncAnalyticsOptOut(location.search, store("local"), store("session"));
+}
+
+// Only the first-party license Worker needs the opt-out signal. Never add it
+// to a third-party hosted checkout. Preserve price/provider/offer parameters.
+export function privacyCheckoutHref(href: string, optedOut: boolean): string {
+  const u = new URL(href);
+  const worker = new URL(CHECKOUT_URL);
+  if (!optedOut) {
+    if (u.origin === worker.origin && u.pathname === worker.pathname) u.searchParams.delete("notrack");
+    return u.toString();
+  }
+  for (const k of ["src", "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "sid", "ttclid", "ttp", "tt_consent"]) {
+    u.searchParams.delete(k);
+    u.searchParams.delete(`checkout[custom][${k}]`);
+  }
+  if (u.origin === worker.origin && u.pathname === worker.pathname) u.searchParams.set("notrack", "1");
+  return u.toString();
 }
 
 export const clean = (s: string | null) => (s ?? "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40);
@@ -71,8 +115,9 @@ export type HitKind = "view" | "download" | "checkout" | "pricing_view" | "faq_o
  * channel it came from (the 15/10 sale was attributed to YouTube only by its timestamp). Same data the
  * beacon already sends: no cookie, nothing personal. Other params (embed, TikTok fields) are kept.
  */
-export function checkoutAttribution(href: string, o: { src: string; sid: string }): string {
-  const u = new URL(href);
+export function checkoutAttribution(href: string, o: { src: string; sid: string; optedOut?: boolean }): string {
+  if (o.optedOut) return privacyCheckoutHref(href, true);
+  const u = new URL(privacyCheckoutHref(href, false));
   u.searchParams.set("checkout[custom][src]", clean(o.src) || "direct");
   if (o.sid) u.searchParams.set("checkout[custom][sid]", o.sid);
   else u.searchParams.delete("checkout[custom][sid]");
@@ -103,12 +148,14 @@ function store(kind: "local" | "session"): Storage | null {
 
 /** The explicit or coarse referral source remembered for this tab by track(), '' when none. */
 export function rememberedSrc(): string {
-  return store("session")?.getItem(SRC_KEY) ?? "";
+  if (browserAnalyticsOptOut()) return "";
+  try { return store("session")?.getItem(SRC_KEY) ?? ""; } catch { return ""; }
 }
 
 /** The random tab id set by track(), '' when this visit is not counted (localhost, ?notrack=1). */
 export function rememberedSid(): string {
-  return store("session")?.getItem(SID_KEY) ?? "";
+  if (browserAnalyticsOptOut()) return "";
+  try { return store("session")?.getItem(SID_KEY) ?? ""; } catch { return ""; }
 }
 
 /**
@@ -120,10 +167,7 @@ export function rememberedSid(): string {
 export function track(kind: HitKind, arch?: string): void {
   const local = store("local");
   const session = store("session");
-  const opt = optOutFromSearch(location.search);
-  if (opt === "on") local?.setItem(OPT_OUT_KEY, "1");
-  if (opt === "off") local?.removeItem(OPT_OUT_KEY);
-  if (!shouldCount({ hostname: location.hostname, webdriver: navigator.webdriver, optedOut: local?.getItem(OPT_OUT_KEY) === "1" })) return;
+  if (!shouldCount({ hostname: location.hostname, webdriver: navigator.webdriver, optedOut: syncAnalyticsOptOut(location.search, local, session) })) return;
 
   let sid = session?.getItem(SID_KEY) ?? "";
   if (!sid) { sid = crypto.randomUUID().replace(/-/g, "").slice(0, 16); session?.setItem(SID_KEY, sid); }

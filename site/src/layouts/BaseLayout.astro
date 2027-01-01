@@ -201,14 +201,14 @@ const og = new URL(`${base}${ogImage.replace(/^\//, "")}`, Astro.site ?? "http:/
       mountWeekOffer();
     </script>
     <script>
-      import { track, rememberedSrc, rememberedSid, checkoutAttribution } from "../lib/stats";
+      import { track, rememberedSrc, rememberedSid, checkoutAttribution, browserAnalyticsOptOut } from "../lib/stats";
       import { CHECKOUT_LINK_SELECTOR } from "../config/links";
       if (!document.documentElement.hasAttribute("data-private-form")) {
       track("view");
       // Ogni Buy porta all'ordine il canale della visita (?src=) e l'id della scheda; il clic conta come "checkout".
       // Riscritto subito, perché lemon.js può leggere gli href al caricamento, e di nuovo al clic.
       const attribute = (a: HTMLAnchorElement) => {
-        a.href = checkoutAttribution(a.href, { src: rememberedSrc(), sid: rememberedSid() });
+        a.href = checkoutAttribution(a.href, { src: rememberedSrc(), sid: rememberedSid(), optedOut: browserAnalyticsOptOut() });
       };
       document.querySelectorAll<HTMLAnchorElement>(CHECKOUT_LINK_SELECTOR).forEach(attribute);
       (window as unknown as { LemonSqueezy?: { Refresh?: () => void } }).LemonSqueezy?.Refresh?.();
