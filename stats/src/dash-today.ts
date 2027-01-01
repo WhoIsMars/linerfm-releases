@@ -137,6 +137,7 @@ export async function todayData(env: Env & { DASH_STRIPE_READ_KEY?: string }, fe
   const dates = Array.from({ length: CHART_DAYS }, (_, index) =>
     new Date(anchor - (CHART_DAYS - 1 - index) * DAY).toISOString().slice(0, 10));
   const first = romeMidnight(dates[0]), midnight = romeMidnight(day);
+  const acquisitionStart = romeMidnight(dates.at(-7)!);
   const nextMidnight = romeMidnight(new Date(anchor + DAY).toISOString().slice(0, 10));
   const cutoff = Number(requestedSince);
   const since = Number.isSafeInteger(cutoff) && cutoff >= first && cutoff < midnight
@@ -145,8 +146,9 @@ export async function todayData(env: Env & { DASH_STRIPE_READ_KEY?: string }, fe
   // Same read and explicit test-tag exclusion as Today. The optional client
   // migration may be absent on an older DB; those view tabs stay unknown.
   const hitQuery = (client: string) => env.DB.prepare(`SELECT ts, kind, sid, src, ref, arch, ${client} FROM hits WHERE ts >= ? AND ts <= ?
-      AND kind IN ('view', 'download', 'checkout', 'pricing_view') AND src NOT IN (${tags.map(() => "?").join(",")}) ORDER BY ts`)
-    .bind(first, now, ...tags).all<GrowthHit>();
+      AND (kind IN ('view', 'download') OR (ts >= ? AND kind IN ('checkout', 'pricing_view')))
+    AND src NOT IN (${tags.map(() => "?").join(",")}) ORDER BY ts`)
+    .bind(first, now, acquisitionStart, ...tags).all<GrowthHit>();
   const [hits, sales, refusals] = await Promise.all([
     hitQuery("client").catch(() => hitQuery("'' AS client")).then((r) => r.results ?? []).catch(() => null),
     readSales(env, fetchImpl, now, dates, force),
@@ -173,5 +175,5 @@ export async function todayData(env: Env & { DASH_STRIPE_READ_KEY?: string }, fe
   const providers = { stripe: sales?.stripe ?? unavailable, lemon: sales?.lemon ?? unavailable };
   return { ...days.at(-1)!, at: now, nextMidnight, salesAt: sales?.at ?? null, gross: grossEur(providers.stripe, providers.lemon),
     providers, days, since: hits ? since : null, refusals,
-    growth: growthData(hits, days, romeMidnight(dates.at(-7)!), midnight) };
+    growth: growthData(hits, days, acquisitionStart, midnight) };
 }

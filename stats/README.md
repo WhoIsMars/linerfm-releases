@@ -54,7 +54,7 @@ The existing gross, verified Stripe net, estimated Lemon net and wallet remain
 separate; no combined net estimate is introduced.
 
 The acquisition section reads only existing `hits` types (`view`, `pricing_view`,
-`download`, `checkout`) in the same Today read. The seven Rome dates including
+`download`, `checkout`) in the same indexed Today read; Checkout and pricing rows are returned only for the recent seven dates. The seven Rome dates including
 Today are deduplicated by viewed tab; pricing, Buy clicks and downloads describe
 signals on those same tabs, not a sequential conversion funnel or people. Source
 and client come from the first view in that range. Other or unknown sources and
