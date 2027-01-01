@@ -3,7 +3,7 @@ import { TABS, navHtml, summarizeUsers, readDevices, readLedger, cachedJson, loa
 // GET /dashboard: the owner's private view of the site numbers, last 30 days.
 // HTTP Basic auth against the DASH_PASSWORD secret (`wrangler secret put DASH_PASSWORD`);
 // without the secret the page stays closed. Nothing is cached or indexed.
-export interface Env { DASH_DODO_BOOK?: string; DB: D1Database; DASH_PASSWORD?: string; DASH_LINK_TOKEN?: string; LS_API_KEY?: string; LS_STORE_ID?: string; TRIAL_LEDGER?: KVNamespace }
+export interface Env { DASH_DODO_BOOK?: string; DASH_DODO_RECONCILE?: string; DASH_DODO_DELIVERY_SLA_MINUTES?: string; DB: D1Database; DASH_PASSWORD?: string; DASH_LINK_TOKEN?: string; LS_API_KEY?: string; LS_STORE_ID?: string; TRIAL_LEDGER?: KVNamespace }
 
 export interface Row { ts: number; kind: string; ref: string; src: string; arch: string; sid: string; country: string; client?: string }
 

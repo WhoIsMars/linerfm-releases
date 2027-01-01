@@ -147,7 +147,12 @@ function dodoPanel(book) {
       <p>Last success ${esc(todayTime(r.last_success_ms))} · ${N(r.fulfilled)} fulfilled · ${N(r.pending)} awaiting delivery · ${N(r.held)} held</p>
       <p>${N(r.full)} full refunds · ${N(r.partial)} partial refunds · ${N(r.disputed)} with disputes</p>`;
   }).join("");
-  return `<section class="growth-card">${title}${entries || "<p>No dated payments today.</p>"}
+  const ops=book.operations;
+  const attention=ops===undefined?"":ops===null?'<p role="alert">Dodo reconciliation unavailable. Check the owner configuration before enabling checkout.</p>':ops.needsAttention?
+    `<div role="alert"><strong>Payment delivery needs attention</strong><p>${N(ops.held)} held across all dates · ${N(ops.overdue)} overdue after ${N(ops.slaMinutes)} min. New Dodo checkouts should be paused; verify worker guard configuration. Do not retry payments or issue keys manually.</p>
+    <ul>${ops.issues.map(r=>`<li><code>${esc(r.orderRef)}</code> · ${esc(r.reason)}</li>`).join("")}</ul><small>First 20 issues; owner only. Verify each order with Dodo; resolve through support. No customer details displayed.</small></div>`:
+    '<p>No unresolved or overdue Dodo order currently found.</p>';
+  return `<section class="growth-card">${title}${attention}${entries || "<p>No dated payments today.</p>"}
     <p>Fulfilled means the mail service accepted the license message. Net settlement unavailable. Gross is before refunds. ${N(book.undated)} payments without a success timestamp across all dates.</p>
     <small>Separate ledger. Sales totals and goals cover Stripe and Lemon Squeezy.</small></section>`;
 }

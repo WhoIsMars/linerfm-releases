@@ -156,7 +156,7 @@ export async function todayData(env: Env & { DASH_STRIPE_READ_KEY?: string }, fe
     env.DB.prepare(`SELECT COUNT(*) AS n FROM access WHERE ts >= ? AND ts <= ?
       AND kind = 'activate' AND outcome = 'refused' AND rowid NOT IN (SELECT id FROM dismissed)`)
       .bind(midnight, now).first<{ n: number }>().then((r) => r?.n ?? null).catch(() => null),
-    env.DASH_DODO_BOOK === "1" ? dodoToday(env.DB, midnight, now) : undefined,
+    env.DASH_DODO_BOOK === "1" ? dodoToday(env.DB, midnight, now,env.DASH_DODO_RECONCILE==="1"?(env.DASH_DODO_DELIVERY_SLA_MINUTES??""):undefined) : undefined,
   ]);
 
   const counts = new Map(dates.map((date) => [date, { visits: new Set<string>(), downloads: new Set<string>() }]));

@@ -285,3 +285,30 @@ it("does not imply zero during a Dodo ledger outage and stays absent by default"
  expect(result.dodo).toBeNull();
  expect(result.providers.stripe.orders).toBeGreaterThan(0);
 });
+
+it("exposes only bounded Dodo order refs and safe reasons behind explicit owner-only flag",async()=>{
+ const {db,request,env}=await setup();
+ Object.assign(env,{DASH_DODO_BOOK:"1",DASH_DODO_DELIVERY_SLA_MINUTES:"15"});
+ db.exec(`CREATE TABLE dodo_live_summary(paid_ms,currency,gross_minor,stage,refund,disputed,net_minor);
+ CREATE TABLE dodo_live_paid_review(payment_id,reason,created_at,status,hidden_email);
+ CREATE TABLE dodo_live_delivery(payment_id,created_at,delivered_at,license_key);
+ CREATE TABLE dodo_live_revoked(payment_id);
+ INSERT INTO dodo_live_paid_review VALUES('pay_old','payment_or_consent_review',${now-86400000},'pending','buyer@example.test'),
+ ('pay_unknown','<script>private@example.test</script>',${now-60000},'pending','buyer@example.test'),
+ ('pay_resolved','some_reason',${now-60000},'revoked','buyer@example.test');
+ INSERT INTO dodo_live_delivery VALUES('pay_late',${Math.floor(now/1000)-900},NULL,'secret-key'),
+ ('pay_recent',${Math.floor(now/1000)-60},NULL,'secret-key'),
+ ('pay_sent',${Math.floor(now/1000)-1000},${Math.floor(now/1000)-600},'secret-key'),
+ ('pay_revoked',${Math.floor(now/1000)-1000},NULL,'secret-key');
+ INSERT INTO dodo_live_revoked VALUES('pay_revoked');`);
+ let result=await (await request())!.json() as Today;
+ expect(result.dodo).not.toHaveProperty("operations");
+ Object.assign(env,{DASH_DODO_RECONCILE:"1"});
+ expect((await request(now,"",{}))!.status).toBe(401);
+ const reply=(await request())!;expect(reply.headers.get("Cache-Control")).toBe("no-store");
+ const text=await reply.text();result=JSON.parse(text);
+ expect(result.dodo?.operations).toEqual({slaMinutes:15,held:2,overdue:1,needsAttention:true,issues:[
+  {orderRef:"pay_old",reason:"payment_or_consent_review"},{orderRef:"pay_late",reason:"delivery_overdue"},{orderRef:"pay_unknown",reason:"manual_review"}]});
+ expect(text).not.toMatch(/buyer@example|private@example|secret-key|pay_recent|pay_sent|pay_resolved|pay_revoked/);
+ expect(PAGE).toContain("Payment delivery needs attention");
+});
