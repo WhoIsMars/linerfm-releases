@@ -26,15 +26,6 @@ const wallets = (["apple","google"] satisfies Wallet[]).map(id => ({
     <h2 id="wallet-qr-name" data-wallet-title></h2>
     <p>{copy.camera}</p>
     <div class="wallet-art" data-wallet-art data-kind="apple">
-      <svg class="wallet-rings" viewBox="0 0 600 600" aria-hidden="true">
-        <g fill="none" stroke-linecap="round">
-          <circle cx="300" cy="300" r="278" stroke="#181818" stroke-width="8" stroke-dasharray="34 9 10 8 23 10"/>
-          <circle cx="300" cy="300" r="264" stroke="#333" stroke-width="8" stroke-dasharray="15 7 28 9 8 9" stroke-dashoffset="9"/>
-          <circle cx="300" cy="300" r="250" stroke="#272727" stroke-width="8" stroke-dasharray="25 9 7 8 39 12" stroke-dashoffset="16"/>
-          <circle cx="300" cy="300" r="236" stroke="#444" stroke-width="8" stroke-dasharray="13 8 30 9 10 8" stroke-dashoffset="24"/>
-          <circle cx="300" cy="300" r="222" stroke="#202020" stroke-width="7" stroke-dasharray="26 8 8 9 21 9" stroke-dashoffset="32"/>
-        </g>
-      </svg>
       <span class="wallet-corner wallet-corner-tl" aria-hidden="true"></span><span class="wallet-corner wallet-corner-tr" aria-hidden="true"></span>
       <span class="wallet-corner wallet-corner-bl" aria-hidden="true"></span><span class="wallet-corner wallet-corner-br" aria-hidden="true"></span>
       <img width="340" height="340" alt="" class="wallet-code" data-wallet-code/>
@@ -60,44 +51,32 @@ const wallets = (["apple","google"] satisfies Wallet[]).map(id => ({
   if(overlay&&panel&&closeButton&&title&&code&&direct&&art&&triggers.length){
     document.body.append(overlay);
     let active:HTMLAnchorElement|undefined;
-    let pinned=false,suppressFocus=false;
-    let timer:number|undefined;
-    const cancel=()=>{clearTimeout(timer);timer=undefined;};
     const close=(restore=false)=>{
-      cancel(); const old=active; active=undefined;pinned=false;
+      const old=active; active=undefined;
       overlay.hidden=true;overlay.dataset.pinned="false";overlay.removeAttribute("aria-modal");
       old?.setAttribute("aria-expanded","false");
-      if(restore&&old){suppressFocus=true;old.focus({preventScroll:true});suppressFocus=false;}
+      if(restore)old?.focus({preventScroll:true});
     };
-    const open=(trigger:HTMLAnchorElement,pin=false)=>{
+    const open=(trigger:HTMLAnchorElement)=>{
       if(!desktop()||!trigger.getClientRects().length)return;
-      cancel(); if(active&&active!==trigger)active.setAttribute("aria-expanded","false");
-      active=trigger;pinned=pinned||pin;
+      if(active&&active!==trigger)active.setAttribute("aria-expanded","false");
+      active=trigger;
       title.textContent=trigger.dataset.walletName!;art.dataset.kind=trigger.dataset.walletTrigger!;
       code.src=trigger.dataset.walletQr!;code.alt=trigger.dataset.walletName!+" QR";
       direct.href=trigger.href;
-      overlay.hidden=false;overlay.dataset.pinned=String(pinned);
+      overlay.hidden=false;overlay.dataset.pinned="true";
       trigger.setAttribute("aria-expanded","true");
-      if(pinned){overlay.setAttribute("aria-modal","true");if(pin)closeButton.focus({preventScroll:true});}
+      overlay.setAttribute("aria-modal","true");closeButton.focus({preventScroll:true});
     };
-    const schedule=()=>{cancel();if(!pinned)timer=window.setTimeout(()=>{if(!active?.matches(":hover")&&!panel.matches(":hover")&&document.activeElement!==active&&!panel.contains(document.activeElement))close();},400);};
     for(const trigger of triggers){
-      trigger.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse"&&!pinned)open(trigger);});
-      trigger.addEventListener("pointerleave",schedule);
-      trigger.addEventListener("focus",()=>{if(!suppressFocus&&trigger.matches(":focus-visible")&&!pinned)open(trigger);});
-      trigger.addEventListener("focusout",schedule);
-      trigger.addEventListener("click",e=>{if(desktop()&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();open(trigger,true);}});
+      trigger.addEventListener("click",e=>{if(desktop()&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();open(trigger);}});
     }
-    panel.addEventListener("pointerenter",cancel);
-    panel.addEventListener("pointerleave",schedule);
-    panel.addEventListener("focusout",schedule);
-    panel.addEventListener("click",e=>{if(!pinned&&active&&e.target instanceof Node&&!closeButton.contains(e.target)&&!direct.contains(e.target))open(active,true);});
     overlay.addEventListener("click",e=>{if(e.target===overlay)close(true);});
     closeButton.addEventListener("click",()=>close(true));
     document.addEventListener("keydown",e=>{
       if(overlay.hidden)return;
       if(e.key==="Escape"){e.preventDefault();close(true);}
-      if(e.key==="Tab"&&pinned){
+      if(e.key==="Tab"){
         if(!panel.contains(document.activeElement)||(e.shiftKey&&document.activeElement===closeButton)||(!e.shiftKey&&document.activeElement===direct)){
           e.preventDefault();(e.shiftKey?direct:closeButton).focus();
         }
@@ -125,10 +104,8 @@ const wallets = (["apple","google"] satisfies Wallet[]).map(id => ({
   .wallet-panel h2{font-size:clamp(1.1rem,3vw,1.6rem);font-weight:700;line-height:1.25;margin:0 40px}
   .wallet-panel p{font-size:.8rem;color:#c5c6c5;line-height:1.4;margin:0;max-width:50ch}
   .wallet-art{position:relative;width:min(540px,100%,calc(100dvh - 196px));aspect-ratio:1;border-radius:16px;overflow:hidden;background:#fff;color:#111;display:grid;place-items:center;isolation:isolate}
-  .wallet-rings{position:absolute;inset:2%;width:96%;height:96%;display:none;pointer-events:none}
-  .wallet-art[data-kind=apple] .wallet-rings{display:block}
   .wallet-code{position:absolute;width:69%;height:69%;top:11%;left:15.5%;display:block;image-rendering:pixelated;background:#fff}
-  .wallet-art[data-kind=apple] .wallet-code{width:47%;height:47%;top:26.5%;left:26.5%}
+  .wallet-art[data-kind=apple] .wallet-code{width:90%;height:90%;top:5%;left:5%}
   .wallet-corner{position:absolute;z-index:2;width:12%;height:12%;border-style:solid;border-width:0;border-color:var(--corner);border-radius:8px;pointer-events:none}
   .wallet-corner-tl{--corner:#ea4335;left:5%;top:5%;border-left-width:7px;border-top-width:7px;border-bottom-left-radius:0;border-top-right-radius:0}
   .wallet-corner-tr{--corner:#fbbc04;right:5%;top:5%;border-right-width:7px;border-top-width:7px;border-bottom-right-radius:0;border-top-left-radius:0}

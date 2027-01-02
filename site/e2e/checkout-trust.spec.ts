@@ -1,3 +1,4 @@
+import { heroProofCopy } from "../src/lib/hero-proof-copy";
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 const locales = ["en", "it", "es", "fr", "de"] as const;
@@ -21,15 +22,15 @@ for (const locale of locales) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(localizedPath("/", locale));
       const hero = page.locator("#top");
-      await expect(hero.locator(".t-lead")).toContainText(copy.hero.lead);
+      await expect(hero.locator(".t-lead")).toContainText(heroProofCopy[locale].lead);
       await expect(hero.locator(".t-lead")).toContainText(/Mac.*Windows/);
       const note = hero.locator("[data-checkout-trust]");
       await expect(note).toBeVisible();
       await expect(note).toHaveText(copy.hero.checkoutTrust);
-      await expect(note).toContainText(/Stripe.*Lemon Squeezy/);
+      await expect(hero).not.toContainText(/Stripe|Lemon Squeezy|Dodo/);
       const card = page.locator("#pricing .price-card");
       await expect(card.locator("[data-checkout-trust-detail]")).toHaveText(copy.pricing.checkout);
-      await expect(card.locator("[data-checkout-trust-detail]")).toContainText(/Stripe.*Lemon Squeezy.*PayPal/);
+      await expect(card.locator("[data-checkout-trust-detail]")).toContainText(/PayPal/);
       // Delivery disclosure has been below the primary purchase card since #85.
       const delivery = page.locator("#pricing [data-license-delivery]");
       await expect(delivery).toBeVisible();

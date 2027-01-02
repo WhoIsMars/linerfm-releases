@@ -9,11 +9,10 @@ const copy = messages(locale).pricing;
 const paymentHelp = `mailto:hello@linerfm.xyz?subject=${encodeURIComponent(copy.quickPaymentHelpSubject)}&body=${encodeURIComponent(copy.quickPaymentHelpBody)}`;
 ---
 <div class:list={["checkout-shortcuts", extraClass]} data-checkout-shortcuts role="group" aria-label={`${copy.quickCheckout}. ${copy.quickAvailability}`}>
-  <p class="primary-method">{copy.quickPrimary}</p>
   <div class="shortcut-row">
     <a class="shortcut" data-direct-checkout href={`${CHECKOUT_URL}?provider=lemon`} data-lemon-shortcut hidden>
       <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="currentColor" d={siPaypal.path}/></svg>
-      <span>{copy.quickPayPal}<small>{copy.quickLemon}</small></span>
+      <span>{copy.quickPayPal}</span>
     </a>
     <a class="shortcut" data-direct-checkout data-checkout-choice href={CHECKOUT_URL}>
       <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>

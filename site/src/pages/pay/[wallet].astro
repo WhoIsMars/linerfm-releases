@@ -1,6 +1,6 @@
 ---
 import { walletCopy, walletNames, type Wallet } from "../../lib/wallet-copy";
-import { STRIPE_CHECKOUT_URL } from "../../config/links";
+import { CHECKOUT_URL } from "../../config/links";
 export function getStaticPaths(){return Object.keys(walletNames).map(wallet=>({params:{wallet}}));}
 const wallet=Astro.params.wallet as Wallet;
 const name=walletNames[wallet];
@@ -19,7 +19,7 @@ const labels=walletCopy.en;
     <h1>{name}</h1>
     <p data-wallet-intro>{labels.intro}</p>
     <p data-wallet-note>{labels.note}</p>
-    <a class="primary" data-wallet-stripe href={STRIPE_CHECKOUT_URL} rel="noreferrer">{labels.stripe}</a>
+    <a class="primary" data-wallet-continue href={new URL("/v1/dodo/wallet/"+wallet,CHECKOUT_URL).href} rel="noreferrer">{labels.proceed}</a>
     <a data-wallet-back class="foot" href="/#top">{labels.back}</a>
   </main>
   <script>
@@ -28,21 +28,21 @@ const labels=walletCopy.en;
     const lang=(navigator.language||"en").toLowerCase().split("-")[0];
     const locale=Object.hasOwn(walletCopy,lang)?lang as keyof typeof walletCopy:"en";
     const copy=walletCopy[locale];document.documentElement.lang=locale;
-    for(const [selector,key] of [["wallet-intro","intro"],["wallet-note","note"],["wallet-stripe","stripe"],["wallet-back","back"]] as const){
+    for(const [selector,key] of [["wallet-intro","intro"],["wallet-note","note"],["wallet-continue","proceed"],["wallet-back","back"]] as const){
       const el=document.querySelector<HTMLElement>(`[data-${selector}]`);if(el)el.textContent=copy[key];
     }
     const back=document.querySelector<HTMLAnchorElement>("[data-wallet-back]");if(back&&locale!=="en")back.href=`/${locale}/#top`;
-    const stripe=document.querySelector<HTMLAnchorElement>("[data-wallet-stripe]");
-    if(stripe){
-      const update=()=>{stripe.href=checkoutOfferHref(stripe.href,isWeekOffer());};
-      stripe.addEventListener("click",update);
+    const proceed=document.querySelector<HTMLAnchorElement>("[data-wallet-continue]");
+    if(proceed){
+      const update=()=>{proceed.href=checkoutOfferHref(proceed.href,isWeekOffer());};
+      proceed.addEventListener("click",update);
       let started=false;
       // Only a genuinely visible, non-prerendered navigation may start the
-      // existing Stripe checkout. Eligibility is determined by Stripe.
+      // wallet handoff. The server verifies market and price.
       const activate=()=>{
         update();
         if(started||document.visibilityState!=="visible"||(document as Document&{prerendering?:boolean}).prerendering)return;
-        started=true;location.replace(stripe.href);
+        started=true;location.replace(proceed.href);
       };
       document.addEventListener("visibilitychange",activate);
       document.addEventListener("prerenderingchange",activate);
