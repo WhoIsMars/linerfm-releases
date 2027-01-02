@@ -156,9 +156,9 @@ describe("handleLead sends the download link", () => {
     const body = JSON.parse(calls[0].init.body as string);
     expect(body).toEqual({ from: "LinerFM <hello@linerfm.xyz>", to: ["someone@example.com"], reply_to: "hello@linerfm.xyz", subject: LINK_SUBJECT, text: LINK_TEXT });
     expect(LINK_TEXT).toContain("https://linerfm.xyz/?src=email#download");
-    expect(body.text).toContain("3 minutes");
+    expect(body.text).toContain("watch the real recordings");
     expect(body.text).toContain("one-time paid license");
-    expect(body.text).not.toMatch(/3 days|7 days|free for|€\d/);
+    expect(body.text).not.toMatch(/3 minutes|3.minute demo|3 days|7 days|free for|€\d/);
     expect(sent).toEqual([[1_700_000_000_000, "someone@example.com"]]);
   });
 

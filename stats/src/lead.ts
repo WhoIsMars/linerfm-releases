@@ -16,7 +16,7 @@ export const LINK_TEXT = `Hi,
 here is the link to download LinerFM on your Mac or PC:
 https://linerfm.xyz/?src=email#download
 
-Open it on your computer and choose Mac or Windows. Try LinerFM for 3 minutes with your own music, with no card or account. The full app requires a one-time paid license, with no subscription. The website shows the current price.
+Open it on your computer and choose Mac or Windows. To see LinerFM in action before buying, watch the real recordings on the website. The current version requires a one-time paid license, with no subscription. The website shows the current price.
 
 LinerFM`;
 

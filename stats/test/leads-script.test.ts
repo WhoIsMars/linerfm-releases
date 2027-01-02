@@ -28,11 +28,11 @@ describe("leads.mjs", () => {
   it("the manual mail is the same as the automatic one", () => {
     expect(SUBJECT).toBe(LINK_SUBJECT);
     expect(BODY).toBe(LINK_TEXT);
-    expect(BODY).toContain("3 minutes");
+    expect(BODY).toContain("watch the real recordings");
     expect(BODY).toContain("one-time paid license");
     expect(BODY).toContain("no subscription");
     expect(BODY).toContain("current price");
-    expect(BODY).not.toMatch(/3 days|7 days|free for|€\d/);
+    expect(BODY).not.toMatch(/3 minutes|3.minute demo|3 days|7 days|free for|€\d/);
   });
 
   it("lists only the addresses the automatic send did not reach", () => {
