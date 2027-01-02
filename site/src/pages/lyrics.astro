@@ -27,6 +27,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
   faq={[
     { q: "Doesn't Spotify already show lyrics?", a: "Yes, inside its own window. LinerFM can show available lyrics on a separate desktop display, so you can keep Spotify or your other work open on your main screen." },
     { q: "Do lyrics show for every song?", a: "Not every track has timed lyrics. LinerFM searches supported lyric sources, including Spotify and LRCLIB. Optional transcription can help with missing lyrics where supported; it sends short audio clips for transcription and can be turned off in Settings." },
+    { q: "Why are Spotify lyrics missing on my computer?", a: "Lyrics depend on the song, so some tracks have none. Update Spotify and try a popular song. LinerFM also searches other supported sources, including LRCLIB, and shows timed lyrics when one of them has them." },
     { q: "Does it work on Windows?", a: "Yes, on Windows 10 and 11. There the lyrics run across the top of the screen, since there is no notch." },
     { q: "Do I have to keep the Spotify window open?", a: "No. The lyrics can follow the currently playing song even when Spotify is minimized. Wallpaper lyrics sit behind other windows; the compact top-screen karaoke strip is a separate option." },
     { q: "Can I show Spotify lyrics on a second monitor?", a: "Yes. In Appearance → Desktop, enable Desktop background, choose the second screen and turn on Lyrics for that display. You can keep a different look, or no lyrics, on the main screen. Lyrics are shown when available." },
@@ -34,6 +35,11 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
   ]}
 >
   <section slot="guide-content" class="max-w-5xl mx-auto px-5 py-12" aria-labelledby="second-screen-lyrics">
+    <div class="mb-12 max-w-3xl">
+      <h2 class="text-2xl font-semibold tracking-[-0.02em]">Spotify lyrics not showing on your PC?</h2>
+      <p class="mt-4 text-fg-2 leading-relaxed">Lyrics in Spotify depend on the song: not every track has them. Before changing settings, update the Spotify app and try a popular song you have seen lyrics for. If the lyrics button works there, the problem is that one track.</p>
+      <p class="mt-3 text-fg-2 leading-relaxed">For a song where Spotify shows nothing, LinerFM also searches other supported sources, including LRCLIB, and shows timed lyrics on your desktop when one of them has them. Some songs have none anywhere.</p>
+    </div>
     <h2 id="second-screen-lyrics" class="text-2xl font-semibold tracking-[-0.02em]">How to show lyrics on a second monitor</h2>
     <p class="mt-4 max-w-3xl text-fg-2 leading-relaxed">Keep your music library, browser or work on one display and use the other for the lyrics of the song that is playing. LinerFM renders lyrics as part of your desktop so the music player itself does not need to be full screen.</p>
     <ol class="mt-6 grid md:grid-cols-3 gap-4 list-none">
