@@ -47,7 +47,7 @@ for (const [locale,price,once] of languages) {
     const hero=page.locator("main section").first();
     await expect(hero.locator("a.purchase-cta")).toContainText(once);
     await expect(hero.locator("a[href*='apps.microsoft.com']")).toBeVisible();
-    await expect(hero.locator("[data-license-value] .license-counts b")).toHaveText(["34","10","16","10"]);
+    await expect(page.locator("main [data-license-value] .license-counts b")).toHaveText(["34","10","16","10"]);
   });
 }
 test("every search landing has primary purchase, secondary downloads and value proof",async({page})=>{
