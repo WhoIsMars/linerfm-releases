@@ -1,4 +1,4 @@
-import { dodoToday } from "./dash-dodo";
+import { dodoToday, dodoOrderTotals } from "./dash-dodo";
 import { cachedJson } from "./admin";
 import { DAY, TEST_SOURCES, type Env } from "./dashboard";
 import { growthData, type GrowthHit } from "./dash-growth";
@@ -30,11 +30,13 @@ function combined(a: number | null, b: number | null): Reading {
   return { value: (a ?? 0) + (b ?? 0), state: a === null || b === null ? "partial" : "complete" };
 }
 
-function grossEur(stripe: Provider, lemon: Provider): Reading {
+function grossEur(...providers: Provider[]): Reading {
   const values = (amounts: GrossAmount[] | null) => amounts?.find((a) => a.currency === "EUR")?.cents ?? (amounts ? 0 : null);
-  const gross = combined(values(stripe.gross), values(lemon.gross));
+  const amounts=providers.map(p=>values(p.gross));
+  const known=amounts.filter((a):a is number=>a!==null);
+  const gross:Reading=known.length ? {value:known.reduce((n,a)=>n+a,0),state:known.length===amounts.length?"complete":"partial"} : combined(null,null);
   if (gross.value !== null && !Number.isSafeInteger(gross.value)) return combined(null, null);
-  if ([stripe, lemon].some((p) => p.gross?.some((a) => a.currency !== "EUR"))) gross.state = "partial";
+  if (gross.value!==null && providers.some(p => p.gross?.some(a => a.currency !== "EUR"))) gross.state = "partial";
   return gross;
 }
 
@@ -150,13 +152,14 @@ export async function todayData(env: Env & { DASH_STRIPE_READ_KEY?: string }, fe
       AND (kind IN ('view', 'download') OR (ts >= ? AND kind IN ('checkout', 'pricing_view')))
     AND src NOT IN (${tags.map(() => "?").join(",")}) ORDER BY ts`)
     .bind(first, now, acquisitionStart, ...tags).all<GrowthHit>();
-  const [hits, sales, refusals, dodo] = await Promise.all([
+  const [hits, sales, refusals, dodo, dodoTotals] = await Promise.all([
     hitQuery("client").catch(() => hitQuery("'' AS client")).then((r) => r.results ?? []).catch(() => null),
     readSales(env, fetchImpl, now, dates, force),
     env.DB.prepare(`SELECT COUNT(*) AS n FROM access WHERE ts >= ? AND ts <= ?
       AND kind = 'activate' AND outcome = 'refused' AND rowid NOT IN (SELECT id FROM dismissed)`)
       .bind(midnight, now).first<{ n: number }>().then((r) => r?.n ?? null).catch(() => null),
     env.DASH_DODO_BOOK === "1" ? dodoToday(env.DB, midnight, now,env.DASH_DODO_RECONCILE==="1"?(env.DASH_DODO_DELIVERY_SLA_MINUTES??""):undefined) : undefined,
+    env.DASH_DODO_BOOK === "1" ? dodoOrderTotals(env.DB,first,midnight,now,romeDay) : undefined,
   ]);
 
   const counts = new Map(dates.map((date) => [date, { visits: new Set<string>(), downloads: new Set<string>() }]));
@@ -169,13 +172,22 @@ export async function todayData(env: Env & { DASH_STRIPE_READ_KEY?: string }, fe
     if (since && hit.ts > cutoff && !sessions.has(hit.sid)) since[metric]++;
     sessions.add(hit.sid);
   }
+  const ordersFor=(date:string):Reading=>{
+    const base=sales?.orders[date]??combined(null,null);
+    if(dodoTotals===undefined)return base;
+    const eligible=dodoTotals ? dodoTotals.counts[date]??0 : null;
+    const added=combined(base.value,eligible);
+    if(added.value!==null&&(base.state!=="complete"||!dodoTotals||dodoTotals.undated>0))added.state="partial";
+    return added;
+  };
   const days = dates.map((date) => ({
     day: date, visits: hits ? counts.get(date)!.visits.size : null, downloads: hits ? counts.get(date)!.downloads.size : null,
-    orders: sales?.orders[date] ?? combined(null, null),
+    orders: ordersFor(date),
   }));
   const unavailable = { orders: null, gross: null };
-  const providers = { stripe: sales?.stripe ?? unavailable, lemon: sales?.lemon ?? unavailable };
-  return { ...days.at(-1)!, at: now, nextMidnight, salesAt: sales?.at ?? null, gross: grossEur(providers.stripe, providers.lemon),
+  const providers = { stripe: sales?.stripe ?? unavailable, lemon: sales?.lemon ?? unavailable,
+    ...(dodoTotals===undefined?{}:{dodo:{orders:dodoTotals&&dodoTotals.undated===0?(dodoTotals.counts[day]??0):null,gross:dodoTotals?.gross??null}}) };
+  return { ...days.at(-1)!, at: now, nextMidnight, salesAt: sales?.at ?? null, gross: grossEur(...Object.values(providers)),
     ...(dodo === undefined ? {} : { dodo }), providers, days, since: hits ? since : null, refusals,
     growth: growthData(hits, days, acquisitionStart, midnight) };
 }

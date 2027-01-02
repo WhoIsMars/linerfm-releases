@@ -216,3 +216,14 @@
   .wallet { grid-template-columns:minmax(0,1fr); }
   .wallet > * + * { border-left:0; border-top:1px solid var(--today-edge); }
 }
+
+/* Private Dodo panel: explicit state, readable order references on mobile. */
+.dodo-book { margin:0 0 16px; }
+.dodo-book h2 { margin:0 0 12px; font-size:15px; }
+.dodo-book h3 { margin:12px 0 4px; font-size:14px; }
+.dodo-book p, .dodo-book small { display:block; margin:4px 0 8px; color:var(--today-muted); font-size:12px; line-height:1.55; }
+.dodo-book [role="alert"] { border:1px solid var(--hold); border-radius:8px; padding:10px; color:var(--text); overflow-wrap:anywhere; }
+.dodo-book [role="alert"] strong { color:var(--hold); }
+.dodo-book ul { margin:6px 0; padding-left:20px; font-size:12px; }
+.dodo-book li + li { margin-top:5px; }
+.dodo-book code { overflow-wrap:anywhere; white-space:normal; }

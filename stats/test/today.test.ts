@@ -312,3 +312,81 @@ it("exposes only bounded Dodo order refs and safe reasons behind explicit owner-
  expect(text).not.toMatch(/buyer@example|private@example|secret-key|pay_recent|pay_sent|pay_resolved|pay_revoked/);
  expect(PAGE).toContain("Payment delivery needs attention");
 });
+
+// Exact aggregate view from Worker migration 0010_dodo_book.sql (PR37 main
+// 2c29c8a6). Only fixture dummy identifiers, no live payments or API calls.
+function dodoFixture(db:Awaited<ReturnType<typeof setup>>["db"]){
+  db.exec(`CREATE TABLE dodo_live_book(payment_id TEXT PRIMARY KEY NOT NULL,paid_ms INTEGER,currency TEXT,gross_minor INTEGER,
+    refund TEXT NOT NULL CHECK(refund IN ('none','partial','full')),disputed INTEGER NOT NULL CHECK(disputed IN (0,1)));
+  CREATE INDEX dodo_live_book_paid ON dodo_live_book(paid_ms);
+  CREATE TABLE dodo_live_delivery(payment_id TEXT PRIMARY KEY,license_key TEXT NOT NULL,created_at INTEGER NOT NULL,delivered_at INTEGER);
+  CREATE TABLE dodo_live_revoked(payment_id TEXT PRIMARY KEY,reason TEXT,created_at INTEGER);
+  CREATE VIEW dodo_live_summary AS SELECT b.paid_ms,b.currency,b.gross_minor,
+    CASE WHEN d.delivered_at IS NOT NULL THEN 'fulfilled'
+    WHEN d.payment_id IS NOT NULL AND r.payment_id IS NULL THEN 'pending'
+    ELSE 'held' END AS stage,b.refund,b.disputed,NULL AS net_minor
+    FROM dodo_live_book b LEFT JOIN dodo_live_delivery d ON d.payment_id=b.payment_id
+    LEFT JOIN dodo_live_revoked r ON r.payment_id=b.payment_id;`);
+}
+it("includes eligible Dodo successes in Today and 30-day goals without folding currencies, refunds or disputed orders",async()=>{
+ const {env,db,request}=await setup();
+ dodoFixture(db);
+ db.exec(`INSERT INTO licenses VALUES ('stripe','cs_live_a','pi_a',${now/1000-60},'active');
+   INSERT INTO dodo_live_book VALUES
+    ('pay_eur',${now-1000},'EUR',999,'none',0),
+    ('pay_inr',${now-2000},'INR',99900,'partial',0),
+    ('pay_old',${now-86400000},'PLN',4000,'none',0),
+    ('pay_full',${now-3000},'EUR',999,'full',0),
+    ('pay_disputed',${now-4000},'EUR',999,'none',1),
+    ('pay_future',${now+1000},'EUR',999,'none',0),
+    ('pay_outside',${now-31*86400000},'EUR',999,'none',0);
+   INSERT INTO dodo_live_delivery VALUES('pay_eur','fake-key',${now/1000-1},NULL),
+    ('pay_inr','fake-key2',${now/1000-2},${now/1000-1});`);
+ Object.assign(env,{DASH_DODO_BOOK:"1"});
+ const raw=await (await request())!.text();const result=JSON.parse(raw) as Today;
+ expect(result.orders).toEqual({value:4,state:"complete"});
+ expect(result.providers.dodo).toEqual({orders:2,gross:[{currency:"EUR",cents:999},{currency:"INR",cents:99900}]});
+ expect(result.gross).toEqual({value:3297,state:"partial"});
+ expect(result.days.at(-2)?.orders).toEqual({value:2,state:"complete"});
+ expect(result.growth.priorWeek.orders).toEqual({value:2,state:"complete"});
+ expect(result.dodo?.currencies).toEqual(expect.arrayContaining([
+  expect.objectContaining({currency:"EUR",paid:3,pending:1,held:2,full:1,disputed:1,net_minor:null}),
+  expect.objectContaining({currency:"INR",paid:1,fulfilled:1,partial:1,net_minor:null})]));
+ expect(raw).not.toMatch(/pay_eur|pay_inr|pay_full|pay_outside|fake-key/);
+});
+it("marks undated eligible Dodo successes incomplete instead of treating them as zero revenue",async()=>{
+ const {env,db,request}=await setup();dodoFixture(db);
+ Object.assign(env,{DASH_DODO_BOOK:"1"});
+ db.exec(`INSERT INTO dodo_live_book VALUES
+   ('pay_unknown',NULL,'EUR',999,'none',0),
+   ('pay_refunded_unknown',NULL,'EUR',999,'full',0),
+   ('pay_dated',${now-5000},'EUR',999,'none',0);`);
+ const result=await (await request())!.json() as Today;
+ expect(result.orders).toEqual({value:2,state:"partial"});
+ expect(result.growth.priorWeek.orders.state).toBe("partial");
+ expect(result.providers.dodo).toEqual({orders:null,gross:null});
+ expect(result.gross.state).toBe("partial");
+ expect(result.dodo?.undated).toBe(2);
+});
+it("keeps verified dated order counts with unsupported or missing gross and does not invent net",async()=>{
+ const {env,db,request}=await setup();dodoFixture(db);
+ Object.assign(env,{DASH_DODO_BOOK:"1"});
+ db.exec(`INSERT INTO dodo_live_book VALUES('pay_no_gross',${now-5000},NULL,NULL,'none',0);`);
+ const result=await (await request())!.json() as Today;
+ expect(result.orders).toEqual({value:2,state:"complete"});
+ expect(result.providers.dodo).toEqual({orders:1,gross:null});
+ expect(result.gross.state).toBe("partial");
+ expect(result.dodo?.currencies[0]).toMatchObject({currency:null,gross_minor:null,net_minor:null});
+});
+it("fails closed for missing Dodo ledger while retaining verified existing provider counts",async()=>{
+ const {env,request}=await setup();
+ const baseline=await(await request())!.json() as Today;
+ expect(baseline.providers).not.toHaveProperty("dodo");
+ expect(baseline.orders).toEqual({value:1,state:"complete"});
+ Object.assign(env,{DASH_DODO_BOOK:"1"});
+ const result=await(await request())!.json() as Today;
+ expect(result.providers.dodo).toEqual({orders:null,gross:null});
+ expect(result.orders).toEqual({value:1,state:"partial"});
+ expect(result.gross.state).toBe("partial");
+ expect(result.dodo).toBeNull();
+});

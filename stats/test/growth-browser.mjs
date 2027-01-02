@@ -71,6 +71,29 @@ try {
     assert.equal(await growth.getByRole("progressbar").count(), 0, "unknown orders must not imply a goal gap");
     assert.match(await growth.innerText(), /Partial provider coverage/);
     assert.doesNotMatch(await growth.innerText(), /to goal|Check checkout:/);
+    // Verified-Live-shaped but fully fake Dodo data, deliberately long opaque ref.
+    reading = snapshot();
+    reading.orders = complete(2);
+    reading.gross = { value: 999, state: "partial" };
+    reading.providers.dodo = { orders: 2, gross: [{ cents: 999, currency: "EUR" }, { cents: 99900, currency: "INR" }] };
+    reading.dodo = { currencies: [
+      {currency:"EUR",paid:1,last_success_ms:at,gross_minor:999,held:1,pending:0,fulfilled:0,partial:0,full:0,disputed:0,net_minor:null},
+      {currency:"INR",paid:1,last_success_ms:at,gross_minor:99900,held:0,pending:1,fulfilled:0,partial:0,full:0,disputed:0,net_minor:null},
+    ], undated:0, operations:{slaMinutes:15,held:1,overdue:1,needsAttention:true,
+      issues:[{orderRef:"pay_"+"A".repeat(120),reason:"payment_or_consent_review"}]} };
+    await page.getByRole("button", { name: "Refresh", exact: true }).click();
+    const dodo=page.getByRole("region",{name:"Dodo Payments ledger"});
+    await dodo.getByText("Payment delivery needs attention").waitFor();
+    assert.match(await dodo.innerText(), /awaiting delivery/);
+    assert.match(await dodo.innerText(), /Net settlement unavailable/);
+    assert.match(await dodo.innerText(), /Lifetime sales, net and wallet below remain Stripe and Lemon Squeezy only/);
+    assert.equal(await growth.getByRole("progressbar",{name:"Today goal progress"}).getAttribute("value"),"2");
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"Dodo alert must wrap mobile order reference");
+    if(screenshotDir)await dodo.screenshot({path:join(screenshotDir,`dodo-${label}.png`),animations:"disabled"});
+    reading = { ...snapshot({partial:true}), dodo:null, providers:{...snapshot({partial:true}).providers,dodo:{orders:null,gross:null}} };
+    await page.getByRole("button",{name:"Refresh",exact:true}).click();
+    await dodo.getByText("Ledger unavailable. Dodo totals cannot be verified.").waitFor();
+    assert.equal(await growth.getByRole("progressbar").count(),0);
     assert.deepEqual(errors, []);
     await context.close();
     console.log(`Growth dashboard ${label}: passed`);

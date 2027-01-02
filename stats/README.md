@@ -80,3 +80,28 @@ template, all other dashboard tabs and provider/consent/security code unchanged.
 - Aggregate count (no email addresses): `SELECT COUNT(*) AS active_confirmed FROM newsletter_signups WHERE confirmed_ts IS NOT NULL;` Pending count: `SELECT COUNT(*) FROM newsletter_signups WHERE confirmed_ts IS NULL AND expires_ts > unixepoch()*1000;`. For an explicitly authorized send only, a restricted server-side export may use `SELECT email, locale, consent_version, confirmed_ts, unsubscribe_token FROM newsletter_signups WHERE confirmed_ts IS NOT NULL;`. Keep the list private, do not paste into chats, logs or Git, do not persist a second list; re-read eligibility immediately before sending. Link base: `https://linerfm-site-stats.piccoletto.workers.dev/newsletter/unsubscribe?token=<unsubscribe_token>&lang=<locale>`.
 - Release sequence: confirm Resend verified sender, open/click tracking OFF at domain level, consent/privacy text, and provider limits. Preview gateway/Worker + exact browser workflow with owner-authorized test address before exposing the live form; no actual campaigns. Install only additive migration `0007_newsletter_signups.sql` on the existing stats D1. Confirm current production Worker version/provenance before deploying from current main per README (never replace an unrelated dashboard version). Keep `NEWSLETTER_ENABLED=0` until ready. Enable endpoint, verify request validation and confirm/unsubscribe, then publish site; rollback/disable new signups if confirmation delivery is not secure. Unsubscribes remain available when signups disabled.
 
+
+### Dodo Payments (owner-only; default OFF)
+
+The live payment Worker owns all mutations and verifies signed webhooks against
+independent Live payment detail. This stats Worker only reads its aggregate
+`dodo_live_summary` view (migrations 0009–0012). Do not apply Dodo migrations
+from the stats project. `DASH_DODO_BOOK=1` makes the authenticated Today page
+show Dodo currency-specific gross, paid successes, refunds, disputes and
+delivery statuses; eligible dated successes join Today, the 30-day chart and
+sales goals. Full refunds and disputes are excluded from comparable totals.
+Undated eligible payments, unknown amounts/currencies, errors, or a truncated
+read never become a fabricated zero or complete total. Currency is not
+converted. Lifetime sales, net and wallet remain Stripe/Lemon-only.
+
+Optional `DASH_DODO_RECONCILE=1` and `DASH_DODO_DELIVERY_SLA_MINUTES` must match
+the reviewed payment Worker SLA (integer 1–120). Counts across all dates and
+the first 20 validated opaque order references with safe mapped reasons are
+visible only behind owner authentication. No raw customer data, receipt
+content, payment/session/correlation identifiers other than these explicitly
+enabled order references, emails or license keys are read into responses.
+No automatic messages, payment retries or manual license generation. A missing
+reconciliation result is explicitly unavailable; consult the Worker guard and
+support. A "fulfilled" count only means the mail service accepted the message.
+Leave all flags absent until separately authorized; setting them is a separate
+production action. No provider API calls or credentials are required here.

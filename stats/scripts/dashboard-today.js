@@ -60,7 +60,7 @@ function todayMetric(data, earlier, key, name, detail = "") {
 }
 
 function todayProviders(providers) {
-  return `<dl class="today-providers">${[["stripe", "Stripe"], ["lemon", "Lemon Squeezy"]].map(([key, label]) => {
+  return `<dl class="today-providers">${[["stripe", "Stripe"], ["lemon", "Lemon Squeezy"], ...(providers.dodo ? [["dodo", "Dodo Payments"]] : [])].map(([key, label]) => {
     const gross = providers[key]?.gross;
     const amount = gross == null ? "Unavailable" : gross.length
       ? gross.map(({ cents, currency }) => todayMoney(cents, currency)).join(" · ") : todayMoney(0);
@@ -73,7 +73,7 @@ function todayAttention(data) {
   if (data.refusals > 0) alerts.push(["problem", `${N(data.refusals)} license activation ${data.refusals === 1 ? "refusal" : "refusals"} today`, "#security"]);
   if (data.refusals == null) alerts.push(["warning", "License activity is unavailable"]);
   if (data.visits == null) alerts.push(["warning", "Website activity is unavailable"]);
-  for (const [provider, label] of [[data.providers.stripe, "Stripe"], [data.providers.lemon, "Lemon Squeezy"]]) {
+  for (const [provider, label] of [[data.providers.stripe, "Stripe"], [data.providers.lemon, "Lemon Squeezy"], ...(data.providers.dodo ? [[data.providers.dodo, "Dodo Payments"]] : [])]) {
     if (provider.orders == null) alerts.push(["warning", `${label} orders are unavailable`]);
     else if (provider.gross == null) alerts.push(["warning", `${label} gross could not be verified`]);
   }
@@ -129,7 +129,7 @@ function todayGrowth(data) {
     <div class="growth-card growth-goals"><header><h2>Sales goal</h2><span>${N(g.dailyTarget)} paid orders per day</span></header>
       <div class="growth-pair"><div><h3>Today</h3>${growthGoal(data.orders, g.dailyTarget, "paid orders", "Today")}</div>
         <div><h3>Last 7 completed days</h3>${growthGoal(history.orders, history.target, "paid orders", "Last 7 completed days")}${average}</div></div>
-      <p class="growth-note">Stripe license ledger and paid Lemon Squeezy orders, not activations. Goals are not estimated from incomplete provider data. <a class="growth-link" href="#sales">Revenue and net details</a></p>
+      <p class="growth-note">Stripe license ledger and paid Lemon Squeezy orders${data.providers.dodo ? ", plus verified eligible Dodo payments (not fully refunded or disputed)" : ""}, not activations. Goals are not estimated from incomplete provider data. <a class="growth-link" href="#sales">Revenue and net details</a></p>
     </div>
     <div class="growth-card growth-acquisition"><header><h2>Acquisition</h2><span>Recent 7 Rome dates</span></header>${acquisition}</div>
     ${acq ? growthBreakdown(acq) : ""}
@@ -139,7 +139,7 @@ function todayGrowth(data) {
 function dodoPanel(book) {
   if (book === undefined) return "";
   const title = "<h2>Dodo Payments · Today in Rome</h2>";
-  if (book === null) return '<section class="growth-card">' + title + '<p>Ledger unavailable.</p></section>';
+  if (book === null) return '<section class="growth-card dodo-book" aria-label="Dodo Payments ledger">' + title + '<p role="alert">Ledger unavailable. Dodo totals cannot be verified.</p></section>';
   const entries = book.currencies.map(r => {
     const gross = Number.isSafeInteger(r.gross_minor) && ["EUR","PLN","INR","BRL"].includes(r.currency)
       ? todayMoney(r.gross_minor,r.currency) : "Unavailable";
@@ -152,9 +152,9 @@ function dodoPanel(book) {
     `<div role="alert"><strong>Payment delivery needs attention</strong><p>${N(ops.held)} held across all dates · ${N(ops.overdue)} overdue after ${N(ops.slaMinutes)} min. New Dodo checkouts should be paused; verify worker guard configuration. Do not retry payments or issue keys manually.</p>
     <ul>${ops.issues.map(r=>`<li><code>${esc(r.orderRef)}</code> · ${esc(r.reason)}</li>`).join("")}</ul><small>First 20 issues; owner only. Verify each order with Dodo; resolve through support. No customer details displayed.</small></div>`:
     '<p>No unresolved or overdue Dodo order currently found.</p>';
-  return `<section class="growth-card">${title}${attention}${entries || "<p>No dated payments today.</p>"}
+  return `<section class="growth-card dodo-book" aria-label="Dodo Payments ledger">${title}${attention}${entries || "<p>No dated payments today.</p>"}
     <p>Fulfilled means the mail service accepted the license message. Net settlement unavailable. Gross is before refunds. ${N(book.undated)} payments without a success timestamp across all dates.</p>
-    <small>Separate ledger. Sales totals and goals cover Stripe and Lemon Squeezy.</small></section>`;
+    <small>Today, the 30-day chart and goals include eligible Dodo payments; full refunds and disputes are excluded. This panel still lists all dated successes, including refunded and disputed. Lifetime sales, net and wallet below remain Stripe and Lemon Squeezy only.</small></section>`;
 }
 
 function todayRender(data, earlier, message) {
@@ -178,7 +178,7 @@ function todayRender(data, earlier, message) {
     ${todayGrowth(data)}
     <div class="wallet-slot"></div>
     ${since}${todayAttention(data)}${heroHtml(data.days)}
-    <p class="today-footnote">Gross is the amount customers paid, including tax, before fees and partial refunds. Fully refunded orders are excluded.${currencies ? " Other currencies appear in the provider breakdown at their original amounts." : ""}</p>
+    <p class="today-footnote">Gross is the amount customers paid, including tax, before fees and partial refunds. Fully refunded orders are excluded.${data.providers.dodo ? " Dodo disputes are excluded from totals; see the separate Dodo ledger above." : ""}${currencies ? " Other currencies appear in the provider breakdown at their original amounts." : ""}</p>
     <div class="today-history"></div></div>`;
 }
 
