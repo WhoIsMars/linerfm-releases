@@ -14,7 +14,7 @@ test("Windows setup is linked without JavaScript from every home and related gui
   }
   for (const path of ["/lyrics/", "/vs/rainmeter/", "/now-playing-widget/"]) {
     await page.goto(path);
-    await expect(page.locator('main a[href="/windows/"]')).toBeVisible();
+    await expect(page.locator('main a[href="/windows/"]').first()).toBeVisible();
   }
   await page.close();
 });

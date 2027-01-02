@@ -45,4 +45,16 @@ import LandingPage from "../../components/LandingPage.astro";
     { q: "How do I install it?", a: "From the Microsoft Store, like any other app, with no warning. There is also an .exe installer: it isn't code signed yet, so SmartScreen may ask you to click \"More info\", then \"Run anyway\"." },
     { q: "How much is it?", a: "€13.49 once, no subscription, with every feature. Watch recordings of the real app before buying." },
   ]}
-/>
+>
+  <section slot="guide-content" class="max-w-3xl mx-auto px-5 py-12" aria-labelledby="rainmeter-setup">
+    <h2 id="rainmeter-setup" class="text-2xl font-semibold tracking-[-0.02em]">What a Rainmeter music setup takes</h2>
+    <ol class="mt-4 list-decimal pl-5 space-y-2 text-fg-2 leading-relaxed">
+      <li>Install Rainmeter, then pick a skin pack with a music widget you like.</li>
+      <li>Load the skin, place it on your desktop and, if needed, change its settings in the skin's .ini file.</li>
+      <li>Check what it shows with your own music before building the rest of the desktop around it.</li>
+    </ol>
+    <h3 class="mt-8 font-semibold">Why a skin can show the wrong song</h3>
+    <p class="mt-2 text-fg-2 leading-relaxed">For Spotify, Rainmeter's NowPlaying measure reads the Windows media session. It follows the session Windows selects, so a video in your browser can take over. Cover art isn't guaranteed, and its lyrics are looked up online by artist and title. A skin can add its own handling, so check the one you pick.</p>
+    <p class="mt-4 text-fg-2 leading-relaxed">If you also want weather, system monitors and launchers on the same desktop, Rainmeter is the better choice: LinerFM only does the music part.</p>
+  </section>
+</LandingPage>
