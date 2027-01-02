@@ -22,7 +22,7 @@ const paypal = `${CHECKOUT_URL}?provider=lemon`;
     <a class="back" data-phone-back href="/#pricing">Back to LinerFM</a>
   </main>
   <script>
-    import {isWeekOffer} from "../lib/week-offer";
+    import {isWeekOffer, lemonEnd} from "../lib/week-offer";
     const translations = {
       en:["Opening secure checkout…","Pay once. No subscription. Available methods and final price appear at checkout.","Continue to checkout","PayPal or card","Back to LinerFM"],
       it:["Apertura del checkout sicuro…","Paghi una volta sola. Nessun abbonamento. Metodi disponibili e prezzo finale nel checkout.","Vai al checkout","PayPal o carta","Torna a LinerFM"],
@@ -42,6 +42,7 @@ const paypal = `${CHECKOUT_URL}?provider=lemon`;
     if(price) price.textContent=new Intl.NumberFormat(navigator.language||"en",{style:"currency",currency:"EUR"}).format(isWeekOffer()?9.99:13.49);
     const back=document.querySelector<HTMLAnchorElement>("[data-phone-back]");
     if(back&&locale!=="en")back.href=`/${locale}/#pricing`;
+    if(Date.now()>=lemonEnd)document.querySelector("[data-phone-paypal]")?.remove();
     const stripe=document.querySelector<HTMLAnchorElement>("[data-phone-stripe]");
     let started=false;
     const activate=()=>{

@@ -27,6 +27,6 @@ for(const lang of langs)test(`${lang}: primary Buy takes one fewer click, paymen
  for(const link of await page.locator("a[data-checkout-choice],a[data-lemon-shortcut],a.purchase-cta,a.nav-purchase,#pricing a.lemonsqueezy-button,#works-with a.lemonsqueezy-button").all()) expect(new URL((await link.getAttribute("href"))!).searchParams.has("offer")).toBe(false);
  await expect(page.locator("#top .purchase-cta")).toContainText(/13[.,]49/);
  await expect(page.locator(".nav-purchase")).toContainText(/13[.,]49/);
- await page.clock.setFixedTime(Date.UTC(2027,2,31));await page.evaluate(()=>window.dispatchEvent(new Event("pageshow")));
+ await page.clock.setFixedTime(Date.UTC(2027,2,25));await page.evaluate(()=>window.dispatchEvent(new Event("pageshow")));
  await expect(page.locator("#top [data-lemon-shortcut]")).toBeHidden();await expect(page.locator("#top [data-checkout-choice]")).toBeVisible();
 });

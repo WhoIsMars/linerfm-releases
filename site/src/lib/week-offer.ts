@@ -1,5 +1,9 @@
 import { CHECKOUT_LINK_SELECTOR } from "../config/links";
 
+// Lemon Squeezy closes on 2027-03-31. We stop selling there on the 25th, like the Worker,
+// so the last keys can be copied before access ends.
+export const lemonEnd = Date.UTC(2027, 2, 25) - 60_000;
+
 // Match the checkout window. Only the server can set a payment amount.
 export const weekOfferStart = Date.parse("2026-12-29T08:00:00Z");
 export const yearEndOfferEnd = Date.parse("2026-12-31T23:00:00Z"); // Midnight in Rome
@@ -41,8 +45,6 @@ export function mountWeekOffer() {
   const navDeadline = deadline ?? new Intl.DateTimeFormat(document.documentElement.lang || "en",{dateStyle:"medium",timeStyle:"short",timeZone:"UTC"}).format(new Date(weekOfferEnd)) + " UTC";
 
   const lemonShortcuts = document.querySelectorAll<HTMLElement>("[data-lemon-shortcut]");
-  // Lemon Squeezy's announced final checkout cutoff, matching the licensed Worker's safety margin.
-  const lemonEnd = Date.UTC(2027, 2, 31) - 60_000;
   for (const detail of details) {
     const label = detail.querySelector("[data-week-offer-deadline]");
     if (label) label.textContent = deadline ?? "";

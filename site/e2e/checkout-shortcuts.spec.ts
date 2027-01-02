@@ -78,7 +78,7 @@ for (const locale of locales) {
     await expect(buy).toContainText(/13[.,]49/);
     for (const link of [card,paypal,chooser]) expect(new URL((await link.getAttribute("href"))!).searchParams.has("offer")).toBe(false);
     // Explicit sunset: no stale Lemon shortcut after its documented retirement date.
-    await page.clock.setFixedTime(Date.UTC(2027,2,31));
+    await page.clock.setFixedTime(Date.UTC(2027,2,25));
     await page.evaluate(() => window.dispatchEvent(new Event("pageshow")));
     await expect(paypal).toBeHidden();
     await expect(card).toBeVisible();
