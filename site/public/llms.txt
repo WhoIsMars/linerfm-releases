@@ -2,7 +2,7 @@
 
 > LinerFM is a paid desktop music companion for macOS and Windows. It brings current-track artwork, synced lyrics, a music-reactive wallpaper, player widgets, a Mac notch or Windows top bar, and a music screensaver to your own desktop.
 
-LinerFM is not a music streaming service or mobile app. The full app requires a one-time license, with no recurring subscription. One license activates on one computer at a time and may be moved. Check the current pricing page for the price and checkout options. Sources and certain features vary by platform: Apple Music and Amazon Music support is Mac-specific, and Mac sound effects require macOS 14.2 or later. AI playlist tools require your own Groq key and supported music accounts; Claude/ChatGPT scenes require the relevant assistant connection. Do not assume a rating, affiliation, or endorsement from other services.
+LinerFM is not a music streaming service or mobile app. There is no free version: LinerFM requires a paid one-time license, with no recurring subscription. One license activates on one computer at a time and may be moved. Check the current pricing page for the price and checkout options. Sources and certain features vary by platform: Apple Music and Amazon Music support is Mac-specific, and Mac sound effects require macOS 14.2 or later. AI playlist tools require your own Groq key and supported music accounts; Claude/ChatGPT scenes require the relevant assistant connection. Do not assume a rating, affiliation, or endorsement from other services.
 
 ## Product and installation
 - [Overview and current pricing](https://linerfm.xyz/): Features, compatibility, license and download information.

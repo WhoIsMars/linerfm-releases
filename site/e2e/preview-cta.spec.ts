@@ -1,10 +1,10 @@
 import { test, expect } from "@playwright/test";
 const values={
- en:{action:"Download LinerFM",mail:"Email download link · To Mac or PC",paid:"Paid lifetime license required for the full app."},
- it:{action:"Scarica LinerFM",mail:"Invia link di download · Al Mac o PC",paid:"Per l’app completa serve una licenza a vita a pagamento."},
- es:{action:"Descargar LinerFM",mail:"Enviar enlace de descarga · A Mac o PC",paid:"La aplicación completa requiere una licencia de por vida de pago."},
- fr:{action:"Télécharger LinerFM",mail:"Envoyer le lien de téléchargement · Vers Mac ou PC",paid:"La version complète nécessite une licence à vie payante."},
- de:{action:"LinerFM herunterladen",mail:"Download-Link per E-Mail · Für Mac oder PC",paid:"Für die Vollversion ist eine kostenpflichtige Dauerlizenz erforderlich."},
+ en:{action:"Download LinerFM",mail:"Email download link · To Mac or PC",paid:"No free version: LinerFM needs a one-time paid license."},
+ it:{action:"Scarica LinerFM",mail:"Invia link di download · Al Mac o PC",paid:"Nessuna versione gratuita: LinerFM richiede una licenza a pagamento, una volta sola."},
+ es:{action:"Descargar LinerFM",mail:"Enviar enlace de descarga · A Mac o PC",paid:"No hay versión gratuita: LinerFM requiere una licencia de pago, una sola vez."},
+ fr:{action:"Télécharger LinerFM",mail:"Envoyer le lien de téléchargement · Vers Mac ou PC",paid:"Pas de version gratuite : LinerFM nécessite une licence payante, une seule fois."},
+ de:{action:"LinerFM herunterladen",mail:"Download-Link per E-Mail · Für Mac oder PC",paid:"Keine Gratisversion: LinerFM benötigt eine einmalig bezahlte Lizenz."},
 } as const;
 const locales=Object.keys(values) as (keyof typeof values)[];
 const STORE="https://apps.microsoft.com/detail/9NZ88VX8KH51";
