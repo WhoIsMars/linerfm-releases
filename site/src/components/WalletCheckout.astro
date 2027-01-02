@@ -9,7 +9,7 @@ const copy = walletCopy[locale];
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const wallets = (["apple","google"] satisfies Wallet[]).map(id => ({
   id, name: walletNames[id], icon: id==="apple"?siApplepay.path:siGooglepay.path,
-  url:id==="apple"?new URL("/v1/dodo/wallet/apple?lang="+locale,CHECKOUT_URL).href:base+"pay/google/?lang="+locale, qr:id==="google"?base+"checkout-google-qr.svg":undefined
+  url:id==="apple"?new URL("/v1/dodo/wallet/apple?lang="+locale,CHECKOUT_URL).href:base+"pay/google/?lang="+locale, qr:base+`checkout-${id}-qr.svg`
 }));
 ---
 <div class="wallet-checkout" data-wallet-checkout role="group" aria-label={copy.heading}>
@@ -113,6 +113,11 @@ const wallets = (["apple","google"] satisfies Wallet[]).map(id => ({
   .wallet-art-brand{position:absolute;left:38%;right:38%;bottom:8%;height:11%;display:grid;place-items:center;background:#fff;border-radius:99px;color:#141414}
   .wallet-art-brand svg{width:80%;height:85%;display:none}
   .wallet-art[data-kind=google] [data-wallet-mark=google]{display:block}
+  /* Standard Apple scan QR: no simulated proprietary payment code. Keep the
+     quiet zone, center the actual code and use understated neutral guides. */
+  .wallet-art[data-kind=apple] .wallet-code{width:76%;height:76%;top:12%;left:12%;}
+  .wallet-art[data-kind=apple] .wallet-corner{border-color:#292929;}
+  .wallet-art[data-kind=apple] .wallet-art-brand{display:none;}
   .wallet-open{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:5px 20px;border:1px solid #ffffff36;border-radius:99px;color:#99f5ba;font-size:.85rem;font-weight:650;text-decoration:underline;text-underline-offset:3px}
   .wallet-close{position:absolute;top:8px;right:8px;min-width:44px;min-height:44px;border:1px solid #ffffff25;border-radius:50%;font-size:1.5rem;color:#f5f5f5;background:#151515;cursor:pointer}
   .wallet-close:focus-visible,.wallet-open:focus-visible{outline:2px solid #1db954;outline-offset:2px}
