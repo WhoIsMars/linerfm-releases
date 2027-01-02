@@ -32,6 +32,9 @@ jobs:
         env:
           PUBLIC_SITE_URL: https://linerfm.xyz
           PUBLIC_BASE_PATH: /
+          # Independently gated: retain withdrawal access after checkout is paused.
+          PUBLIC_DODO_IT_WITHDRAWAL_ENABLED: ${{ vars.PUBLIC_DODO_IT_WITHDRAWAL_ENABLED || '0' }}
+          PUBLIC_DODO_CHECKOUT_ADVERTISED: ${{ vars.PUBLIC_DODO_CHECKOUT_ADVERTISED || '0' }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site/dist

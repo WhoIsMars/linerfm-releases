@@ -1,5 +1,6 @@
 ---
 import { siPaypal } from "simple-icons";
+import { DODO_CHECKOUT_ADVERTISED } from "../config/dodo-public";
 import { CHECKOUT_URL } from "../config/links";
 import { messages, type Locale } from "../i18n";
 interface Props { locale?: Locale; class?: string }
@@ -16,7 +17,7 @@ const paymentHelp = `mailto:hello@linerfm.xyz?subject=${encodeURIComponent(copy.
     </a>
     <a class="shortcut" data-direct-checkout data-checkout-choice href={CHECKOUT_URL}>
       <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
-      <span>{copy.quickOther}<small>{copy.quickChoose}</small></span>
+      <span>{copy.quickOther}<small>{DODO_CHECKOUT_ADVERTISED ? copy.quickDodo : copy.quickChoose}</small></span>
     </a>
   </div>
   <p>{copy.quickAvailability}</p>

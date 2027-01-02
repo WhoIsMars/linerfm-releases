@@ -13,6 +13,7 @@ import Footer from "./Footer.astro";
 import BuyCTA from "./BuyCTA.astro";
 import CheckoutShortcuts from "./CheckoutShortcuts.astro";
 import { messages } from "../i18n";
+import { DODO_CHECKOUT_ADVERTISED } from "../config/dodo-public";
 import { CHECKOUT_URL, STRIPE_CHECKOUT_URL } from "../config/links";
 import LicenseValue from "./LicenseValue.astro";
 import { FEATURE_SCREENS } from "../data/home";
@@ -171,7 +172,7 @@ const faqLd = JSON.stringify({
       </div>
       <div class="mt-8 flex flex-wrap items-center gap-x-4 gap-y-1">
         <a href={STRIPE_CHECKOUT_URL} class="lemonsqueezy-button btn-primary inline-flex min-h-[44px] items-center font-semibold px-6 py-3 rounded-control" aria-label={`Get LinerFM · €13.49. ${messages("en").pricing.quickPrimary}`}><span>Get LinerFM · €13.49</span></a>
-        <a href={CHECKOUT_URL} data-direct-checkout data-checkout-choice class="inline-flex min-h-[44px] items-center text-sm underline underline-offset-4 hover:text-fg">{messages("en").pricing.quickOther}</a>
+        <a href={CHECKOUT_URL} data-direct-checkout data-checkout-choice class="inline-flex min-h-[44px] items-center text-sm underline underline-offset-4 hover:text-fg">{messages("en").pricing.quickOther}{DODO_CHECKOUT_ADVERTISED ? ` · ${messages("en").pricing.quickDodo}` : ""}</a>
       </div>
       <p class="mt-6 text-xs text-fg-3">
         "{NOT_ON_PAGE}" means exactly that: we read their page and it does not say. Facts checked on {checked} from:

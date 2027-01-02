@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 import { checkoutOfferHref, discountWeekPrice, isWeekOffer, weekOfferStart, weekOfferEnd } from "../lib/week-offer";
 import { installer as english } from "../i18n/en.json";
+import { DODO_CHECKOUT_ADVERTISED } from "../config/dodo-public";
 import { CHECKOUT_URL, STRIPE_CHECKOUT_URL, DISCORD_URL } from "../config/links";
 
 export function hintFor(arch: string | null): "mac" | "windows" | "store" | null {
@@ -39,7 +40,7 @@ export default function InstallHint({ arch, labels = english }: { arch: string |
         <p className="font-semibold text-fg">{labels.keyTitle}</p>
         <p className="mt-1">{labels.keyText}</p>
         <a href={checkoutOfferHref(STRIPE_CHECKOUT_URL, offer)} aria-label={`${offer ? discountWeekPrice(labels.keyBuy) : labels.keyBuy}. ${labels.keyPayment}`} className="lemonsqueezy-button btn-primary mt-3 inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full px-5 py-2 font-semibold"><span>{offer ? discountWeekPrice(labels.keyBuy) : labels.keyBuy}</span>{offer && regularPrice && <s className="offer-old text-xs" aria-hidden="true">{regularPrice}</s>}</a>
-        <a href={checkoutOfferHref(CHECKOUT_URL, offer)} data-direct-checkout data-checkout-choice className="ml-3 inline-flex min-h-[44px] items-center text-xs underline underline-offset-4 hover:text-fg">{labels.keyOther}</a>
+        <a href={checkoutOfferHref(CHECKOUT_URL, offer)} data-direct-checkout data-checkout-choice className="ml-3 inline-flex min-h-[44px] items-center text-xs underline underline-offset-4 hover:text-fg">{labels.keyOther}{DODO_CHECKOUT_ADVERTISED ? ` · ${labels.keyDodo}` : ""}</a>
       </div>
       {kind === "store" ? null : kind === "windows" ? (
         <>

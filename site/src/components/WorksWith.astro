@@ -1,4 +1,5 @@
 ---
+import { DODO_CHECKOUT_ADVERTISED } from "../config/dodo-public";
 import { CHECKOUT_URL, STRIPE_CHECKOUT_URL } from "../config/links";
 import { messages, type Locale } from "../i18n";
 // Con cosa funziona. Seconda passata (24/10/2026, sul modello di iBaila): una card per sorgente col
@@ -63,7 +64,7 @@ const systems = [
       {copy.works.question} <span class="text-fg font-medium">{copy.works.offer}</span>
       <span class="inline-flex flex-wrap items-center gap-x-3 ml-1">
         <a href={STRIPE_CHECKOUT_URL} aria-label={`${copy.nav.buy}. ${copy.pricing.quickPrimary}`} class="lemonsqueezy-button inline-flex min-h-[44px] items-center underline underline-offset-4 hover:text-fg">{copy.nav.buy}</a>
-        <a href={CHECKOUT_URL} data-direct-checkout data-checkout-choice class="inline-flex min-h-[44px] items-center text-xs underline underline-offset-4 hover:text-fg">{copy.pricing.quickOther}</a>
+        <a href={CHECKOUT_URL} data-direct-checkout data-checkout-choice class="inline-flex min-h-[44px] items-center text-xs underline underline-offset-4 hover:text-fg">{copy.pricing.quickOther}{DODO_CHECKOUT_ADVERTISED ? ` · ${copy.pricing.quickDodo}` : ""}</a>
       </span>
     </p>
   </div>
