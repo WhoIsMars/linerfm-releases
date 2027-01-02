@@ -10,9 +10,9 @@ LinerFM is a music companion for Mac and Windows. Give your desk a new look as e
 
 [See LinerFM in action](https://youtu.be/Ynu_Lmq8njI) in a real Mac and Windows product demo.
 
-## Try it or get a license
+## Get a license
 
-Try the three-minute demo with your own music before deciding. The regular license is **€13.49, one-time**, with no subscription, for one computer at a time.
+Watch the real product footage before deciding. The current release requires a paid license to use LinerFM. The regular license is **€13.49, one-time**, with no subscription, for one computer at a time. Earlier versions offered a short preview.
 
 **[Visit the official website for the current offer and license](https://linerfm.xyz/?src=github_readme)**
 

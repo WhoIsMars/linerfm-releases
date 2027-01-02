@@ -63,7 +63,7 @@ test("Mac guide serves an evergreen, indexable article with responsive real imag
   expect(href.searchParams.get("checkout[custom][src]")).toBe("hc28_blog_visualizer");
   expect(href.searchParams.get("checkout[custom][sid]")).toBe("testguide0000001");
   expect(href.searchParams.get("provider")).toBe("stripe");
-  await expect(page.getByRole("link",{name:"Try the 3-minute demo"})).toHaveAttribute("href","/#download");
+  await expect(page.getByRole("link",{name:"Download LinerFM"})).toHaveAttribute("href","/#download");
   await page.clock.setFixedTime(weekOfferEnd);
   await page.evaluate(()=>window.dispatchEvent(new Event("pageshow")));
   await expect(buy).toContainText("€13.49");

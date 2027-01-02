@@ -36,3 +36,8 @@ it("offers a primary Buy action and keeps direct download secondary on entry pag
   const hero = readFileSync("src/components/Hero.astro", "utf8");
   expect(hero.indexOf("<BuyCTA")).toBeLessThan(hero.indexOf("<DownloadButton"));
 });
+
+it("does not advertise the removed in-app preview as a current feature", () => {
+  const { cards } = JSON.parse(readFileSync("src/data/features.json", "utf8"));
+  expect(cards.find((card: {id:string}) => card.id === "demo")).toBeUndefined();
+});

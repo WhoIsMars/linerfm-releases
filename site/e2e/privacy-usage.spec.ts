@@ -39,5 +39,5 @@ test("the privacy page lists what the license check sends, why, and what is neve
   ]) expect(text, fact).toContain(fact);
   // non è più vero: l'app manda dati d'uso
   await expect(page.getByText("The app sends no telemetry and no usage data.", { exact: true })).toHaveCount(0);
-  await expect(page.getByText("Last updated: 2026-12-27", { exact: false })).toBeVisible();
+  await expect(page.getByText("Last updated: 2027-01-02", { exact: false })).toBeVisible();
 });

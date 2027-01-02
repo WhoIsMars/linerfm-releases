@@ -12,14 +12,14 @@ describe("reviewed sitemap modification dates", () => {
     }
   });
   it("distinguishes known content from unknown or non-indexable routes", () => {
-    expect(sitemapLastmod("https://linerfm.xyz/lyrics/")).toBe("2026-12-31");
+    expect(sitemapLastmod("https://linerfm.xyz/lyrics/")).toBe("2027-01-02");
     expect(sitemapLastmod("https://linerfm.xyz/privacy/")).toBe("2027-01-02");
     for (const path of ["/changelog/", "/new-guide/", "/thanks/", "/pay/", "/feedback/", "/it/feedback/", "/tt/", "/bye/", "/newsletter/confirm/", "/newsletter/unsubscribe/", "/dodo/v1/terms/", "/dodo/v1/privacy/", "/dodo/v1/refunds/", "/a/"])
       expect(sitemapLastmod(`https://linerfm.xyz${path}`)).toBeUndefined();
   });
   it("handles the legacy GitHub project base without affecting other routes", () => {
     expect(sitemapRoute("https://whoismars.github.io/linerfm-releases/", "/linerfm-releases")).toBe("/");
-    expect(sitemapLastmod("https://whoismars.github.io/linerfm-releases/de/windows/", "/linerfm-releases")).toBe("2026-12-31");
+    expect(sitemapLastmod("https://whoismars.github.io/linerfm-releases/de/windows/", "/linerfm-releases")).toBe("2027-01-02");
     expect(sitemapLastmod("https://whoismars.github.io/linerfm-releases-other/lyrics/", "/linerfm-releases")).toBeUndefined();
   });
 });

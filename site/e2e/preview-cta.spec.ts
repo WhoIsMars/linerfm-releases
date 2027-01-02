@@ -1,10 +1,10 @@
 import { test, expect } from "@playwright/test";
 const values={
- en:{action:"Download LinerFM",mail:"Email download link · To Mac or PC",paid:"3-minute preview · Paid lifetime license required for the full app."},
- it:{action:"Scarica LinerFM",mail:"Invia link di download · Al Mac o PC",paid:"Demo di 3 minuti · Per l’app completa serve una licenza a vita a pagamento."},
- es:{action:"Descargar LinerFM",mail:"Enviar enlace de descarga · A Mac o PC",paid:"Demo de 3 minutos · La aplicación completa requiere una licencia de por vida de pago."},
- fr:{action:"Télécharger LinerFM",mail:"Envoyer le lien de téléchargement · Vers Mac ou PC",paid:"Démo de 3 minutes · La version complète nécessite une licence à vie payante."},
- de:{action:"LinerFM herunterladen",mail:"Download-Link per E-Mail · Für Mac oder PC",paid:"3-Minuten-Demo · Für die Vollversion ist eine kostenpflichtige Dauerlizenz erforderlich."},
+ en:{action:"Download LinerFM",mail:"Email download link · To Mac or PC",paid:"Paid lifetime license required for the full app."},
+ it:{action:"Scarica LinerFM",mail:"Invia link di download · Al Mac o PC",paid:"Per l’app completa serve una licenza a vita a pagamento."},
+ es:{action:"Descargar LinerFM",mail:"Enviar enlace de descarga · A Mac o PC",paid:"La aplicación completa requiere una licencia de por vida de pago."},
+ fr:{action:"Télécharger LinerFM",mail:"Envoyer le lien de téléchargement · Vers Mac ou PC",paid:"La version complète nécessite une licence à vie payante."},
+ de:{action:"LinerFM herunterladen",mail:"Download-Link per E-Mail · Für Mac oder PC",paid:"Für die Vollversion ist eine kostenpflichtige Dauerlizenz erforderlich."},
 } as const;
 const locales=Object.keys(values) as (keyof typeof values)[];
 const STORE="https://apps.microsoft.com/detail/9NZ88VX8KH51";
@@ -40,7 +40,7 @@ for(const locale of locales){
     await expect(win.getByRole("link",{name:new RegExp(copy.action+" · Windows")})).toHaveAttribute("href",STORE);
     await expect(win.locator("a.purchase-cta")).toHaveAttribute("href",/^https:\/\/linerfm-license\.piccoletto\.workers\.dev\/buy\?/);
   });
-  test(`${locale}: phone sees email demo link; no horizontal overflow`,async({page})=>{
+  test(`${locale}: phone sees email download link; no horizontal overflow`,async({page})=>{
     await page.setViewportSize({width:375,height:812});
     await page.addInitScript(ua=>Object.defineProperty(navigator,"userAgent",{get:()=>ua}),IPHONE);
     await page.goto(prefix);
@@ -53,12 +53,12 @@ for(const locale of locales){
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   });
 }
-test("lyrics changes the CTA while the approved widget hero remains untouched",async({page})=>{
+test("lyrics and widget share the paid-license disclosure",async({page})=>{
   await page.setViewportSize({width:1280,height:800});
   await page.goto("/lyrics/");
   const section=page.locator("main section").first();
   await expect(section.getByText(values.en.paid,{exact:false})).toBeVisible();
   await expect(section.locator("a.purchase-cta")).toHaveAttribute("href",/^https:\/\/linerfm-license\.piccoletto\.workers\.dev\/buy\?/);
   await page.goto("/now-playing-widget/");
-  await expect(page.getByText("Try it with your own song for 3 minutes.",{exact:true})).toBeVisible();
+  await expect(page.getByText("Watch the real Windows recording.",{exact:true})).toBeVisible();
 });

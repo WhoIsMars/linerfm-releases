@@ -1,6 +1,6 @@
 {
   "_generated": "da docs/product-surface.json nel repo linerfm — non modificare a mano, gira scripts/sync-product-surface.mjs",
-  "updated": "2026-12-24",
+  "updated": "2027-01-01",
   "cards": [
     {
       "id": "widget",
@@ -513,7 +513,7 @@
     {
       "id": "desktop-bar-buttons",
       "t": "Looks from the player bar",
-      "d": "Three buttons in the player bar on your desktop: lyrics on or off, the list on or off, and one that goes through the four looks of the covers (Cover Flow, Arc, Artist, Dial). The change shows right away.",
+      "d": "Direct controls in both the horizontal and vertical desktop player: toggle lyrics, cycle the queue left, right or off, cycle the artwork from hidden through its available styles, switch between a bottom bar and side column, and switch the primary-screen hover panel where supported. The changes apply to the selected display except the primary-screen panel, which is global.",
       "since": "1.6.0",
       "platforms": [
         "mac",
@@ -523,7 +523,7 @@
     {
       "id": "desktop-move-panels",
       "t": "Panels where you want them",
-      "d": "Drag the bar, the list or the covers on your desktop by the handle at the top and they stay where you leave them, on each display. Double click the handle to put a panel back.",
+      "d": "Drag the bar, list or covers on your desktop and they stay where you leave them, on each display. Resize the bar, primary cover and secondary cover directly from their corners. Ring and Pulse can reach the screen edges without blank side margins. Double click the bar grip to reset its size and position.",
       "since": "1.6.0",
       "platforms": [
         "mac",
@@ -591,9 +591,19 @@
       ]
     },
     {
+      "id": "desktop-live-preview-expand",
+      "t": "Expanded desktop preview",
+      "d": "Expand the live desktop preview in Settings to inspect the selected screen in more detail. Drag the free lyrics placement outline in either view and close with the button or Escape. No extra desktop or audio capture.",
+      "since": "2.3.5",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
       "id": "saved-setups",
       "t": "Your setups",
-      "d": "Save everything on a screen under a name and bring it back on any screen with one click. The button in the player bar goes through your setups first.",
+      "d": "Save a look for a specific screen. The desktop player bar cycles only distinct setups assigned to that screen. Older setups remain available in Settings and in the player bar setup picker for explicit assignment; setups from other screens can be copied without taking them away.",
       "since": "1.7.0",
       "platforms": [
         "mac",
@@ -801,7 +811,7 @@
     {
       "id": "desktop-up-next-side",
       "t": "Up next on either side",
-      "d": "Put the Up next list on the left or on the right of your desktop, with the covers facing the middle. With the Spine title it moves to the right by itself, so the two never overlap.",
+      "d": "Put the Up next list on the left or on the right of your desktop, with the covers facing the middle. Left stage and Spine default to the right, but an explicit side choice wins.",
       "since": "2.0.0",
       "platforms": [
         "mac",
@@ -1157,10 +1167,60 @@
       ]
     },
     {
-      "id": "demo",
-      "t": "3-minute demo",
-      "d": "Try LinerFM before you buy: your desktop, your song, its cover and lyrics, and every style to switch between. Three minutes, once per computer.",
-      "since": "2.3.0",
+      "id": "desktop-live-lyrics-editor",
+      "t": "Live lyrics editor",
+      "d": "Edit lyrics directly on the desktop: drag the visible words, resize from the corner, then click Done. The rest of the wallpaper remains click-through.",
+      "since": "2.3.6",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "desktop-free-lyrics-placement",
+      "t": "Free lyrics placement",
+      "d": "Move and resize the lyrics independently on each display, even at full text scale in desktop edit mode. Settings offers accessible horizontal, vertical and size controls. Restore the original preset at any time.",
+      "since": "2.3.6",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "desktop-left-stage",
+      "t": "Left stage",
+      "d": "An optional wide-screen arrangement: synchronized lyrics on the left, a centered Pulse cover and a separate lower-left cover style such as the real Dial with the available queue. Falls back to the classic arrangement on narrow displays.",
+      "since": "2.3.6",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "desktop-pulse-cover",
+      "t": "Pulse cover",
+      "d": "A circular cover surrounded by fine white bars that respond to measured bass and mid levels when audio capture is available. The ring rests when the audio is paused or unavailable.",
+      "since": "2.3.5",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "desktop-orbit-queue",
+      "t": "Orbit queue",
+      "d": "The current circular artwork and a compact curved queue, separately selectable on each display. Shows available track history and up-next entries without inventing songs.",
+      "since": "2.3.5",
+      "platforms": [
+        "mac",
+        "windows"
+      ]
+    },
+    {
+      "id": "wallet-qr",
+      "t": "Wallet QR checkout",
+      "d": "Scan a QR code to continue with Apple Pay or Google Pay on a compatible phone where available.",
+      "since": "2.3.5",
       "platforms": [
         "mac",
         "windows"

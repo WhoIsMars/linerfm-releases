@@ -39,7 +39,7 @@ const windows = localizedPath(base, locale, "windows/");
       <p class="t-lead mt-7 mx-auto lg:mx-0 max-w-[40ch]" data-reveal style="--i:3">{proof.lead}</p>
       <div class="hero-actions mt-6 flex flex-col items-center gap-2" data-reveal style="--i:4">
         <div class="hero-cta flex flex-wrap justify-center items-stretch gap-3">
-          {/* Buy first, without hiding the direct installer or the 3-minute demo. */}
+          {/* Buy first, without hiding the direct installer. */}
           <BuyCTA locale={locale} />
           <div class="desktop-only hero-dl"><DownloadButton labels={demo.installer} downloadLabel={demo.action} compact secondary client:load /></div>
           <a href="#lead-download-panel" class="phone-only btn-ghost hero-mail font-semibold px-5 py-3.5 rounded-full" aria-label={demo.email+" · "+copy.lead.toComputer} data-mobile-email-link><span>{demo.email}</span><small>{copy.lead.toComputer}</small></a>

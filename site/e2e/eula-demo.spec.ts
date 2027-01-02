@@ -1,13 +1,13 @@
 import {test, expect} from "@playwright/test";
 import {weekOfferStart} from "../src/lib/week-offer";
-test("EULA describes the one-time three-minute demo and preserves legacy trial terms and purchase rights", async ({page}) => {
+test("EULA records the earlier three-minute demo and preserves legacy trial terms and purchase rights", async ({page}) => {
   await page.route("https://**/*", route=>route.abort());
   await page.addInitScript(()=>{localStorage.setItem("linerfm.tt-consent","denied");localStorage.setItem("linerfm.heycatch-consent-v1","denied")});
   await page.clock.setFixedTime(weekOfferStart + 60000);
   await page.goto("/eula/");
   const trial=page.locator("#trial");
   await expect(trial.getByRole("heading")).toHaveText("3. Demo and previous trials");
-  await expect(trial.locator("li").first()).toHaveText("On a new computer, you can try LinerFM in a three-minute in-app demo with your own music, once per computer, without a license key. Continued use requires a paid license. There is no multi-day free trial or free tier for new computers.");
+  await expect(trial.locator("li").first()).toHaveText("From version 2.3.5, a paid license is required to use LinerFM. Versions 2.3.0 through 2.3.4 offered a three-minute in-app demo with your own music, once per computer, without a license key. There is no multi-day free trial or free tier for new computers.");
   await expect(trial.locator("li").nth(1)).toHaveText("Computers that started a trial before 19 November 2026 keep the days they had.");
   await expect(trial).not.toContainText("watch the videos");
   await expect(page.locator("#license")).toContainText("personal and non-transferable license");

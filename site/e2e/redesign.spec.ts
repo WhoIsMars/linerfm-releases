@@ -6,6 +6,7 @@ import { test, expect, type Page } from "@playwright/test";
 // media nella cornice con la luce ai bordi; i loghi veri delle piattaforme (simple-icons); widget,
 // notch, screensaver e AI con le catture della UI vera (owner, 16:35: "DEVONO comparire").
 test.beforeEach(async ({ page }) => {
+  await page.route("https://**/*", route => route.abort());
   await page.route("**/linerfm-site-stats.piccoletto.workers.dev/**", (r) => r.fulfill({ status: 204 }));
   await page.route("**/api.github.com/**", (r) => r.fulfill({ status: 503 }));
 });
@@ -33,9 +34,9 @@ for (const [label, viewport] of [["1440x900", { width: 1440, height: 900 }], ["3
       for (const s of list) expect(s.height, s.id).toBeGreaterThanOrEqual(viewport.height * 0.5);
     });
 
-    test("the hero offers the demo, with no account", async ({ page }) => {
+    test("the hero offers real recordings", async ({ page }) => {
       await page.goto("/");
-      await expect(page.locator("#top").getByText("Try it for 3 minutes with your own song. No account, no subscription.")).toBeVisible();
+      await expect(page.locator("#top").getByText("See the real app in action in our videos.")).toBeVisible();
     });
 
     test("nothing is wider than the screen", async ({ page }) => {
@@ -142,14 +143,13 @@ test.describe("at 1440x900", () => {
     await expect(page.locator('#faq details[data-faq="power"] p')).toContainText("Battery life and Windows are not measured yet");
   });
 
-  // Dalla 2.3.0 (27/12/2026) c'e' la demo di 3 minuti (src-tauri/src/taste.rs), non una prova a giorni.
-  test("the FAQ offers the demo and says there is no longer trial", async ({ page }) => {
+  test("the FAQ describes real footage and paid licensing", async ({ page }) => {
     await page.clock.setFixedTime(new Date("2026-12-28T12:00:00Z")); // Regular price before the offer.
     await page.goto("/");
     const a = page.locator('#faq details[data-faq="trial"] p');
-    await expect(a).toContainText("There is a 3-minute demo");
-    await expect(a).toContainText("once per computer");
-    await expect(a).toContainText("There is no free trial beyond that. LinerFM is €13.49 once");
+    await expect(a).toContainText("real LinerFM footage");
+    await expect(a).toContainText("paid one-time license");
+    await expect(a).not.toContainText("3-minute demo");
     await expect(page.locator("#download")).not.toContainText("Discord opens in your browser");
   });
 

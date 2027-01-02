@@ -4,13 +4,13 @@ import { previewCopy } from "./preview-copy";
 import { heroChoice } from "./hero-download";
 import { MS_STORE_URL, RELEASES_LATEST_URL } from "../config/links";
 
-describe("paid preview label only", () => {
+describe("paid acquisition labels", () => {
   for (const locale of locales) {
-    it(`${locale}: download label, explicit preview and paid license disclosure, unchanged installers and Store routing`, () => {
+    it(`${locale}: download label, paid license without trial promise, unchanged installers and Store routing`, () => {
       const p = previewCopy(locale);
       expect(p.action).toBe(messages(locale).installer.product);
-      expect(p.paid).toContain("3");
-      expect(p.paid.toLowerCase()).toMatch(/preview|d[eé]mo/);
+      expect(p.paid.toLowerCase()).not.toMatch(/preview|d[eé]mo/);
+      expect(p.paid.toLowerCase()).toMatch(/license|licen[csz]|lizenz/);
       expect(p.email.toLowerCase()).not.toMatch(/d[eé]mo/);
       expect(p.paid).not.toBe(messages(locale).hero.fullLicense);
       const previous = messages(locale).installer;

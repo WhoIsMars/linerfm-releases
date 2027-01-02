@@ -43,7 +43,8 @@ for (const locale of locales) {
       const desc = page.locator('meta[name="description"]');
       await expect(desc).toHaveAttribute("content", copy.meta.description);
       expect(copy.meta.description).toMatch(/Mac.*Windows/);
-      expect(copy.meta.description).toMatch(/3.?[ -]?[Mm]/);
+      expect(copy.meta.description).not.toMatch(/3.?[ -]?[Mm]|demo/i);
+      expect(copy.meta.description).toContain({en:"Pay once",it:"Pagamento una tantum",es:"Pago único",fr:"Paiement unique",de:"Einmalzahlung"}[locale]);
       expect(copy.meta.description).not.toMatch(/(?:13[.,]49|9[.,]99)/);
       expect(copy.meta.description.length).toBeLessThanOrEqual(165);
       await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", copy.meta.description);

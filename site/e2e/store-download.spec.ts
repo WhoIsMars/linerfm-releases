@@ -15,6 +15,7 @@ const RELEASE = {
 test.use({ viewport: { width: 1280, height: 800 }, userAgent: WIN_UA });
 
 test.beforeEach(async ({ page }) => {
+  await page.route("https://**/*", route => route.abort());
   await page.route("**/linerfm-site-stats.piccoletto.workers.dev/**", (r) => r.fulfill({ status: 204 }));
   await page.route("**/api.github.com/**", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(RELEASE) }));
 });
@@ -57,13 +58,13 @@ test("while GitHub is unreachable, Windows still gets the Store button", async (
   await expect(page.locator("#top").getByRole("link", { name: /Download LinerFM · Windows/ })).toHaveAttribute("href", STORE);
 });
 
-test("Windows page explains the demo after opening the Store", async ({ page }) => {
+test("Windows page explains activation after opening the Store", async ({ page }) => {
   await page.route(STORE, route => route.fulfill({ status: 200, body: "" }));
   await page.goto("/windows/");
   await page.locator("main").getByRole("link", { name: /Download LinerFM · Windows/ }).click();
   const hint = page.locator("main [role=status]");
-  await expect(hint).toContainText("See it with your song");
-  await expect(hint).toContainText("3-minute");
+  await expect(hint).toContainText("activate your license");
+  await expect(hint).toContainText("key received by email");
 });
 
 for (const [path, section] of [["/", "#top"], ["/windows/", "main"]] as const) {

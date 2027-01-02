@@ -10,7 +10,7 @@ import CheckoutShortcuts from "../components/CheckoutShortcuts.astro";
 import LicenseValue from "../components/LicenseValue.astro";
 import { messages } from "../i18n";
 const copy = messages("en");
-const demoLabels = { ...copy.installer, mac: "Try the 3-minute demo · Mac", windows: "Try the 3-minute demo · Windows", product: "Try the 3-minute demo (download)", fallback: "Try the demo · GitHub download" };
+const demoLabels = { ...copy.installer, mac: "Download LinerFM · Mac", windows: "Download LinerFM · Windows", product: "Download LinerFM", fallback: "Download the latest release on GitHub" };
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const setups = [
   { title: "Keep it out of the way", detail: "For focused work, use the compact player widget to check the track, pause or skip without covering the rest of the desktop.", image: "media/widget.jpg", width:1888, height:1440, alt:"Compact artwork player widget with progress and transport controls." },
@@ -41,7 +41,7 @@ const setups = [
     { q: "Which music apps does it follow?", a: "Spotify, Apple Music, YouTube Music, SoundCloud and Amazon Music on the Mac. On Windows: Spotify, and YouTube, YouTube Music and SoundCloud playing in your browser." },
     { q: "Does it work on Windows 10 and 11?", a: "Yes, both. It installs for your user only, no admin rights needed. On the Mac it needs macOS 11 or later." },
     { q: "Do I need Rainmeter?", a: "No. LinerFM is its own app: install it, connect Spotify, and the widget is on your desktop." },
-    { q: "How much is it?", a: "One paid license, no subscription, with future updates included. See the current price above. Before you buy, you can play a 3-minute demo with your own song, once per computer." },
+    { q: "How much is it?", a: "One paid license, no subscription, with future updates included. See the current price above. Watch recordings of the real app before buying." },
   ]}
 >
   <section slot="hero-content" class="widget-hero max-w-5xl mx-auto px-5 pt-10 pb-8" aria-labelledby="widget-hero-title">
@@ -57,13 +57,13 @@ const setups = [
       <p class="widget-caption text-xs text-fg-2"><span class="widget-live-dot" aria-hidden="true"></span> Real Windows desktop · the widget follows the song</p>
     </div>
     <div class="widget-actions">
-      <p class="widget-demo-note text-sm text-fg-2"><strong class="text-fg">Try it with your own song for 3 minutes.</strong> No account or key; once per computer.</p>
+      <p class="widget-demo-note text-sm text-fg-2"><strong class="text-fg">Watch the real Windows recording.</strong> A paid license is required for the full app.</p>
       <p class="widget-license text-sm font-semibold">Full license {copy.pricing.price} once · No subscription</p>
       <p class="widget-deadline text-xs text-fg-2" data-week-offer-detail hidden><span data-week-offer-deadline></span></p>
       <div class="widget-cta mt-4">
         <BuyCTA />
         <div class="desktop-only widget-download"><DownloadButton compact secondary labels={demoLabels} client:load /></div>
-        <a href={`${base}#lead-download-panel`} class="phone-only btn-ghost font-semibold px-5 py-3.5 rounded-full widget-mail">Send demo link to my Mac/PC</a>
+        <a href={`${base}#lead-download-panel`} class="phone-only btn-ghost font-semibold px-5 py-3.5 rounded-full widget-mail">Send download link to my Mac/PC</a>
       </div>
       <CheckoutShortcuts class="mt-2" />
       <p class="mt-3 text-xs leading-snug text-fg-2" data-checkout-trust>{copy.hero.checkoutTrust}</p>
@@ -88,7 +88,7 @@ const setups = [
       <ul class="mt-3 list-disc pl-5 text-fg-2 space-y-2 text-sm leading-relaxed">
         <li>Check your music service and computer in the compatibility guide. Apple Music and Amazon Music support is Mac-specific; browser sources on Windows differ.</li>
         <li>Decide whether you need a small player, a top bar, or a full music-themed desktop. See the <a href={base+"live-wallpaper/"} class="underline underline-offset-4">live wallpaper guide</a>.</li>
-        <li>Play a familiar song in the three-minute demo on your own computer. Check the controls, available lyrics and their performance with your normal workload.</li>
+        <li>Watch the recording above to see the actual playback controls and the widget follow the song.</li>
         <li>If it fits your setup, the full license is a one-time payment for the app, not a streaming subscription. It activates on one Mac or Windows computer at a time and can be moved.</li>
       </ul>
       <p class="mt-4 text-sm text-fg-2"><a href={base+"windows/"} class="underline underline-offset-4">Windows setup and compatibility</a> · <a href={base+"music-visualizer-mac/"} class="underline underline-offset-4">Mac visualizer and second-display guide</a></p>
