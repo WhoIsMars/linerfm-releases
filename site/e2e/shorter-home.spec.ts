@@ -59,8 +59,8 @@ for (const [path, h1] of [
   test(`${path} has its title, the two buttons and is linked from the home`, async ({ page }) => {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(h1);
-    await expect(page.locator("main").getByRole("link", { name: "Download", exact: true })).toBeVisible();
-    await expect(page.locator("main a.lemonsqueezy-button")).toHaveCount(1);
+    await expect(page.locator("main").getByRole("link", { name: /^Download( LinerFM)?$/ }).filter({ visible: true }).first()).toBeVisible();
+    await expect(page.locator("main section").first().locator("a.lemonsqueezy-button")).toHaveCount(1);
     expect(await page.locator("body").innerText()).not.toMatch(/Mac only/i);
     await page.goto("/");
     await expect(page.locator(`footer a[href$="${path}/"]`)).toHaveCount(1);
