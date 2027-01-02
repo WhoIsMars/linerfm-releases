@@ -1,6 +1,7 @@
 ---
 import { siApplepay, siGooglepay } from "simple-icons";
 import { walletCopy, walletNames, type Wallet } from "../lib/wallet-copy";
+import { CHECKOUT_URL } from "../config/links";
 import type { Locale } from "../i18n";
 interface Props { locale: Locale }
 const { locale } = Astro.props;
@@ -8,7 +9,7 @@ const copy = walletCopy[locale];
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const wallets = (["apple","google"] satisfies Wallet[]).map(id => ({
   id, name: walletNames[id], icon: id==="apple"?siApplepay.path:siGooglepay.path,
-  url:base+"pay/"+id+"/", qr:id==="google"?base+"checkout-google-qr.svg":undefined
+  url:id==="apple"?new URL("/v1/dodo/wallet/apple?lang="+locale,CHECKOUT_URL).href:base+"pay/google/?lang="+locale, qr:id==="google"?base+"checkout-google-qr.svg":undefined
 }));
 ---
 <div class="wallet-checkout" data-wallet-checkout role="group" aria-label={copy.heading}>

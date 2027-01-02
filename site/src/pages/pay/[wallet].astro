@@ -25,7 +25,7 @@ const labels=walletCopy.en;
   <script>
     import {walletCopy} from "../../lib/wallet-copy";
     import {isWeekOffer,checkoutOfferHref} from "../../lib/week-offer";
-    const lang=(navigator.language||"en").toLowerCase().split("-")[0];
+    const lang=(new URL(location.href).searchParams.get("lang")||navigator.language||"en").toLowerCase().split("-")[0];
     const locale=Object.hasOwn(walletCopy,lang)?lang as keyof typeof walletCopy:"en";
     const copy=walletCopy[locale];document.documentElement.lang=locale;
     for(const [selector,key] of [["wallet-intro","intro"],["wallet-note","note"],["wallet-continue","proceed"],["wallet-back","back"]] as const){
@@ -34,6 +34,9 @@ const labels=walletCopy.en;
     const back=document.querySelector<HTMLAnchorElement>("[data-wallet-back]");if(back&&locale!=="en")back.href=`/${locale}/#top`;
     const proceed=document.querySelector<HTMLAnchorElement>("[data-wallet-continue]");
     if(proceed){
+      const destination=new URL(proceed.href);
+      destination.searchParams.set("lang",locale);
+      proceed.href=destination.href;
       const update=()=>{proceed.href=checkoutOfferHref(proceed.href,isWeekOffer());};
       proceed.addEventListener("click",update);
       let started=false;
