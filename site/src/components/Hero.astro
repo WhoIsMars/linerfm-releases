@@ -8,6 +8,7 @@ import { localizedPath, messages, type Locale } from "../i18n";
 import { SOCIAL_LINKS } from "../config/links";
 import BuyCTA from "./BuyCTA.astro";
 import CheckoutShortcuts from "./CheckoutShortcuts.astro";
+import WalletCheckout from "./WalletCheckout.astro";
 import LicenseValue from "./LicenseValue.astro";
 import AmbientVideo from "./AmbientVideo.astro";
 import LitFrame from "./LitFrame.astro";
@@ -46,6 +47,7 @@ const windows = localizedPath(base, locale, "windows/");
         {/* Solo su telefono: prima delle scorciatoie di pagamento, chiarire su quale dispositivo si installa l'app. */}
         <p class="phone-only mx-auto max-w-sm text-fg-2 text-sm leading-snug text-pretty">{copy.hero.phone}</p>
         <p class="text-sm font-semibold text-fg" data-purchase-note>{demo.paid} {copy.pricing.perkUpdates}</p>
+        <WalletCheckout locale={locale} />
         <CheckoutShortcuts locale={locale} />
         <p class="text-xs leading-snug text-fg-2" data-checkout-trust>{copy.hero.checkoutTrust}</p>
         <p class="text-sm text-fg-2">{copy.hero.offer}</p>

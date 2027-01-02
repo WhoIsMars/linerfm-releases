@@ -1,0 +1,143 @@
+---
+import { siApplepay, siGooglepay } from "simple-icons";
+import { walletCopy, walletNames, type Wallet } from "../lib/wallet-copy";
+import type { Locale } from "../i18n";
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const copy = walletCopy[locale];
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const wallets = (["apple","google"] satisfies Wallet[]).map(id => ({
+  id, name: walletNames[id], icon: id==="apple"?siApplepay.path:siGooglepay.path,
+  url:base+"pay/"+id+"/", qr:base+"checkout-"+id+"-qr.svg"
+}));
+---
+<div class="wallet-checkout" data-wallet-checkout role="group" aria-label={copy.heading}>
+  <div class="wallet-row">
+    {wallets.map(w => <a class="wallet-link" href={w.url} data-wallet-trigger={w.id} data-wallet-name={w.name} data-wallet-qr={w.qr} data-wallet-url={w.url} aria-label={w.name} aria-expanded="false" aria-controls="wallet-qr-overlay">
+      <svg viewBox="0 0 24 24" class="wallet-brand" aria-hidden="true"><path fill="currentColor" d={w.icon}/></svg>
+      <span>{w.name}<small class="desktop-only">{copy.scan}</small><small class="phone-only">{copy.open}</small></span>
+    </a>)}
+  </div>
+  <p>{copy.note}</p>
+</div>
+<div class="wallet-overlay" id="wallet-qr-overlay" role="dialog" aria-labelledby="wallet-qr-name" hidden data-wallet-overlay data-pinned="false">
+  <div class="wallet-panel" data-wallet-panel>
+    <button type="button" class="wallet-close" data-wallet-close aria-label={copy.close}>×</button>
+    <h2 id="wallet-qr-name" data-wallet-title></h2>
+    <p>{copy.camera}</p>
+    <div class="wallet-art" data-wallet-art data-kind="apple">
+      <svg class="wallet-rings" viewBox="0 0 600 600" aria-hidden="true">
+        <circle cx="300" cy="300" r="270" fill="none" stroke="#262626" stroke-width="9" stroke-dasharray="22 12 7 15 36 8"/>
+        <circle cx="300" cy="300" r="253" fill="none" stroke="#666" stroke-width="8" stroke-dasharray="30 7 10 5 15 9"/>
+        <circle cx="300" cy="300" r="237" fill="none" stroke="#222" stroke-width="9" stroke-dasharray="15 7 37 12 9 10"/>
+        <circle cx="300" cy="300" r="219" fill="none" stroke="#777" stroke-width="6" stroke-dasharray="25 9 8 13 40 14"/>
+        <circle cx="300" cy="300" r="203" fill="none" stroke="#252525" stroke-width="7" stroke-dasharray="15 10 8 7 33 12"/>
+      </svg>
+      <span class="wallet-corner wallet-corner-tl" aria-hidden="true"></span><span class="wallet-corner wallet-corner-tr" aria-hidden="true"></span>
+      <span class="wallet-corner wallet-corner-bl" aria-hidden="true"></span><span class="wallet-corner wallet-corner-br" aria-hidden="true"></span>
+      <img width="340" height="340" alt="" class="wallet-code" data-wallet-code/>
+      <span class="wallet-art-brand" aria-hidden="true">
+        <svg data-wallet-mark="apple" viewBox="0 0 24 24"><path fill="currentColor" d={siApplepay.path}/></svg>
+        <svg data-wallet-mark="google" viewBox="0 0 24 24"><path fill="currentColor" d={siGooglepay.path}/></svg>
+      </span>
+    </div>
+    <a class="wallet-open" data-wallet-open>{copy.open}</a>
+    <p>{copy.note}</p>
+  </div>
+</div>
+<script>
+  const overlay=document.querySelector<HTMLElement>("[data-wallet-overlay]");
+  const panel=overlay?.querySelector<HTMLElement>("[data-wallet-panel]");
+  const closeButton=panel?.querySelector<HTMLButtonElement>("[data-wallet-close]");
+  const title=panel?.querySelector<HTMLElement>("[data-wallet-title]");
+  const code=panel?.querySelector<HTMLImageElement>("[data-wallet-code]");
+  const direct=panel?.querySelector<HTMLAnchorElement>("[data-wallet-open]");
+  const art=panel?.querySelector<HTMLElement>("[data-wallet-art]");
+  const triggers=[...document.querySelectorAll<HTMLAnchorElement>("[data-wallet-trigger]")];
+  const desktop=()=>matchMedia("(min-width:768px)").matches&&!document.documentElement.classList.contains("ua-mobile");
+  if(overlay&&panel&&closeButton&&title&&code&&direct&&art&&triggers.length){
+    document.body.append(overlay);
+    let active:HTMLAnchorElement|undefined;
+    let pinned=false,suppressFocus=false;
+    let timer:number|undefined;
+    const cancel=()=>{clearTimeout(timer);timer=undefined;};
+    const close=(restore=false)=>{
+      cancel(); const old=active; active=undefined;pinned=false;
+      overlay.hidden=true;overlay.dataset.pinned="false";overlay.removeAttribute("aria-modal");
+      old?.setAttribute("aria-expanded","false");
+      if(restore&&old){suppressFocus=true;old.focus({preventScroll:true});suppressFocus=false;}
+    };
+    const open=(trigger:HTMLAnchorElement,pin=false)=>{
+      if(!desktop()||!trigger.getClientRects().length)return;
+      cancel(); if(active&&active!==trigger)active.setAttribute("aria-expanded","false");
+      active=trigger;pinned=pinned||pin;
+      title.textContent=trigger.dataset.walletName!;art.dataset.kind=trigger.dataset.walletTrigger!;
+      code.src=trigger.dataset.walletQr!;code.alt=trigger.dataset.walletName!+" QR";
+      direct.href=trigger.href;
+      overlay.hidden=false;overlay.dataset.pinned=String(pinned);
+      trigger.setAttribute("aria-expanded","true");
+      if(pinned){overlay.setAttribute("aria-modal","true");if(pin)closeButton.focus({preventScroll:true});}
+    };
+    const schedule=()=>{cancel();if(!pinned)timer=window.setTimeout(()=>{if(!active?.matches(":hover")&&!panel.matches(":hover")&&document.activeElement!==active&&!panel.contains(document.activeElement))close();},400);};
+    for(const trigger of triggers){
+      trigger.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse"&&!pinned)open(trigger);});
+      trigger.addEventListener("pointerleave",schedule);
+      trigger.addEventListener("focus",()=>{if(!suppressFocus&&trigger.matches(":focus-visible")&&!pinned)open(trigger);});
+      trigger.addEventListener("focusout",schedule);
+      trigger.addEventListener("click",e=>{if(desktop()&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();open(trigger,true);}});
+    }
+    panel.addEventListener("pointerenter",cancel);
+    panel.addEventListener("pointerleave",schedule);
+    panel.addEventListener("focusout",schedule);
+    panel.addEventListener("click",e=>{if(!pinned&&active&&e.target instanceof Node&&!closeButton.contains(e.target)&&!direct.contains(e.target))open(active,true);});
+    overlay.addEventListener("click",e=>{if(e.target===overlay)close(true);});
+    closeButton.addEventListener("click",()=>close(true));
+    document.addEventListener("keydown",e=>{
+      if(overlay.hidden)return;
+      if(e.key==="Escape"){e.preventDefault();close(true);}
+      if(e.key==="Tab"&&pinned){
+        if(!panel.contains(document.activeElement)||(e.shiftKey&&document.activeElement===closeButton)||(!e.shiftKey&&document.activeElement===direct)){
+          e.preventDefault();(e.shiftKey?direct:closeButton).focus();
+        }
+      }
+    });
+    window.addEventListener("resize",()=>{if(!desktop())close();});
+  }
+</script>
+<style>
+  .wallet-checkout{width:100%;max-width:30rem;text-align:center;}
+  .wallet-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
+  .wallet-link{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:5px 8px;border:1px solid #ffffff36;background:#ffffff08;border-radius:11px;color:var(--color-fg);font-size:12px;line-height:1.15;font-weight:650;}
+  .wallet-brand{width:34px;height:24px;flex-shrink:0;}
+  .wallet-link small{font-size:10px;font-weight:450;color:var(--color-fg-2);margin-top:3px;}
+  .wallet-link:hover,.wallet-link:focus-visible{border-color:#9ff0bd;background:#ffffff10;}
+  .wallet-link:focus-visible{outline:2px solid #1db954;outline-offset:2px;}
+  .wallet-checkout p{font-size:10px;color:var(--color-fg-2);margin:4px 0 0;line-height:1.35;}
+  @media(max-width:359px){.wallet-link{padding-inline:4px;gap:4px}.wallet-brand{width:28px;}}
+</style>
+<style is:global>
+  .wallet-overlay[hidden]{display:none!important;}
+  .wallet-overlay{position:fixed;inset:0;z-index:10001;padding:12px;display:grid;place-items:center;background:rgba(0,0,0,.92);pointer-events:none;overscroll-behavior:contain}
+  .wallet-overlay[data-pinned=true]{pointer-events:auto}
+  .wallet-panel{position:relative;pointer-events:auto;display:grid;justify-items:center;align-content:center;gap:8px;width:min(680px,100%);max-height:100%;overflow:auto;padding:20px;border:1px solid #ffffff25;border-radius:20px;background:#0b0b0c;color:#f5f5f5;text-align:center;box-shadow:0 12px 70px #000b;box-sizing:border-box}
+  .wallet-panel h2{font-size:clamp(1.1rem,3vw,1.6rem);font-weight:700;line-height:1.25;margin:0 40px}
+  .wallet-panel p{font-size:.8rem;color:#c5c6c5;line-height:1.4;margin:0;max-width:50ch}
+  .wallet-art{position:relative;width:min(540px,100%,calc(100dvh - 196px));aspect-ratio:1;border-radius:16px;overflow:hidden;background:#fff;color:#111;display:grid;place-items:center;isolation:isolate}
+  .wallet-rings{position:absolute;inset:4%;width:92%;height:92%;display:none;pointer-events:none}
+  .wallet-art[data-kind=apple] .wallet-rings{display:block}
+  .wallet-code{position:absolute;width:69%;height:69%;top:11%;left:15.5%;display:block;image-rendering:pixelated;background:#fff}
+  .wallet-art[data-kind=apple] .wallet-code{width:53%;height:53%;top:19%;left:23.5%}
+  .wallet-corner{position:absolute;z-index:2;width:12%;height:12%;border-style:solid;border-width:0;border-color:var(--corner);border-radius:8px;pointer-events:none}
+  .wallet-corner-tl{--corner:#ea4335;left:5%;top:5%;border-left-width:7px;border-top-width:7px;border-bottom-left-radius:0;border-top-right-radius:0}
+  .wallet-corner-tr{--corner:#fbbc04;right:5%;top:5%;border-right-width:7px;border-top-width:7px;border-bottom-right-radius:0;border-top-left-radius:0}
+  .wallet-corner-bl{--corner:#4285f4;left:5%;bottom:5%;border-left-width:7px;border-bottom-width:7px;border-top-left-radius:0;border-bottom-right-radius:0}
+  .wallet-corner-br{--corner:#34a853;right:5%;bottom:5%;border-right-width:7px;border-bottom-width:7px;border-top-right-radius:0;border-bottom-left-radius:0}
+  .wallet-art[data-kind=apple] .wallet-corner{--corner:#ffd531}
+  .wallet-art-brand{position:absolute;left:38%;right:38%;bottom:8%;height:11%;display:grid;place-items:center;background:#fff;border-radius:99px;color:#141414}
+  .wallet-art[data-kind=apple] .wallet-art-brand{left:37%;right:37%;bottom:10%;height:13%;background:#151515;color:white;box-shadow:0 0 0 5px white}
+  .wallet-art-brand svg{width:80%;height:85%;display:none}
+  .wallet-art[data-kind=apple] [data-wallet-mark=apple],.wallet-art[data-kind=google] [data-wallet-mark=google]{display:block}
+  .wallet-open{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:5px 20px;border:1px solid #ffffff36;border-radius:99px;color:#99f5ba;font-size:.85rem;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+  .wallet-close{position:absolute;top:8px;right:8px;min-width:44px;min-height:44px;border:1px solid #ffffff25;border-radius:50%;font-size:1.5rem;color:#f5f5f5;background:#151515;cursor:pointer}
+  .wallet-close:focus-visible,.wallet-open:focus-visible{outline:2px solid #1db954;outline-offset:2px}
+</style>
