@@ -21,7 +21,12 @@ for(const locale of ["en","it","es","fr","de"])test(`${locale}: homepage wallet 
   for(const [wallet,name] of [["apple","Apple Pay"],["google","Google Pay"]]){
     const trigger=page.locator(`[data-wallet-trigger=${wallet}]`);
     await expect(trigger).toBeVisible();await expect(trigger).toHaveAttribute("href",`/pay/${wallet}/`);
-    await trigger.scrollIntoViewIfNeeded();const box=(await trigger.boundingBox())!;await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await expect(overlay).toBeHidden();await trigger.focus();await expect(overlay).toBeHidden();await trigger.click();await expect(overlay).toBeVisible();await expect(overlay.locator(".wallet-rings")).toHaveCount(0);await expect(overlay.locator("[data-wallet-title]")).toHaveText(name);
+    await trigger.scrollIntoViewIfNeeded();const box=(await trigger.boundingBox())!;await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await expect(overlay).toBeHidden();await trigger.focus();await expect(overlay).toBeHidden();if(wallet==="apple"){
+      await expect(trigger).not.toHaveAttribute("aria-controls","wallet-qr-overlay");
+      await expect(trigger).not.toHaveAttribute("data-wallet-qr",/./);
+      continue;
+    }
+    await trigger.click();await expect(overlay).toBeVisible();await expect(overlay.locator(".wallet-rings")).toHaveCount(0);await expect(overlay.locator("[data-wallet-title]")).toHaveText(name);
     await expect(overlay.locator("[data-wallet-art]")).toHaveAttribute("data-kind",wallet);
     await expect(overlay.locator("[data-wallet-code]")).toHaveAttribute("src",`/checkout-${wallet}-qr.svg`);
     await expect.poll(()=>overlay.locator("[data-wallet-code]").evaluate((el:HTMLImageElement)=>el.complete&&el.naturalWidth>0)).toBe(true);
@@ -55,4 +60,13 @@ for(const wallet of ["apple","google"])test(`${wallet}: visible navigation route
   await page.evaluate(()=>{(window as any).__walletReady=true;document.dispatchEvent(new Event("prerenderingchange"));});
   await expect(page).toHaveURL(new RegExp("linerfm-license.*wallet/"+wallet+"$"));
   expect(outgoing).toEqual(["https://linerfm-license.piccoletto.workers.dev/v1/dodo/wallet/"+wallet]);
+});
+
+test("desktop Apple Pay opens wallet checkout without a camera dialog",async({page})=>{
+  await page.route("https://**/*",route=>route.request().isNavigationRequest()?route.fulfill({body:"Wallet fixture"}):route.abort());
+  await page.setViewportSize({width:1280,height:800});
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  await page.locator("[data-wallet-trigger=apple]").click();
+  await expect(page).toHaveURL(/^https:\/\/linerfm-license.piccoletto.workers.dev\/v1\/dodo\/wallet\/apple(\?|$)/);
 });

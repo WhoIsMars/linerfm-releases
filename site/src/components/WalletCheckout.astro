@@ -8,14 +8,14 @@ const copy = walletCopy[locale];
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const wallets = (["apple","google"] satisfies Wallet[]).map(id => ({
   id, name: walletNames[id], icon: id==="apple"?siApplepay.path:siGooglepay.path,
-  url:base+"pay/"+id+"/", qr:base+"checkout-"+id+"-qr.svg"
+  url:base+"pay/"+id+"/", qr:id==="google"?base+"checkout-google-qr.svg":undefined
 }));
 ---
 <div class="wallet-checkout" data-wallet-checkout role="group" aria-label={copy.heading}>
   <div class="wallet-row">
-    {wallets.map(w => <a class="wallet-link" href={w.url} data-wallet-trigger={w.id} data-wallet-name={w.name} data-wallet-qr={w.qr} data-wallet-url={w.url} aria-label={w.name} aria-expanded="false" aria-controls="wallet-qr-overlay">
+    {wallets.map(w => <a class="wallet-link" href={w.url} data-wallet-trigger={w.id} data-wallet-name={w.name} data-wallet-qr={w.qr} data-wallet-url={w.url} aria-label={w.name} aria-expanded={w.qr?"false":undefined} aria-controls={w.qr?"wallet-qr-overlay":undefined}>
       <svg viewBox="0 0 24 24" class="wallet-brand" aria-hidden="true"><path fill="currentColor" d={w.icon}/></svg>
-      <span>{w.name}<small class="desktop-only">{copy.scan}</small><small class="phone-only">{copy.open}</small></span>
+      <span>{w.name}<small class="desktop-only">{w.qr?copy.scan:copy.proceed}</small><small class="phone-only">{copy.open}</small></span>
     </a>)}
   </div>
   <p>{copy.note}</p>
@@ -25,12 +25,11 @@ const wallets = (["apple","google"] satisfies Wallet[]).map(id => ({
     <button type="button" class="wallet-close" data-wallet-close aria-label={copy.close}>×</button>
     <h2 id="wallet-qr-name" data-wallet-title></h2>
     <p>{copy.camera}</p>
-    <div class="wallet-art" data-wallet-art data-kind="apple">
+    <div class="wallet-art" data-wallet-art data-kind="google">
       <span class="wallet-corner wallet-corner-tl" aria-hidden="true"></span><span class="wallet-corner wallet-corner-tr" aria-hidden="true"></span>
       <span class="wallet-corner wallet-corner-bl" aria-hidden="true"></span><span class="wallet-corner wallet-corner-br" aria-hidden="true"></span>
       <img width="340" height="340" alt="" class="wallet-code" data-wallet-code/>
       <span class="wallet-art-brand" aria-hidden="true">
-        <svg data-wallet-mark="apple" viewBox="0 0 24 24"><path fill="currentColor" d={siApplepay.path}/></svg>
         <svg data-wallet-mark="google" viewBox="0 0 24 24"><path fill="currentColor" d={siGooglepay.path}/></svg>
       </span>
     </div>
@@ -46,7 +45,7 @@ const wallets = (["apple","google"] satisfies Wallet[]).map(id => ({
   const code=panel?.querySelector<HTMLImageElement>("[data-wallet-code]");
   const direct=panel?.querySelector<HTMLAnchorElement>("[data-wallet-open]");
   const art=panel?.querySelector<HTMLElement>("[data-wallet-art]");
-  const triggers=[...document.querySelectorAll<HTMLAnchorElement>("[data-wallet-trigger]")];
+  const triggers=[...document.querySelectorAll<HTMLAnchorElement>("[data-wallet-trigger][data-wallet-qr]")];
   const desktop=()=>matchMedia("(min-width:768px)").matches&&!document.documentElement.classList.contains("ua-mobile");
   if(overlay&&panel&&closeButton&&title&&code&&direct&&art&&triggers.length){
     document.body.append(overlay);
@@ -105,17 +104,14 @@ const wallets = (["apple","google"] satisfies Wallet[]).map(id => ({
   .wallet-panel p{font-size:.8rem;color:#c5c6c5;line-height:1.4;margin:0;max-width:50ch}
   .wallet-art{position:relative;width:min(540px,100%,calc(100dvh - 196px));aspect-ratio:1;border-radius:16px;overflow:hidden;background:#fff;color:#111;display:grid;place-items:center;isolation:isolate}
   .wallet-code{position:absolute;width:69%;height:69%;top:11%;left:15.5%;display:block;image-rendering:pixelated;background:#fff}
-  .wallet-art[data-kind=apple] .wallet-code{width:90%;height:90%;top:5%;left:5%}
   .wallet-corner{position:absolute;z-index:2;width:12%;height:12%;border-style:solid;border-width:0;border-color:var(--corner);border-radius:8px;pointer-events:none}
   .wallet-corner-tl{--corner:#ea4335;left:5%;top:5%;border-left-width:7px;border-top-width:7px;border-bottom-left-radius:0;border-top-right-radius:0}
   .wallet-corner-tr{--corner:#fbbc04;right:5%;top:5%;border-right-width:7px;border-top-width:7px;border-bottom-right-radius:0;border-top-left-radius:0}
   .wallet-corner-bl{--corner:#4285f4;left:5%;bottom:5%;border-left-width:7px;border-bottom-width:7px;border-top-left-radius:0;border-bottom-right-radius:0}
   .wallet-corner-br{--corner:#34a853;right:5%;bottom:5%;border-right-width:7px;border-bottom-width:7px;border-top-right-radius:0;border-bottom-left-radius:0}
-  .wallet-art[data-kind=apple] .wallet-corner{--corner:#ffd531}
   .wallet-art-brand{position:absolute;left:38%;right:38%;bottom:8%;height:11%;display:grid;place-items:center;background:#fff;border-radius:99px;color:#141414}
-  .wallet-art[data-kind=apple] .wallet-art-brand{display:none}
   .wallet-art-brand svg{width:80%;height:85%;display:none}
-  .wallet-art[data-kind=apple] [data-wallet-mark=apple],.wallet-art[data-kind=google] [data-wallet-mark=google]{display:block}
+  .wallet-art[data-kind=google] [data-wallet-mark=google]{display:block}
   .wallet-open{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:5px 20px;border:1px solid #ffffff36;border-radius:99px;color:#99f5ba;font-size:.85rem;font-weight:650;text-decoration:underline;text-underline-offset:3px}
   .wallet-close{position:absolute;top:8px;right:8px;min-width:44px;min-height:44px;border:1px solid #ffffff25;border-radius:50%;font-size:1.5rem;color:#f5f5f5;background:#151515;cursor:pointer}
   .wallet-close:focus-visible,.wallet-open:focus-visible{outline:2px solid #1db954;outline-offset:2px}
