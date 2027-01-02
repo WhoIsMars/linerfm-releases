@@ -1,13 +1,10 @@
 ---
 import { walletCopy, walletNames, type Wallet } from "../../lib/wallet-copy";
-import { CHECKOUT_URL,STRIPE_CHECKOUT_URL } from "../../config/links";
-import { DODO_CHECKOUT_ADVERTISED,DODO_IT_WITHDRAWAL_ENABLED } from "../../config/dodo-public";
+import { STRIPE_CHECKOUT_URL } from "../../config/links";
 export function getStaticPaths(){return Object.keys(walletNames).map(wallet=>({params:{wallet}}));}
 const wallet=Astro.params.wallet as Wallet;
 const name=walletNames[wallet];
 const labels=walletCopy.en;
-const dodoStart=CHECKOUT_URL.replace(/\/buy$/,"/v1/dodo/start");
-const dodoHint=wallet==="apple"?"apple_pay":"google_pay";
 ---
 <!doctype html>
 <html lang="en">
@@ -21,41 +18,37 @@ const dodoHint=wallet==="apple"?"apple_pay":"google_pay";
     <span class="brand">Liner<span>FM</span></span>
     <h1>{name}</h1>
     <p data-wallet-intro>{labels.intro}</p>
-    <p class="price" data-wallet-price></p>
     <p data-wallet-note>{labels.note}</p>
-    {DODO_CHECKOUT_ADVERTISED&&<><p data-dodo-note>{labels.dodoNote}</p><a class="primary" data-wallet-dodo data-start={dodoStart} data-hint={dodoHint} href={dodoStart} rel="noreferrer">{labels.dodo}</a></>}
-    <a class:list={["primary",{"secondary":DODO_CHECKOUT_ADVERTISED}]} data-wallet-stripe href={STRIPE_CHECKOUT_URL} rel="noreferrer">{labels.stripe}</a>
-    <a class="secondary" data-wallet-fallback href={CHECKOUT_URL} rel="noreferrer">{labels.fallback}</a>
-    {DODO_IT_WITHDRAWAL_ENABLED&&<a data-withdrawal href={CHECKOUT_URL.replace(/\/buy$/,"/v1/dodo/withdrawal")} hreflang="it" class="foot">Recedere dal contratto qui (Dodo · Italia)</a>}
+    <a class="primary" data-wallet-stripe href={STRIPE_CHECKOUT_URL} rel="noreferrer">{labels.stripe}</a>
     <a data-wallet-back class="foot" href="/#top">{labels.back}</a>
   </main>
   <script>
     import {walletCopy} from "../../lib/wallet-copy";
-    import {isWeekOffer,checkoutOfferHref,weekOfferStart,weekOfferEnd} from "../../lib/week-offer";
+    import {isWeekOffer,checkoutOfferHref} from "../../lib/week-offer";
     const lang=(navigator.language||"en").toLowerCase().split("-")[0];
     const locale=Object.hasOwn(walletCopy,lang)?lang as keyof typeof walletCopy:"en";
     const copy=walletCopy[locale];document.documentElement.lang=locale;
-    for(const [selector,key] of [["wallet-intro","intro"],["wallet-note","note"],["dodo-note","dodoNote"],["wallet-dodo","dodo"],["wallet-stripe","stripe"],["wallet-fallback","fallback"],["wallet-back","back"]] as const){
+    for(const [selector,key] of [["wallet-intro","intro"],["wallet-note","note"],["wallet-stripe","stripe"],["wallet-back","back"]] as const){
       const el=document.querySelector<HTMLElement>(`[data-${selector}]`);if(el)el.textContent=copy[key];
     }
     const back=document.querySelector<HTMLAnchorElement>("[data-wallet-back]");if(back&&locale!=="en")back.href=`/${locale}/#top`;
-    const dodo=document.querySelector<HTMLAnchorElement>("[data-wallet-dodo]");
     const stripe=document.querySelector<HTMLAnchorElement>("[data-wallet-stripe]");
-    const fallback=document.querySelector<HTMLAnchorElement>("[data-wallet-fallback]");
-    const price=document.querySelector<HTMLElement>("[data-wallet-price]");
-    let timer:number|undefined;
-    const update=()=>{
-      clearTimeout(timer);
-      const now=Date.now(),offer=isWeekOffer(now);
-      if(price)price.textContent=new Intl.NumberFormat(navigator.language||"en",{style:"currency",currency:"EUR"}).format(offer?9.99:13.49);
-      if(dodo){const url=new URL(dodo.dataset.start!);url.searchParams.set("wallet",dodo.dataset.hint!);url.searchParams.set("price",offer?"999":"1349");dodo.href=url.toString();}
-      for(const a of [stripe,fallback])if(a)a.href=checkoutOfferHref(a.href,offer);
-      if(now<weekOfferEnd)timer=window.setTimeout(update,(now<weekOfferStart?weekOfferStart:weekOfferEnd)-now+20);
-    };
-    // Only explicit user navigation opens a provider. Nothing is prefetched or
-    // created by QR scanning, prerender, or background page visibility.
-    for(const a of [dodo,stripe,fallback])a?.addEventListener("click",update);
-    document.addEventListener("visibilitychange",update);window.addEventListener("pageshow",update);update();
+    if(stripe){
+      const update=()=>{stripe.href=checkoutOfferHref(stripe.href,isWeekOffer());};
+      stripe.addEventListener("click",update);
+      let started=false;
+      // Only a genuinely visible, non-prerendered navigation may start the
+      // existing Stripe checkout. Eligibility is determined by Stripe.
+      const activate=()=>{
+        update();
+        if(started||document.visibilityState!=="visible"||(document as Document&{prerendering?:boolean}).prerendering)return;
+        started=true;location.replace(stripe.href);
+      };
+      document.addEventListener("visibilitychange",activate);
+      document.addEventListener("prerenderingchange",activate);
+      window.addEventListener("pageshow",activate);
+      activate();
+    }
   </script>
 </body>
 </html>
@@ -64,8 +57,8 @@ const dodoHint=wallet==="apple"?"apple_pay":"google_pay";
   main{box-sizing:border-box;width:min(440px,100%);padding:24px;display:grid;gap:13px;text-align:center}
   .brand{font-weight:780;font-size:21px}.brand span{color:#1db954}
   h1{font-size:clamp(28px,8vw,40px);line-height:1.1;letter-spacing:-.04em;margin:8px 0 0}
-  p{margin:0;color:#d0d0d0;font-size:14px}.price{font-size:30px;font-weight:750;color:#f2f4f2}.price:empty{display:none}
+  p{margin:0;color:#d0d0d0;font-size:14px}
   a{border-radius:999px;text-decoration:none;padding:13px;font-weight:650}
-  .primary{background:#1db954;color:#03190d}.secondary{border:1px solid #ffffff44;background:transparent;color:#f2f4f2}.foot{color:#bcbcbc;font-size:13px;text-decoration:underline}
+  .primary{background:#1db954;color:#03190d}.foot{color:#bcbcbc;font-size:13px;text-decoration:underline}
   a:focus-visible{outline:2px solid #f2f4f2;outline-offset:3px}
 </style>

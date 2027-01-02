@@ -1,15 +1,23 @@
 import {test,expect} from "@playwright/test";
 import {weekOfferStart,weekOfferEnd} from "../src/lib/week-offer";
-const dodo = process.env.PUBLIC_DODO_IT_WITHDRAWAL_ENABLED==="1" && process.env.PUBLIC_DODO_CHECKOUT_ADVERTISED==="1";
 for(const locale of ["en","it","es","fr","de"])test(`${locale}: homepage wallet controls, hover + click QR and mobile navigation`,async({page})=>{
   const external:string[]=[];
-  await page.route("https://**/*",r=>{if(/linerfm-license|checkout\.stripe|dodopayments/.test(r.request().url()))external.push(r.request().url());return r.abort();});
+  await page.route("https://**/*",r=>{const url=r.request().url();if(/linerfm-license|checkout\.stripe|dodopayments/.test(url))external.push(url);if(url.startsWith("https://linerfm-license.piccoletto.workers.dev/buy?provider=stripe"))return r.fulfill({contentType:"text/html",body:"<h1>Mock Stripe checkout</h1>"});return r.abort();});
   await page.route(/\.(mp4|webm)(?:\?|$)/,r=>r.abort());
   await page.addInitScript(()=>{localStorage.setItem("linerfm.tt-consent","denied");localStorage.setItem("linerfm.heycatch-consent-v1","denied");});
   await page.emulateMedia({reducedMotion:"reduce"});await page.clock.setFixedTime(weekOfferStart+60000);
   await page.setViewportSize({width:1280,height:850});await page.goto(locale==="en"?"/":`/${locale}/`);
   const overlay=page.locator("[data-wallet-overlay]");
   await expect(overlay).toBeHidden();
+  const cta=page.locator("#top .hero-cta");
+  for(const width of [1920,1280,390,320]){
+    await page.setViewportSize({width,height:width===1920?1080:850});
+    await expect(cta).toBeVisible();
+    const [main,wallet,other]=await Promise.all([cta.boundingBox(),page.locator("#top [data-wallet-checkout]").boundingBox(),page.locator("#top [data-checkout-shortcuts]").boundingBox()]);
+    for(const row of [wallet!,other!]){expect(Math.abs(main!.x+main!.width/2-row.x-row.width/2)).toBeLessThan(2);expect(row.x).toBeGreaterThanOrEqual(-1);expect(row.x+row.width).toBeLessThanOrEqual(width+1);}
+    if(locale==="en"&&width===1920)await page.screenshot({path:"/tmp/liner-wallet-centered-desktop.png",animations:"disabled"});
+  }
+  await page.setViewportSize({width:1280,height:850});
   for(const [wallet,name] of [["apple","Apple Pay"],["google","Google Pay"]]){
     const trigger=page.locator(`[data-wallet-trigger=${wallet}]`);
     await expect(trigger).toBeVisible();await expect(trigger).toHaveAttribute("href",`/pay/${wallet}/`);
@@ -29,20 +37,22 @@ for(const locale of ["en","it","es","fr","de"])test(`${locale}: homepage wallet 
     const link=page.locator(`[data-wallet-trigger=${wallet}]`);await expect(link).toBeVisible();
     expect(await link.evaluate(el=>{const r=el.getBoundingClientRect();return r.width>=44&&r.height>=43&&r.left>=0&&r.right<=innerWidth;})).toBe(true);
   }
-  await page.locator("[data-wallet-trigger=apple]").click();await expect(page).toHaveURL(/\/pay\/apple\/$/);await expect(page.locator("h1")).toHaveText("Apple Pay");
   expect(external).toEqual([]);
+  await page.locator("[data-wallet-trigger=apple]").click();await expect(page).toHaveURL(/linerfm-license.*provider=stripe&offer=week999/);await expect(page.locator("h1")).toHaveText("Mock Stripe checkout");
+  expect(external).toEqual(["https://linerfm-license.piccoletto.workers.dev/buy?provider=stripe&offer=week999"]);
 });
-for(const [wallet,hint] of [["apple","apple_pay"],["google","google_pay"]])test(`${wallet}: wallet page respects market gate and expiry without payment requests`,async({page})=>{
+for(const wallet of ["apple","google"])test(`${wallet}: visible navigation opens Stripe directly; hidden/prerender waits; offer expiry respected`,async({page})=>{
   const outgoing:string[]=[];
-  await page.route("https://**/*",r=>{outgoing.push(r.request().url());return r.abort()});
+  await page.route("https://**/*",r=>{outgoing.push(r.request().url());return r.fulfill({contentType:"text/html",body:"<h1>Mock Stripe checkout</h1>"});});
+  await page.addInitScript(()=>{Object.defineProperty(document,"visibilityState",{configurable:true,get:()=>((window as any).__walletVisible?"visible":"hidden")});Object.defineProperty(document,"prerendering",{configurable:true,get:()=>!((window as any).__walletReady)});});
   await page.clock.setFixedTime(weekOfferStart+60000);await page.goto(`/pay/${wallet}/`);
-  const stripe=page.locator("[data-wallet-stripe]"),link=page.locator("[data-wallet-dodo]");
-  await expect(stripe).toHaveAttribute("href",/provider=stripe&offer=week999/);
-  if(dodo){await expect(link).toHaveAttribute("href",new RegExp(`start\\?wallet=${hint}&price=999$`));}
-  else await expect(link).toHaveCount(0);
-  await page.clock.setFixedTime(weekOfferEnd+100);
-  await page.evaluate(()=>window.dispatchEvent(new Event("pageshow")));
-  await expect(stripe).toHaveAttribute("href",/provider=stripe$/);
-  if(dodo)await expect(link).toHaveAttribute("href",new RegExp(`start\\?wallet=${hint}&price=1349$`));
+  await expect(page.locator("[data-wallet-stripe]")).toHaveAttribute("href",/provider=stripe&offer=week999/);
   expect(outgoing).toEqual([]);
+  await page.evaluate(()=>{(window as any).__walletVisible=true;window.dispatchEvent(new Event("pageshow"));});
+  await expect(page.locator("h1")).toHaveText(wallet==="apple"?"Apple Pay":"Google Pay");
+  expect(outgoing).toEqual([]);
+  await page.clock.setFixedTime(weekOfferEnd+100);
+  await page.evaluate(()=>{(window as any).__walletReady=true;document.dispatchEvent(new Event("prerenderingchange"));});
+  await expect(page).toHaveURL(/linerfm-license.*provider=stripe$/);
+  expect(outgoing).toEqual(["https://linerfm-license.piccoletto.workers.dev/buy?provider=stripe"]);
 });

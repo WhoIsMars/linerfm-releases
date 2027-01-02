@@ -37,8 +37,8 @@ const windows = localizedPath(base, locale, "windows/");
     <div class="text-center lg:text-left" data-hero-copy>
       <h1 id="hero-title" class="t-display mx-auto lg:mx-0 max-w-[12ch]" data-words data-words-now>{copy.hero.title} <span class="text-halo">{copy.hero.halo}</span></h1>
       <p class="t-lead mt-7 mx-auto lg:mx-0 max-w-[40ch]" data-reveal style="--i:3">{proof.lead}</p>
-      <div class="hero-actions mt-6 flex flex-col items-center lg:items-start gap-2" data-reveal style="--i:4">
-        <div class="hero-cta flex flex-wrap justify-center lg:justify-start items-stretch gap-3">
+      <div class="hero-actions mt-6 flex flex-col items-center gap-2" data-reveal style="--i:4">
+        <div class="hero-cta flex flex-wrap justify-center items-stretch gap-3">
           {/* Buy first, without hiding the direct installer or the 3-minute demo. */}
           <BuyCTA locale={locale} />
           <div class="desktop-only hero-dl"><DownloadButton labels={demo.installer} downloadLabel={demo.action} compact secondary client:load /></div>
@@ -179,6 +179,8 @@ const windows = localizedPath(base, locale, "windows/");
 
   .hero { padding-block:clamp(1.2rem,4vh,2.4rem) 3rem; min-height:0; align-content:start; }
   .hero-grid { column-gap:clamp(2rem,4vw,4rem); row-gap:1.75rem; align-items:start; }
+  .hero-actions { width:fit-content; max-width:100%; align-items:center; text-align:center; }
+  .hero-actions > :global([data-wallet-checkout]), .hero-actions > :global([data-checkout-shortcuts]) { margin-inline:auto; }
   .hero-details { grid-column:1/-1; display:grid; gap:1rem; text-align:center; }
   .hero-details :global(.license-value) { margin-top:0; width:100%; max-width:none; }
   .hero-proof-group { align-self:start; }
@@ -202,6 +204,7 @@ const windows = localizedPath(base, locale, "windows/");
     [data-hero-copy] h1 { font-size:clamp(2rem,7.8vw,2.8rem); line-height:1.06; max-width:15ch; }
     [data-hero-copy] .t-lead { margin-top:.65rem; font-size:.96rem; line-height:1.45; }
     [data-hero-copy] [data-reveal][style="--i:4"] { margin-top:.95rem; }
+    .hero-actions { width:min(100%,21rem); margin-inline:auto; }
     .hero-cta { width:min(100%,21rem); display:grid; grid-template-columns:minmax(0,1fr); grid-auto-rows:1fr; align-items:stretch; gap:.6rem; }
     .hero-cta > :global(.purchase-cta), .hero-cta > .hero-mail { width:100%; min-width:0; min-height:64px; box-sizing:border-box; }
     .hero-cta .phone-only { display:inline-flex; align-items:center; justify-content:center; text-align:center; padding:.75rem .85rem; border:1px solid #777; color:#fff; }

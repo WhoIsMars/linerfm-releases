@@ -27,11 +27,13 @@ const wallets = (["apple","google"] satisfies Wallet[]).map(id => ({
     <p>{copy.camera}</p>
     <div class="wallet-art" data-wallet-art data-kind="apple">
       <svg class="wallet-rings" viewBox="0 0 600 600" aria-hidden="true">
-        <circle cx="300" cy="300" r="270" fill="none" stroke="#262626" stroke-width="9" stroke-dasharray="22 12 7 15 36 8"/>
-        <circle cx="300" cy="300" r="253" fill="none" stroke="#666" stroke-width="8" stroke-dasharray="30 7 10 5 15 9"/>
-        <circle cx="300" cy="300" r="237" fill="none" stroke="#222" stroke-width="9" stroke-dasharray="15 7 37 12 9 10"/>
-        <circle cx="300" cy="300" r="219" fill="none" stroke="#777" stroke-width="6" stroke-dasharray="25 9 8 13 40 14"/>
-        <circle cx="300" cy="300" r="203" fill="none" stroke="#252525" stroke-width="7" stroke-dasharray="15 10 8 7 33 12"/>
+        <g fill="none" stroke-linecap="round">
+          <circle cx="300" cy="300" r="278" stroke="#181818" stroke-width="8" stroke-dasharray="34 9 10 8 23 10"/>
+          <circle cx="300" cy="300" r="264" stroke="#333" stroke-width="8" stroke-dasharray="15 7 28 9 8 9" stroke-dashoffset="9"/>
+          <circle cx="300" cy="300" r="250" stroke="#272727" stroke-width="8" stroke-dasharray="25 9 7 8 39 12" stroke-dashoffset="16"/>
+          <circle cx="300" cy="300" r="236" stroke="#444" stroke-width="8" stroke-dasharray="13 8 30 9 10 8" stroke-dashoffset="24"/>
+          <circle cx="300" cy="300" r="222" stroke="#202020" stroke-width="7" stroke-dasharray="26 8 8 9 21 9" stroke-dashoffset="32"/>
+        </g>
       </svg>
       <span class="wallet-corner wallet-corner-tl" aria-hidden="true"></span><span class="wallet-corner wallet-corner-tr" aria-hidden="true"></span>
       <span class="wallet-corner wallet-corner-bl" aria-hidden="true"></span><span class="wallet-corner wallet-corner-br" aria-hidden="true"></span>
@@ -123,10 +125,10 @@ const wallets = (["apple","google"] satisfies Wallet[]).map(id => ({
   .wallet-panel h2{font-size:clamp(1.1rem,3vw,1.6rem);font-weight:700;line-height:1.25;margin:0 40px}
   .wallet-panel p{font-size:.8rem;color:#c5c6c5;line-height:1.4;margin:0;max-width:50ch}
   .wallet-art{position:relative;width:min(540px,100%,calc(100dvh - 196px));aspect-ratio:1;border-radius:16px;overflow:hidden;background:#fff;color:#111;display:grid;place-items:center;isolation:isolate}
-  .wallet-rings{position:absolute;inset:4%;width:92%;height:92%;display:none;pointer-events:none}
+  .wallet-rings{position:absolute;inset:2%;width:96%;height:96%;display:none;pointer-events:none}
   .wallet-art[data-kind=apple] .wallet-rings{display:block}
   .wallet-code{position:absolute;width:69%;height:69%;top:11%;left:15.5%;display:block;image-rendering:pixelated;background:#fff}
-  .wallet-art[data-kind=apple] .wallet-code{width:53%;height:53%;top:19%;left:23.5%}
+  .wallet-art[data-kind=apple] .wallet-code{width:47%;height:47%;top:26.5%;left:26.5%}
   .wallet-corner{position:absolute;z-index:2;width:12%;height:12%;border-style:solid;border-width:0;border-color:var(--corner);border-radius:8px;pointer-events:none}
   .wallet-corner-tl{--corner:#ea4335;left:5%;top:5%;border-left-width:7px;border-top-width:7px;border-bottom-left-radius:0;border-top-right-radius:0}
   .wallet-corner-tr{--corner:#fbbc04;right:5%;top:5%;border-right-width:7px;border-top-width:7px;border-bottom-right-radius:0;border-top-left-radius:0}
@@ -134,7 +136,7 @@ const wallets = (["apple","google"] satisfies Wallet[]).map(id => ({
   .wallet-corner-br{--corner:#34a853;right:5%;bottom:5%;border-right-width:7px;border-bottom-width:7px;border-top-right-radius:0;border-bottom-left-radius:0}
   .wallet-art[data-kind=apple] .wallet-corner{--corner:#ffd531}
   .wallet-art-brand{position:absolute;left:38%;right:38%;bottom:8%;height:11%;display:grid;place-items:center;background:#fff;border-radius:99px;color:#141414}
-  .wallet-art[data-kind=apple] .wallet-art-brand{left:37%;right:37%;bottom:10%;height:13%;background:#151515;color:white;box-shadow:0 0 0 5px white}
+  .wallet-art[data-kind=apple] .wallet-art-brand{display:none}
   .wallet-art-brand svg{width:80%;height:85%;display:none}
   .wallet-art[data-kind=apple] [data-wallet-mark=apple],.wallet-art[data-kind=google] [data-wallet-mark=google]{display:block}
   .wallet-open{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:5px 20px;border:1px solid #ffffff36;border-radius:99px;color:#99f5ba;font-size:.85rem;font-weight:650;text-decoration:underline;text-underline-offset:3px}
