@@ -16,6 +16,12 @@ const english = locale === "en" ? "" : ` (${copy.nav.english})`;
     <div class="mt-6 flex flex-wrap gap-x-6 gap-y-2">
       <a href={`${base}privacy/`} hreflang="en" class="hover:text-fg">{copy.footer.privacy}{english}</a>
       <a href={`${base}eula/`} hreflang="en" class="hover:text-fg">{copy.footer.eula}{english}</a>
+      {/* Italy Dodo consumer withdrawal, independently approved with the Worker.
+          Keep visible while rights may exist, even if Dodo checkout later closes. */}
+      {import.meta.env.PUBLIC_DODO_IT_WITHDRAWAL_ENABLED === "1" && <>
+        <a href="https://linerfm-license.piccoletto.workers.dev/v1/dodo/withdrawal" hreflang="it" class="underline underline-offset-2 hover:text-fg">{locale === "it" ? "Recedere dal contratto qui (Dodo · Italia)" : "Dodo Italy: Recedere dal contratto qui"}</a>
+        <a href="mailto:support@dodopayments.com" class="hover:text-fg">Dodo Payments support</a>
+      </>}
       {SOCIAL_LINKS.map((s) => <a href={s.href} data-discord={s.name === "Discord" ? "footer" : undefined} class="hover:text-fg" rel="me">{s.name}</a>)}
       <a href={localizedPath(base, locale, "feedback/")} class="hover:text-fg">{feedbackCopy[locale].link}</a>
       <a href="mailto:hello@linerfm.xyz" class="hover:text-fg">{copy.pricing.supportEmail}</a>
