@@ -14,7 +14,7 @@ export default defineConfig({
   site: SITE,
   base: BASE,
   // Match the noindex pages for social redirects, uninstall and purchase confirmation.
-  integrations: [react(), sitemap({ filter: (page) => !/\/(tt|bye|thanks|feedback|pay)\/?$/.test(page) && !/\/newsletter\/(confirm|unsubscribe)\/?$/.test(page) && !/\/[a-z0-9]\/?$/.test(page), serialize: (item) => {
+  integrations: [react(), sitemap({ filter: (page) => !/\/(tt|bye|thanks|feedback|pay)\/?$/.test(page) && !/\/newsletter\/(confirm|unsubscribe)\/?$/.test(page) && !/\/dodo\/v[0-9]+\/(terms|privacy|refunds)(?:\/index\.html)?\/?$/.test(page) && !/\/[a-z0-9]\/?$/.test(page), serialize: (item) => {
     const lastmod = sitemapLastmod(item.url, BASE);
     return lastmod ? { ...item, lastmod } : item;
   } })],

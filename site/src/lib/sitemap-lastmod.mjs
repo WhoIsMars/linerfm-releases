@@ -3,13 +3,13 @@
 // shared footer changes, mtime, or shallow checkout history. Update this reviewed
 // map alongside meaningful edits; unknown/dynamic pages intentionally omit lastmod.
 export const PAGE_LASTMOD = Object.freeze({
-  // 574fe89: contextual playlist-transfer guide link in the English home content.
-  "/": "2026-12-31",
-  // 31 Dec: explicit paid-demo CTA and mobile email label (previous 5a31999 / 924fd6a / 60926f1).
-  "/de/": "2026-12-31",
-  "/es/": "2026-12-31",
-  "/fr/": "2026-12-31",
-  "/it/": "2026-12-31",
+  // 2 Jan: mandatory consumer-rights and gift-refund corrections on the home pages.
+  "/": "2027-01-02",
+  // Translated consumer-rights and gift-refund corrections.
+  "/de/": "2027-01-02",
+  "/es/": "2027-01-02",
+  "/fr/": "2027-01-02",
+  "/it/": "2027-01-02",
   // 31 Dec: explicit paid-demo CTA on Windows (previous 5a31999 real footage and demo content).
   "/windows/": "2026-12-31",
   "/de/windows/": "2026-12-31",
@@ -32,9 +32,9 @@ export const PAGE_LASTMOD = Object.freeze({
   "/vs/notchnook/": "2026-12-30",
   "/vs/rainmeter/": "2026-12-30",
   "/vs/verci/": "2026-12-30",
-  // f757844 / f90138b: actual legal and privacy disclosures.
-  "/eula/": "2026-12-29",
-  "/privacy/": "2026-12-29",
+  // 2 Jan: statutory-rights correction and conditional Dodo disclosure.
+  "/eula/": "2027-01-02",
+  "/privacy/": "2027-01-02",
   // /changelog/ intentionally omitted: release feed is fetched in the browser,
   // can change independently of the website build, and has no static source date.
 });

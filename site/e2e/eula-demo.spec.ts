@@ -23,5 +23,5 @@ test("EULA describes the one-time three-minute demo and preserves legacy trial t
   await expect(refunds).not.toContainText("no refunds, for any reason");
   await expect(page.locator("#price")).toContainText("There is no subscription and nothing renews.");
   await expect(page.locator("#price")).toContainText("applicable VAT or sales tax");
-  await expect(page.locator("main")).toContainText("Last updated: 2026-12-29.");
+  await expect(page.locator("main")).toContainText("Last updated: 2027-01-02.");
 });
