@@ -36,6 +36,14 @@ const home = localizedPath(base, locale);
   </nav>
 </header>
 
+<script>
+  // On a phone the app can't be installed: "Download" goes straight to the email-link form.
+  if (matchMedia("(max-width: 767px)").matches || document.documentElement.classList.contains("ua-mobile")) {
+    const link = document.querySelector<HTMLAnchorElement>(".nav-download");
+    if (link?.hash === "#download") link.hash = "lead-download-panel";
+  }
+</script>
+
 <style>
   /* The measured ribbon height includes its lower gap. At expiry the variable
      disappears and the normal floating navbar returns to its original offset. */
