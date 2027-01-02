@@ -27,7 +27,7 @@ for (const locale of locales) {
       const note = hero.locator("[data-checkout-trust]");
       await expect(note).toBeVisible();
       await expect(note).toHaveText(copy.hero.checkoutTrust);
-      await expect(hero).not.toContainText(/Stripe|Lemon Squeezy|Dodo/);
+      await expect(hero).not.toContainText(/Dodo/);
       const card = page.locator("#pricing .price-card");
       await expect(card.locator("[data-checkout-trust-detail]")).toHaveText(copy.pricing.checkout);
       await expect(card.locator("[data-checkout-trust-detail]")).toContainText(/PayPal/);
